@@ -11,7 +11,6 @@
         "preview": "astro preview",
         "astro": "astro",
         "export": "node scripts/export/export-all.mjs",
-        "generate:icons": "node scripts/generate-icons.mjs",
         "shots": "node scripts/shots.mjs"
     },
     "dependencies": {
