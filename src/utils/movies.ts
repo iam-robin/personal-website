@@ -13,6 +13,8 @@ export interface Film {
     cover: string | null;
     rating: number | null;
     liked: boolean;
+    /** Logged as a rewatch on Letterboxd. */
+    rewatch: boolean;
     /** ISO yyyy-mm-dd. */
     watched: string;
 }
@@ -72,6 +74,7 @@ function parseFeed(xml: string): Film[] {
             cover: cover ?? null,
             rating: toNumber(tagContent(item, "letterboxd:memberRating")),
             liked: tagContent(item, "letterboxd:memberLike") === "Yes",
+            rewatch: tagContent(item, "letterboxd:rewatch") === "Yes",
             watched,
         });
     }

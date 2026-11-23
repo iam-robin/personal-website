@@ -22,6 +22,7 @@ const noteFor = await getMediaNoteLookup("movies");
                 title={film.title}
                 chip={film.year}
                 favourite={film.liked}
+                rewatch={film.rewatch}
                 rating={film.rating}
                 date={formatShortDate(film.watched)}
                 cover={film.cover}

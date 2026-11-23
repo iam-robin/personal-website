@@ -7,6 +7,8 @@ interface Props {
     chip?: string | number | null;
     /** Decorative: what it stands for is in the meta or implied. */
     favourite?: boolean;
+    /** Seen before. Gets a tooltip, since nothing else says so. */
+    rewatch?: boolean;
     rating?: number | null;
     date?: string;
     meta?: string;
@@ -19,6 +21,7 @@ const {
     title,
     chip,
     favourite = false,
+    rewatch = false,
     rating,
     date = "",
     meta = "",
@@ -86,6 +89,19 @@ const {
                     >
                         <Icon name="ph:pen-nib-fill" width={12} />
                     </a>
+                )
+            }
+            {
+                rewatch && (
+                    /* Positioned like the note icon, so its tooltip survives
+                       the title's stretched ::after. */
+                    <span
+                        title="Rewatch"
+                        class="relative shrink-0 opacity-55"
+                    >
+                        <Icon name="ph:arrows-clockwise-bold" width={11} aria-hidden="true" />
+                        <span class="sr-only">(rewatch)</span>
+                    </span>
                 )
             }
             {
