@@ -1,5 +1,38 @@
 [
   {
+    "id": "840",
+    "title": "Isometric NYC",
+    "url": "https://cannoneyed.com/isometric-nyc/?ref=weirdlittleapps",
+    "added": "2026-11-26T21:04:20.612221Z",
+    "tags": [
+      "map"
+    ],
+    "cover": null
+  },
+  {
+    "id": "838",
+    "title": "How Diamonds are Made?",
+    "url": "https://diamond.jaydip.me/read/",
+    "added": "2026-11-26T11:45:47.849794Z",
+    "description": "Journey of a very old rock.",
+    "tags": [
+      "storytelling"
+    ],
+    "cover": "32804fd9f148bdfa885ba2d1c49b641c.webp"
+  },
+  {
+    "id": "836",
+    "title": "Button Sounds",
+    "url": "https://buttons.joshwcomeau.com/",
+    "added": "2026-11-24T15:16:20.070808Z",
+    "description": "A free collection of 50+ professionally-recorded multi-sampled clicks and toggles. Distributed via NPM.",
+    "tags": [
+      "audio",
+      "design"
+    ],
+    "cover": "d62fb8a47f8596e86c6fcce288606088.png"
+  },
+  {
     "id": "829",
     "title": "The Process by Oliver Brux",
     "url": "https://oliverbrux.de/portfolio/the-process",
