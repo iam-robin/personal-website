@@ -21,6 +21,7 @@ const KEY_MAP = {
     added: "added",
     spine_color: "spineColor",
     text_color: "textColor",
+    spine_recipe: "spineRecipe",
 };
 
 async function exportBooks() {

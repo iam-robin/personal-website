@@ -1,0 +1,154 @@
+---
+/**
+ * Book spines: how the spines on /books are designed. The shelves here are
+ * the live components on my real books; the recipes and rules are in
+ * utils/bookSpines.ts and components/books/SpineFace.astro.
+ */
+import LabLayout from "../../layouts/LabLayout.astro";
+import ShelfRow from "../../components/books/ShelfRow.astro";
+import { getShelfDetailCss, getShelfYears } from "../../utils/books";
+
+/* Two shelves show every rule: the reading stack and a series in 2026,
+   Tolkien's two parts and most recipes in 2023. */
+const SAMPLE_YEARS = [2026, 2023];
+const allYears = await getShelfYears();
+const years = allYears.filter((year) => SAMPLE_YEARS.includes(year.year));
+const detailCss = getShelfDetailCss(years);
+
+const recipeCounts = new Map<string, number>();
+for (const book of allYears.flatMap((year) => [...year.books, ...year.reading])) {
+    recipeCounts.set(book.spine.recipe, (recipeCounts.get(book.spine.recipe) ?? 0) + 1);
+}
+
+const recipes = [
+    { id: "condensed", name: "Condensed", body: "The author in small spaced caps at one end, the title in tall narrow caps at the other. The classic paperback." },
+    { id: "serif", name: "Serif", body: "Author in italic, then the title, as one phrase in the middle. How literary fiction tends to look." },
+    { id: "spaced", name: "Spaced", body: "A light, wide title with lots of tracking. Only short titles fit, which is exactly when it works." },
+    { id: "grotesk", name: "Grotesk", body: "Title first in a plain sans, the author trailing after a gap. Design and non-fiction." },
+    { id: "twotone", name: "Two-tone", body: "A second colour from the cover fills the head of the spine and holds the author. Only books whose cover has one." },
+    { id: "italic", name: "Italic", body: "Heavy slanted caps. Too loud to come up by chance, so only when I pick it for a book." },
+    { id: "mono", name: "Mono", body: "My typewriter face, with the author." },
+    { id: "stack", name: "Stack", body: "Fat books with short words get the title set across, word under word, like a big hardcover." },
+];
+
+const rules = [
+    { name: "Type fits the spine", body: "Every spine gets the biggest size its title fits at, across the thickness and along the height, up to a calm maximum. A shelf of spines all shouting at full size is just noise. A recipe only competes if the title comes out big enough, so long titles end up condensed and short ones get to be wide." },
+    { name: "Never the same twice in a row", body: "Each book has a favourite recipe of its own, seeded from its id, so it never changes between builds. Only when two neighbours on a shelf would look alike does one of them take its second choice. So a new book only ever moves its neighbours, never the whole shelf." },
+    { name: "German reads up, English reads down", body: "German spines run bottom to top, English ones top to bottom. A mixed shelf has both, so mine does too. The language is a guess from the title: umlauts and a few small words." },
+    { name: "Colours from the cover", body: "The spine and title colours are the ones my export already has. On top, each cover is read at build time for a second colour: an accent for the author and my marks, and sometimes a block for a two-tone spine." },
+    { name: "Volumes at the head", body: "Vol. 1, Part 2: the number moves to the top of the spine, like on a manga or a box set." },
+    { name: "Series look alike", body: "Numbered volumes of one series share a recipe and a type size, the size the thinnest volume allows. Color of the End matches across its three, The Lord of the Rings across its two." },
+    { name: "Paperback or hardcover", body: "Under 380 pages, a spine is flat with slightly darker folds. Above, it's gently rounded. Both fade on light spines, where shade reads as dirt. Plus a bit of paper grain." },
+    { name: "My marks at the foot", body: "The heart and the pen sit where a publisher's logo would." },
+    { name: "Lying books too", body: "The books I'm reading get the very spine they'd have standing, turned on their side so they read left to right." },
+    { name: "I get the last word", body: "The algorithm can't tell a 1977 classic from last year's novel. When a spine doesn't suit its book, a spine_recipe in my notes picks the recipe by hand, and the neighbours make room." },
+];
+---
+
+<LabLayout
+    current="spines"
+    title="Book spines"
+    description="Every book on my shelf gets a spine that looks like it came from a real one, designed from what my export already has. Real spines aren't one design, so mine aren't either. Here's how it works, on two of my shelves."
+    meta="utils/bookSpines.ts picks and sizes · components/books/SpineFace.astro draws"
+    sections={[
+        { id: "shelves", label: "Two shelves" },
+        { id: "recipes", label: "Recipes", count: recipes.length },
+        { id: "rules", label: "Rules", count: rules.length },
+    ]}
+>
+    <section id="shelves" class="flex flex-col gap-16" aria-label="Two of my shelves">
+        {years.map((year) => <ShelfRow year={year} />)}
+    </section>
+
+    <section id="recipes" class="notes" aria-labelledby="recipes-title">
+        <h2 id="recipes-title">Recipes</h2>
+        <dl>
+            {
+                recipes.map((recipe) => (
+                    <div class="note">
+                        <dt>
+                            {recipe.name} <span>{recipeCounts.get(recipe.id) ?? 0} books</span>
+                        </dt>
+                        <dd>{recipe.body}</dd>
+                    </div>
+                ))
+            }
+        </dl>
+    </section>
+
+    <section id="rules" class="notes" aria-labelledby="rules-title">
+        <h2 id="rules-title">Rules</h2>
+        <dl>
+            {
+                rules.map((rule) => (
+                    <div class="note">
+                        <dt>{rule.name}</dt>
+                        <dd>{rule.body}</dd>
+                    </div>
+                ))
+            }
+        </dl>
+        <p class="notes-outro">
+            What my data can't give: publisher logos, and the real thing. Photos of the spines would be the only way to
+            get closer.
+        </p>
+    </section>
+</LabLayout>
+
+<style is:inline set:html={detailCss}></style>
+
+<style>
+    /* The live shelf bleeds to the page's edge; here, to the lab column's. */
+    #shelves :global(.shelf-row) {
+        --shelf-bleed: clamp(1rem, 3vw, 3rem);
+    }
+
+    .notes {
+        margin-block-start: 5rem;
+        scroll-margin-block-start: var(--lab-anchor-offset);
+    }
+
+    h2 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        line-height: 1.3;
+    }
+
+    dl {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+        gap: 0 2rem;
+        margin-block-start: 1rem;
+        border-block-start: 1px solid var(--color-inset);
+    }
+
+    .note {
+        padding-block: 1.25rem;
+        border-block-end: 1px solid var(--color-inset);
+    }
+
+    dt {
+        font-weight: 700;
+    }
+
+    dt span {
+        margin-inline-start: 0.5rem;
+        font: 400 0.75rem/1 var(--font-mono);
+        color: var(--color-ink-muted);
+    }
+
+    dd {
+        margin-block-start: 0.25rem;
+        font-size: 0.9375rem;
+        line-height: 1.6;
+        text-wrap: pretty;
+    }
+
+    .notes-outro {
+        max-inline-size: 65ch;
+        margin-block-start: 1.25rem;
+        font-size: 0.9375rem;
+        line-height: 1.65;
+        color: var(--color-ink-muted);
+    }
+</style>

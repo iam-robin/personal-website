@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-11-11T20:14:24.026Z",
+  "lastUpdated": "2026-11-27T14:23:12.873Z",
   "count": 107,
   "aktiv": [
     {
@@ -11,6 +11,7 @@
       "cover": "book-covers/on-photography-susan-sontag.jpg",
       "finished": null,
       "rating": null,
+      "spineRecipe": "condensed",
       "status": [
         "Aktiv"
       ],

@@ -30,6 +30,7 @@ Covers live in the Obsidian vault under `attachments/book-cover/`; each book not
 - **URL in `cover`** (the Book Search plugin puts the Google Books cover URL there, or pasted by hand): downloaded into the vault, resized, and the note's `cover` is rewritten to the local path. Google Books URLs are fetched with `fife=w1000`, i.e. the same cover at 1000px instead of the 128px thumbnail. Existing local covers are never replaced.
 - **Copy to the website**: the cover is copied to `data/book-covers/` (slugified file name) whenever its content changed. `books.json` holds `"cover": "book-covers/<file>.jpg"`.
 - **Spine colour**: if the note has no `spine_color`, the cover's dominant colour is used. The website picks a readable text colour itself.
+- **Spine recipe**: the website designs every spine itself (`src/utils/bookSpines.ts`, explained at `/lab/book-spines`). When one doesn't suit the book, `spine_recipe` in the note picks the layout by hand: `condensed`, `serif`, `spaced`, `grotesk`, `twotone`, `italic`, `mono` or `stack`. If the title doesn't fit it (or the name is misspelt), the build warns and picks one itself.
 
 To change a cover, either overwrite the image file in the vault (same name) or paste a new image URL into `cover`, then run the export.
 

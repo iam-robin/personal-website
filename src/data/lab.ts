@@ -3,6 +3,7 @@ export const labSections = [
     { id: "tokens", href: "/lab/tokens", name: "Design tokens", purpose: "Reference", description: "Inspect the colours, type, spacing and motion I use across the site." },
     { id: "components", href: "/lab/components", name: "Components", purpose: "Reference", description: "Find a component, try its preview and see where I use it." },
     { id: "analog", href: "/lab/analog", name: "Analog ink", purpose: "Experiment", description: "Every ink and paper effect on my site, on the real component, switchable on and off." },
+    { id: "spines", href: "/lab/book-spines", name: "Book spines", purpose: "Reference", description: "How every book on my shelf gets a spine that looks like a real one: the recipes and the rules." },
 ] as const;
 
 export type LabSection = (typeof labSections)[number]["id"];

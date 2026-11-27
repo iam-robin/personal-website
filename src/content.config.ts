@@ -68,6 +68,8 @@ const books = defineCollection({
         added: z.string().optional(),
         spineColor: z.string().optional(),
         textColor: z.string().optional(),
+        /* Checked in bookSpines.ts, which warns rather than failing the daily build. */
+        spineRecipe: z.string().nullable().optional(),
         status: z.array(z.string()).default([]),
         group: groupSchema,
         finishedYear: z.string().optional(),

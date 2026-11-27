@@ -1,0 +1,390 @@
+---
+/**
+ * A book's spine, designed like a real one (utils/bookSpines.ts picks the
+ * recipe and sizes). Fills its parent: BookSpine's 3D spine face, or a
+ * ReadingStack book that turns it on its side. Both supply --t, --h and the
+ * book's --spine and --text; the shelf supplies --shelf-h.
+ */
+import { Icon } from "astro-icon/components";
+import type { ShelfBook } from "../../utils/books";
+
+interface Props {
+    book: ShelfBook;
+}
+
+const { book } = Astro.props;
+const { spine } = book;
+const hasMarks = book.favourite || Boolean(book.note);
+
+const style = [
+    `--accent: ${spine.accent ?? book.textColor}`,
+    spine.block && `--block: ${spine.block}`,
+    spine.blockText && `--block-text: ${spine.blockText}`,
+    `--sp-title: ${spine.titleSize.toFixed(4)}`,
+    `--sp-author: ${spine.authorSize.toFixed(4)}`,
+    `--sp-head: ${spine.headSize.toFixed(4)}`,
+    `--sp-stack: ${spine.stackSize.toFixed(4)}`,
+    `--shade: ${spine.shade.toFixed(2)}`,
+]
+    .filter(Boolean)
+    .join("; ");
+---
+
+<span
+    class="spine analog-grain"
+    data-recipe={spine.recipe}
+    data-up={spine.up ? "" : undefined}
+    data-hard={spine.hardcover ? "" : undefined}
+    data-accent={spine.accent ? "" : undefined}
+    data-lines={spine.titleLines}
+    data-series={spine.series ?? undefined}
+    style={style}
+>
+    <span class="light"></span>
+    {spine.recipe === "twotone" && <span class="block" />}
+    {spine.volume && <span class="head analog-ink">{spine.volume}</span>}
+    {
+        spine.recipe === "stack" ? (
+            <span class="stack">
+                <span class="stack-author">{spine.authorShort}</span>
+                <span class="stack-title analog-ink">
+                    {spine.stackWords.map((word) => (
+                        <span>{word}</span>
+                    ))}
+                </span>
+            </span>
+        ) : (
+            <span class="line">
+                {spine.showAuthor && <span class="author analog-ink">{spine.authorShort}</span>}
+                <span class="title analog-ink">{spine.lineTitle}</span>
+            </span>
+        )
+    }
+    {
+        hasMarks && (
+            <span class="foot analog-ink">
+                {book.favourite && <Icon name="ph:heart-fill" />}
+                {book.note && <Icon name="ph:pen-nib-fill" />}
+            </span>
+        )
+    }
+</span>
+
+<style>
+    /* Sizes come from bookSpines.ts as fractions of --shelf-h. The advances it
+       fits with were measured on these faces: change a face, measure again. */
+    .spine {
+        /* Keep --mark in sync with .note-hit in BookSpine. */
+        --mark: clamp(10px, calc(var(--t) * 0.3), 14px);
+        --mark-gap: 0.4rem;
+        --title-px: calc(var(--shelf-h) * var(--sp-title));
+        --spine-sans: "Archivo", var(--font-sans);
+        --spine-serif: "Newsreader", Georgia, serif;
+
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: calc(var(--h) * 0.03);
+        padding-block: calc(var(--h) * 0.055) calc(var(--h) * 0.045);
+        overflow: hidden;
+        background-color: var(--spine);
+        color: var(--text);
+    }
+
+    /* Light and shade scale with --shade: on a light spine, the shadow that
+       rounds a dark one reads as dirt. Paperbacks: flat, a touch darker at
+       the folds, worn light at the head. */
+    .light {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        pointer-events: none;
+        background:
+            linear-gradient(to top, rgb(0 0 0 / calc(0.05 * var(--shade))), rgb(0 0 0 / 0) 7%),
+            linear-gradient(
+                90deg,
+                rgb(0 0 0 / calc(0.09 * var(--shade))),
+                rgb(0 0 0 / 0) 7%,
+                rgb(255 255 255 / calc(0.05 * var(--shade))) 28%,
+                rgb(255 255 255 / 0) 56%,
+                rgb(0 0 0 / 0) 88%,
+                rgb(0 0 0 / calc(0.11 * var(--shade)))
+            );
+        box-shadow:
+            inset 0 1px 0 rgb(255 255 255 / 0.18),
+            inset -1px 0 0 rgb(0 0 0 / calc(0.08 * var(--shade)));
+    }
+
+    /* Hardcovers: gently rounded. A strong curve looks like a tube. */
+    .spine[data-hard] .light {
+        background:
+            linear-gradient(to top, rgb(0 0 0 / calc(0.06 * var(--shade))), rgb(0 0 0 / 0) 7%),
+            linear-gradient(
+                90deg,
+                rgb(0 0 0 / calc(0.14 * var(--shade))),
+                rgb(255 255 255 / calc(0.07 * var(--shade))) 20%,
+                rgb(255 255 255 / 0) 45%,
+                rgb(0 0 0 / 0) 70%,
+                rgb(0 0 0 / calc(0.15 * var(--shade)))
+            );
+    }
+
+    .head,
+    .line,
+    .stack,
+    .foot {
+        position: relative;
+        z-index: 2;
+    }
+
+    /* Volume number at the head, like a manga or a box set. */
+    .head {
+        flex: none;
+        min-width: 55%;
+        padding-bottom: 0.3em;
+        border-bottom: 1.5px solid color-mix(in srgb, var(--text) 55%, transparent);
+        font: 700 calc(var(--shelf-h) * var(--sp-head)) / 1 var(--spine-sans);
+        font-stretch: 75%;
+        text-align: center;
+        color: var(--accent);
+    }
+
+    /* Author and title on one line along the spine. */
+    .line {
+        display: flex;
+        flex: 1 1 0;
+        min-height: 0;
+        width: 100%;
+        writing-mode: vertical-rl;
+        align-items: center;
+        justify-content: space-between;
+        gap: calc(var(--shelf-h) * 0.035);
+    }
+
+    /* German spines read bottom to top. */
+    .spine[data-up] .line {
+        transform: rotate(180deg);
+    }
+
+    .title,
+    .author {
+        flex: 0 1 auto;
+        min-inline-size: 0;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    .title {
+        font-size: calc(var(--shelf-h) * var(--sp-title));
+        line-height: 1.04;
+    }
+
+    /* Physical on purpose: in vertical-rl, width caps the line count. */
+    .spine[data-lines="2"] .title {
+        max-width: 2.15em;
+        white-space: normal;
+        text-overflow: clip;
+        text-align: center;
+        text-wrap: balance;
+    }
+
+    /* The title is sized to fit; if anything gives, it's the title. */
+    .author {
+        flex-shrink: 0;
+        max-inline-size: 45%;
+        font-size: calc(var(--shelf-h) * var(--sp-author));
+        line-height: 1.1;
+    }
+
+    /* My heart and pen, where a publisher's logo would sit. */
+    .foot {
+        display: flex;
+        flex: none;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--mark-gap);
+    }
+
+    .foot :global(svg) {
+        display: block;
+        width: var(--mark);
+        height: var(--mark);
+    }
+
+    .spine[data-accent] :is(.foot, .author) {
+        color: var(--accent);
+    }
+
+    /* ---------- Recipes ---------- */
+
+    /* Condensed: author in spaced caps at one end, tall narrow title at the other. */
+    .spine[data-recipe="condensed"] .title {
+        font-family: var(--spine-sans);
+        font-weight: 600;
+        font-stretch: 62%;
+        text-transform: uppercase;
+        letter-spacing: 0.01em;
+    }
+
+    .spine[data-recipe="condensed"] .author {
+        font-family: var(--spine-sans);
+        font-weight: 400;
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+    }
+
+    /* Serif: author in italic, then the title, as one phrase. */
+    .spine[data-recipe="serif"] .line {
+        justify-content: center;
+        gap: calc(var(--title-px) * 0.9);
+    }
+
+    .spine[data-recipe="serif"] :is(.title, .author) {
+        font-family: var(--spine-serif);
+        font-weight: 400;
+    }
+
+    .spine[data-recipe="serif"] .author {
+        font-style: italic;
+    }
+
+    /* Spaced: light, wide, tracked. */
+    .spine[data-recipe="spaced"] .title {
+        font-family: var(--spine-sans);
+        font-weight: 300;
+        font-stretch: 112%;
+        text-transform: uppercase;
+        letter-spacing: 0.2em;
+    }
+
+    .spine[data-recipe="spaced"] .author {
+        font-family: var(--spine-sans);
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+    }
+
+    /* Grotesk: title first, the author trailing after a gap. */
+    .spine[data-recipe="grotesk"] .line {
+        justify-content: flex-start;
+        gap: calc(var(--shelf-h) * 0.05);
+    }
+
+    .spine[data-recipe="grotesk"] .title {
+        font-family: var(--font-sans);
+        font-weight: 400;
+        letter-spacing: -0.01em;
+    }
+
+    .spine[data-recipe="grotesk"] .author {
+        order: 2;
+        font-family: var(--font-sans);
+        font-weight: 700;
+    }
+
+    /* Two-tone: a second colour from the cover holds the author at the head.
+       0.36 is TWOTONE_ZONE in bookSpines.ts. */
+    .block {
+        position: absolute;
+        inset: 0 0 auto;
+        z-index: 0;
+        height: calc(var(--h) * 0.36);
+        background: var(--block);
+    }
+
+    .spine[data-recipe="twotone"] .line {
+        justify-content: flex-start;
+        gap: 0;
+    }
+
+    .spine[data-recipe="twotone"] .author {
+        flex: 0 0 calc(var(--h) * (0.36 - 0.055));
+        text-align: center;
+        font-family: var(--spine-sans);
+        font-weight: 400;
+        text-transform: uppercase;
+        letter-spacing: 0.16em;
+        color: var(--block-text);
+    }
+
+    /* At the head whichever way the line reads: last in a turned one. */
+    .spine[data-recipe="twotone"][data-up] .author {
+        order: 2;
+    }
+
+    .spine[data-recipe="twotone"] .title {
+        margin-inline: auto;
+        font-family: var(--spine-sans);
+        font-weight: 500;
+        font-stretch: 87%;
+    }
+
+    /* Italic: loud, heavy, slanted caps. */
+    .spine[data-recipe="italic"] .title {
+        font-family: var(--spine-sans);
+        font-weight: 800;
+        font-style: italic;
+        font-stretch: 75%;
+        text-transform: uppercase;
+    }
+
+    .spine[data-recipe="italic"] .author {
+        font-family: var(--spine-sans);
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+    }
+
+    /* Mono: my typewriter face. */
+    .spine[data-recipe="mono"] .line {
+        justify-content: center;
+        gap: calc(var(--title-px) * 0.9);
+    }
+
+    .spine[data-recipe="mono"] :is(.title, .author) {
+        font-family: var(--font-mono);
+    }
+
+    .spine[data-recipe="mono"]:not([data-accent]) .author {
+        opacity: 0.75;
+    }
+
+    /* Stack: a fat book with its title set across, word under word. */
+    .stack {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: calc(var(--h) * 0.04);
+        width: 100%;
+        margin-top: calc(var(--h) * 0.06);
+        padding-inline: 8%;
+        text-align: center;
+    }
+
+    .stack-author {
+        font: 600 calc(var(--shelf-h) * 0.026) / 1.25 var(--spine-sans);
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        overflow-wrap: anywhere;
+    }
+
+    .spine[data-accent] .stack-author {
+        color: var(--accent);
+    }
+
+    .stack-title {
+        display: flex;
+        flex-direction: column;
+        font: 600 calc(var(--shelf-h) * var(--sp-stack)) / 1 var(--spine-sans);
+        font-stretch: 75%;
+        text-transform: uppercase;
+    }
+
+    .spine[data-recipe="stack"] .foot {
+        margin-top: auto;
+    }
+</style>

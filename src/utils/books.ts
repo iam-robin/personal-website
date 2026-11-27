@@ -1,9 +1,11 @@
 import { getCollection, type CollectionEntry } from "astro:content";
-
-type Book = CollectionEntry<"books">;
+import { resolve as resolvePath } from "node:path";
 import { hexToOklab, normaliseHex } from "./paper";
 import { createSeededRandom } from "./seededRandom";
 import { getMediaNoteLookup, type MediaNoteLookup } from "./garden";
+import { designSpines, type SpineDesign, type SpineSource } from "./bookSpines";
+
+type Book = CollectionEntry<"books">;
 
 const coverModules = import.meta.glob<{ default: ImageMetadata }>(
     "../../data/book-covers/*.{jpg,jpeg,png,webp}",
@@ -44,9 +46,13 @@ export interface ShelfBook {
     spineColor: string;
     textColor: string;
     favourite: boolean;
-    titleLines: 1 | 2;
     note: string | null;
+    /** How its spine is designed (see bookSpines.ts). */
+    spine: SpineDesign;
 }
+
+/** A ShelfBook before its spine is designed, which needs every book at once. */
+type Unbound = Omit<ShelfBook, "spine"> & Pick<SpineSource, "coverFile" | "recipe">;
 
 export interface ShelfYear {
     year: number;
@@ -61,25 +67,6 @@ const SHELF_HEIGHT = 216;
 
 /** Median of the books that report pages. Some export `pages: 0`. */
 const PAGES_FALLBACK = 250;
-
-/* Keep in sync with `--shelf-h` in ShelfRow: the spine font is clamped, so
-   characters per line can't be a ratio. */
-const RENDERED_SHELF_H = 264; // 16.5rem
-const TITLE_FONT = 13;
-const TITLE_LINE = 1.35;
-/** Fira Mono's advance width, in em. */
-const MONO_ADVANCE = 0.6;
-/** Breathing room at each end of the spine, and to either side of the text. */
-const TITLE_PAD_BLOCK = 24;
-const TITLE_PAD_INLINE = 8;
-
-const CHARS_PER_LINE = Math.floor(
-    (RENDERED_SHELF_H * 0.97 - TITLE_PAD_BLOCK) / (TITLE_FONT * MONO_ADVANCE),
-);
-
-const TWO_LINE_THICKNESS =
-    ((2 * TITLE_LINE * TITLE_FONT + TITLE_PAD_INLINE) * SHELF_HEIGHT) /
-    RENDERED_SHELF_H;
 
 /** Minimum lightness gap between spine and title. */
 const TEXT_DELTA_L = 0.14;
@@ -103,7 +90,7 @@ function toNumber(value: unknown): number | null {
     return Number.isFinite(n) && n > 0 ? n : null;
 }
 
-function resolve(book: Book, noteFor: MediaNoteLookup): ShelfBook {
+function resolve(book: Book, noteFor: MediaNoteLookup): Unbound {
     const pages = toNumber(book.data.pages);
     const cover = getBookCover(book.data.cover);
 
@@ -148,12 +135,9 @@ function resolve(book: Book, noteFor: MediaNoteLookup): ShelfBook {
         spineColor,
         textColor,
         favourite,
-        titleLines:
-            spineTitle.length > CHARS_PER_LINE &&
-            thickness >= TWO_LINE_THICKNESS
-                ? 2
-                : 1,
         note: noteFor(book.data.title),
+        coverFile: book.data.cover ? resolvePath("data", book.data.cover) : null,
+        recipe: book.data.spineRecipe ?? null,
     };
 }
 
@@ -179,7 +163,7 @@ export async function getShelfYears(): Promise<ShelfYear[]> {
         byYear.set(currentYear, []);
     }
 
-    return [...byYear.keys()]
+    const years = [...byYear.keys()]
         .sort((a, b) => b - a)
         .map((year) => ({
             year,
@@ -193,6 +177,55 @@ export async function getShelfYears(): Promise<ShelfYear[]> {
                 .map(toShelf),
             reading: year === currentYear ? reading.map(toShelf) : [],
         }));
+
+    // One row per shelf, and the reading stack is a row of its own.
+    const spines = await designSpines(
+        years.flatMap((year) => [year.books, year.reading]),
+    );
+    const bind = ({ coverFile: _, recipe: __, ...book }: Unbound): ShelfBook => ({
+        ...book,
+        spine: spines.get(book.id)!,
+    });
+
+    return years.map((year) => ({
+        year: year.year,
+        books: year.books.map(bind),
+        reading: year.reading.map(bind),
+    }));
+}
+
+/* Links an open book to its line under the row. Not a scoped style: the
+   selector crosses ShelfRow and BookSpine, and scoping would stamp one hash on
+   both. One rule per index, derived from the data. `visibility` carries the
+   delay, or the outgoing line would still catch the pointer. */
+export function getShelfDetailCss(years: ShelfYear[]): string {
+    const maxBooks = Math.max(...years.map((year) => year.books.length));
+    return `
+.shelf-detail > span {
+    opacity: 0;
+    visibility: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .shelf-detail > span {
+        transition: opacity 160ms ease-out, visibility 0s 160ms;
+    }
+${Array.from(
+    { length: maxBooks },
+    (_, i) => `
+    .shelf-row:has(.shelf > li:nth-child(${i + 1}) details[open]) .shelf-detail > span:nth-child(${i + 1}) {
+        transition: opacity 220ms ease-out 380ms, visibility 0s 380ms;
+    }`,
+).join("")}
+}
+${Array.from(
+    { length: maxBooks },
+    (_, i) => `
+.shelf-row:has(.shelf > li:nth-child(${i + 1}) details[open]) .shelf-detail > span:nth-child(${i + 1}) {
+    opacity: 1;
+    visibility: visible;
+}`,
+).join("")}`;
 }
 
 const PILE_LABELS: Record<string, string> = {

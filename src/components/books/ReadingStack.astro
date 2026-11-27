@@ -1,5 +1,11 @@
 ---
-/** The books in progress, lying flat at the end of the current year's shelf. */
+/**
+ * The books in progress, lying flat at the end of the current year's shelf.
+ * Each carries the spine it would have standing (SpineFace), turned on its
+ * side so it reads left to right: an English spine with its head on the left,
+ * a German one, which reads up, with its head on the right, as if face down.
+ */
+import SpineFace from "./SpineFace.astro";
 import type { ShelfBook } from "../../utils/books";
 
 interface Props {
@@ -16,9 +22,15 @@ const { books } = Astro.props;
             books.map((book) => (
                 <li
                     class="reading-book"
-                    style={`--ts: ${book.thicknessRatio.toFixed(4)}; --hs: ${book.heightRatio.toFixed(4)}; --spine: ${book.spineColor}; --text: ${book.textColor}; --title-lines: ${book.titleLines}`}
+                    style={`--ts: ${book.thicknessRatio.toFixed(4)}; --hs: ${book.heightRatio.toFixed(4)}; --spine: ${book.spineColor}; --text: ${book.textColor}`}
                 >
-                    <span class="reading-title analog-ink">{book.spineTitle}</span>
+                    <span class="sr-only">
+                        {book.title}
+                        {book.authors && ` — ${book.authors}`}
+                    </span>
+                    <span class:list={["reading-face", book.spine.up && "is-up"]} aria-hidden="true">
+                        <SpineFace book={book} />
+                    </span>
                 </li>
             ))
         }
@@ -54,23 +66,24 @@ const { books } = Astro.props;
         --t: calc(var(--shelf-h) * var(--ts));
         --h: calc(var(--shelf-h) * var(--hs));
 
-        display: flex;
-        align-items: center;
+        position: relative;
         width: var(--h);
         height: var(--t);
-        padding-inline: 0.9rem;
         overflow: hidden;
         background: var(--spine);
-        color: var(--text);
     }
 
-    .reading-title {
-        display: -webkit-box;
-        -webkit-box-orient: vertical;
-        -webkit-line-clamp: var(--title-lines, 1);
-        overflow: hidden;
-        font-family: var(--font-mono);
-        font-size: var(--text-xs);
-        line-height: 1.35;
+    /* A standing spine, laid down. */
+    .reading-face {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: var(--t);
+        height: var(--h);
+        transform: translate(-50%, -50%) rotate(-90deg);
+    }
+
+    .reading-face.is-up {
+        transform: translate(-50%, -50%) rotate(90deg);
     }
 </style>

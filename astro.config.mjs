@@ -24,6 +24,7 @@ const LAB_ROUTES = [
     ["/lab", "index.astro"],
     ["/lab/tokens", "tokens.astro"],
     ["/lab/analog", "analog.astro"],
+    ["/lab/book-spines", "book-spines.astro"],
     ["/lab/components", "components/index.astro"],
     ["/lab/components/preview/[component]", "components/preview/[component].astro"],
 ];

@@ -5,7 +5,7 @@
  * expanded/collapsed state, without JS.
  */
 import { Image } from "astro:assets";
-import { Icon } from "astro-icon/components";
+import SpineFace from "./SpineFace.astro";
 import type { ShelfBook } from "../../utils/books";
 
 interface Props {
@@ -34,8 +34,7 @@ const described = [
 
 <li
     class:list={["shelf-book", "ease-spring"]}
-    data-title-lines={book.titleLines}
-    style={`--ts: ${book.thicknessRatio.toFixed(4)}; --hs: ${book.heightRatio.toFixed(4)}; --cr: ${book.coverRatio.toFixed(4)}; --spine: ${book.spineColor}; --text: ${book.textColor}; --title-lines: ${book.titleLines}`}
+    style={`--ts: ${book.thicknessRatio.toFixed(4)}; --hs: ${book.heightRatio.toFixed(4)}; --cr: ${book.coverRatio.toFixed(4)}; --spine: ${book.spineColor}; --text: ${book.textColor}`}
 >
     <details name="shelf">
         <summary
@@ -45,19 +44,7 @@ const described = [
                 <span class="face-back"></span>
                 <span class="face-fore"></span>
                 <span class="face-spine">
-                    <span class="spine-title analog-ink">{book.spineTitle}</span>
-                    {
-                        (book.favourite || book.note) && (
-                            <span class="spine-marks analog-ink">
-                                {book.favourite && (
-                                    <Icon name="ph:heart-fill" />
-                                )}
-                                {book.note && (
-                                    <Icon name="ph:pen-nib-fill" />
-                                )}
-                            </span>
-                        )
-                    }
+                    <SpineFace book={book} />
                 </span>
                 <span class="face-cover">
                     {
@@ -87,7 +74,7 @@ const described = [
                    flat target sits over the pen instead. */
                 book.note && (
                     <span
-                        class:list={["note-hit", book.favourite && "is-second"]}
+                        class="note-hit"
                         title="I wrote a note on this"
                         aria-hidden="true"
                     />
@@ -256,11 +243,12 @@ const described = [
         );
     }
 
-    /* `to right` runs outer edge to hinge. */
+    /* `to right` runs outer edge to hinge. Over SpineFace, which stacks at 0. */
     .face-spine::after {
         content: "";
         position: absolute;
         inset: 0;
+        z-index: 1;
         pointer-events: none;
         background: linear-gradient(
             to right,
@@ -284,11 +272,6 @@ const described = [
         transform-origin: right center;
         transform: rotateY(-90deg);
         background: var(--spine);
-        color: var(--text);
-        display: flex;
-        align-items: flex-end;
-        justify-content: center;
-        padding-block: 0.75rem;
         overflow: hidden;
     }
 
@@ -332,61 +315,17 @@ const described = [
         opacity: 0.7;
     }
 
-    /* Sized off --t, not cqi: in vertical-rl the inline size is the height. */
-    .spine-title {
-        writing-mode: vertical-rl;
-        /* `sideways-lr` isn't safe in Safari yet. */
-        transform: rotate(180deg);
-        overflow: hidden;
-        max-height: 100%;
-        /* In vertical-rl, capping the width caps the line count. */
-        max-width: calc(1.35em * var(--title-lines, 1));
-        white-space: nowrap;
-        text-overflow: ellipsis;
-        font-family: var(--font-mono);
-        font-size: clamp(9px, calc(var(--t) * 0.42), 13px);
-        line-height: 1.35;
-        letter-spacing: 0.01em;
-    }
-
+    /* Keep --mark in sync with SpineFace, which sets the marks at the foot. */
     .shelf-book {
-        --mark: clamp(10px, calc(var(--t) * 0.36), 14px);
-        --mark-gap: 0.4rem;
+        --mark: clamp(10px, calc(var(--t) * 0.3), 14px);
     }
 
-    /* Out of flow, or they'd push the title up off the foot. */
-    .spine-marks {
-        position: absolute;
-        top: 1rem;
-        inset-inline: 0;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: var(--mark-gap);
-        color: var(--text);
-    }
-
-    .spine-marks :global(svg) {
-        display: block;
-        width: var(--mark);
-        height: var(--mark);
-    }
-
-    /* Clearance for the out-of-flow marks above the title. */
-    .face-spine:has(.spine-marks) {
-        padding-top: calc(1rem + var(--mark) + 0.6rem);
-    }
-
-    .face-spine:has(.spine-marks > :nth-child(2)) {
-        padding-top: calc(1rem + var(--mark) * 2 + var(--mark-gap) + 0.6rem);
-    }
-
-    /* Closed, the spine renders 1:1 over the slot, so the marks' own
-       offsets place this. */
+    /* Closed, the spine renders 1:1 over the slot. The pen is always the last
+       mark, so it sits on SpineFace's bottom padding. */
     .note-hit {
         --hit-pad: 0.25rem;
         position: absolute;
-        top: calc(1rem - var(--hit-pad));
+        bottom: calc(var(--h) * 0.045 - var(--hit-pad));
         left: 50%;
         width: calc(var(--mark) + var(--hit-pad) * 2);
         height: calc(var(--mark) + var(--hit-pad) * 2);
@@ -394,17 +333,8 @@ const described = [
         z-index: 1;
     }
 
-    .note-hit.is-second {
-        top: calc(1rem + var(--mark) + var(--mark-gap) - var(--hit-pad));
-    }
-
     .shelf-book:has(details[open]) .note-hit {
         display: none;
-    }
-
-    .shelf-book[data-title-lines="2"] .spine-title {
-        white-space: normal;
-        text-overflow: clip;
     }
 
     /* The `ease-spring` class on the <li> keeps --ease-spring in :root: Tailwind
