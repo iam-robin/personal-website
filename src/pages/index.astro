@@ -18,8 +18,9 @@ import { photos } from "../data/homeCarousels";
 
 const structuredData = graphSchema([personSchema, websiteSchema]);
 
-// Photos and handcoded.art have their own image strips, so they skip the list.
-const stripProjects = new Set(["robins-photos", "geeenerated"]);
+// Photos have their own image strip, so they skip the list.
+// Add "geeenerated" back here when the robrob.art strip returns.
+const stripProjects = new Set(["robins-photos"]);
 const projects = (await getAllProjects())
     .filter((project) => !project.data.draft && !stripProjects.has(project.id))
     .slice(0, 3);
@@ -61,8 +62,9 @@ const projects = (await getAllProjects())
                     />
                 </TeaserSection>
                 {
-                    /* Hidden for now.
-                <TeaserSection title="handcoded.art" link={{ href: "https://www.instagram.com/handcoded.art/", text: "More", external: true }}>
+                    /* Hidden for now: ImageStack breaks with images of
+                    different widths, and there isn't enough new work yet.
+                <TeaserSection title="Generative art" link={{ href: "https://robrob.art", text: "robrob.art", external: true }}>
                     <ImageStack label="A selection of my generative art" images={art} />
                 </TeaserSection>
                 */

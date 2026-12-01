@@ -1,8 +1,8 @@
 ---
-title: "handcoded.art"
-description: "Generative art I write in p5.js."
+title: "robrob.art"
+description: "Where my generative art lives now."
 tags: ["Generative art", "p5.js"]
 year: "ongoing"
 order: 1
-externalUrl: "https://www.instagram.com/handcoded.art/"
+externalUrl: "https://robrob.art"
 ---
