@@ -123,9 +123,8 @@ const documentTitle =
         : `${note.title}${noteTitleSuffix}`;
 ---
 
-{/* A note is an index card. It paints its own paper, so the sheet is bare.
-    The X gets no paper of its own here: a flat disc would show against the
-    card's grain, and the card leaves it room in the corner. */}
+{/* A note is an index card. It paints its own paper, so the sheet is bare,
+    and the X is filled with the card's colour. */}
 <SubpageLayout
     title={note.title}
     documentTitle={documentTitle}
@@ -135,7 +134,7 @@ const documentTitle =
     <Sheet
         closeHref="/notes"
         bare
-        style="--sheet-close-paper: transparent"
+        style={`--sheet-close-paper: ${bgColor}`}
         data-prev-note={previousNote
             ? `/notes/${categorySlug(note.thema)}/${previousNote.slug}`
             : undefined}
@@ -147,7 +146,7 @@ const documentTitle =
             class="relative w-full p-2 text-black md:p-4"
             style={`background-color: ${bgColor}`}
         >
-            <div class="texture"></div>
+            <div class="texture card-grain"></div>
 
             <div class="border border-black/60 px-4 pt-4 pb-24 md:px-10 md:pt-6">
                 <div class="mx-auto mt-20 max-w-prose text-[1.2rem]">
@@ -255,9 +254,6 @@ const documentTitle =
     .texture {
         position: absolute;
         inset: 0;
-        mix-blend-mode: soft-light;
-        background: url("data:image/svg+xml,%3Csvg viewBox='0 0 369 369' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.5' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
-        pointer-events: none;
     }
 
     .markdown {

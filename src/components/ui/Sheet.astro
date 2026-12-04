@@ -37,7 +37,7 @@ const tokens = `--color-paper:${sheetPaper.hex};--color-surface:${sheetPaper.sur
     {
         bare ? (
             <Fragment>
-                <CloseButton href={closeHref} />
+                <CloseButton href={closeHref} on="card" />
                 <slot />
             </Fragment>
         ) : (

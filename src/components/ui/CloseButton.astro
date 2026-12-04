@@ -1,25 +1,35 @@
 ---
-/**
- * The X on a Sheet (a post, a case study, a note). It hangs in the sheet's
- * top right corner and stays in reach while the sheet scrolls. It returns
- * to wherever the visitor came from — a book, the notes page halfway down —
- * by stepping back in history, so the browser restores that page and its
- * scroll position. `href` is only the fallback: a direct visit, a new tab or
- * an arrival from another site has nothing on this site to go back to.
+/* Hallmark · component: close button · genre: editorial · theme: site tokens
+ * states: default · hover · focus · active
+ * The X on a Sheet (a post, a case study, a note): a dotted ring, like the
+ * dotted rules on the site, that turns solid on hover. It sits in the
+ * sheet's top right corner, 16px in on a phone and 24px from `md`, which
+ * keeps it inside a note's frame, and stays there while the sheet scrolls.
+ * It's filled with the paper it stands on, grain and all, so the text that
+ * scrolls underneath doesn't show through: the sheet's paper, or with
+ * `on="card"` the colour a note card names in `--sheet-close-paper`.
+ *
+ * It returns to wherever the visitor came from — a book, the notes page
+ * halfway down — by stepping back in history, so the browser restores that
+ * page and its scroll position. `href` is only the fallback: a direct visit,
+ * a new tab or an arrival from another site has nothing on this site to go
+ * back to.
  *
  * Prev/next between sheets (`data-close-sibling` links, or
  * `replaceSibling()` from a script) replace the history entry instead of
  * adding one, so the X is always exactly one step from the origin.
- *
- * The paper behind the X is the sheet's `--color-paper`. A sheet that
- * paints its own card (a note) names it with `--sheet-close-paper`.
  */
 import { Icon } from "astro-icon/components";
 import Button from "./Button.astro";
 
-type Props = { href: string; [key: string]: unknown };
+type Props = {
+    href: string;
+    /** The paper underneath: the sheet's own, or a note's card. */
+    on?: "sheet" | "card";
+    [key: string]: unknown;
+};
 
-const { href, ...rest } = Astro.props;
+const { href, on = "sheet", ...rest } = Astro.props;
 ---
 
 {/* No height of its own, so the X takes no room from the sheet. */}
@@ -28,13 +38,13 @@ const { href, ...rest } = Astro.props;
         href={href}
         label="Close"
         iconOnly
-        size="lg"
         variant="plain"
-        class="close-button no-underline"
+        class={`close-button no-underline ${on === "sheet" ? "analog-grain" : ""}`}
         data-close-return
         {...rest}
     >
-        <Icon name="ph:x-bold" size={24} />
+        {on === "card" && <span class="close-grain card-grain" aria-hidden="true" />}
+        <Icon name="ph:x-bold" size={20} />
     </Button>
 </div>
 
@@ -46,23 +56,57 @@ const { href, ...rest } = Astro.props;
         display: flex;
         justify-content: flex-end;
         block-size: 0;
-        padding-inline-end: 0.75rem;
+        padding-inline-end: 1rem;
         pointer-events: none;
     }
 
-    /* Paper behind the X: on scroll, the text passes underneath it. */
+    /* background-color, not the shorthand: .analog-grain brings the image. */
     .close-rail :global(.close-button) {
-        --close-paper: var(--sheet-close-paper, var(--color-paper));
-        margin-block-start: 0.75rem;
-        background-color: var(--close-paper);
+        position: relative;
+        isolation: isolate;
+        inline-size: 2.75rem;
+        block-size: 2.75rem;
+        margin-block-start: 1rem;
+        border: 1px dotted var(--color-rule);
+        background-color: var(--sheet-close-paper, var(--color-paper));
+        color: var(--color-ink);
         pointer-events: auto;
     }
     .close-rail :global(.close-button:active) {
-        background-color: color-mix(in oklab, var(--close-paper), var(--color-ink) 16%);
+        scale: 0.92;
     }
+
+    /* The card's grain on the X's own paper, as on the card around it. Its
+       tile follows the card's width; 100vw is that on a phone, and close
+       enough on a desktop for a grain this fine. */
+    .close-grain {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        border-radius: inherit;
+        background-position: center;
+        background-size: 100vw;
+    }
+
+    @media (min-width: 48rem) {
+        .close-rail {
+            padding-inline-end: 1.5rem;
+        }
+        .close-rail :global(.close-button) {
+            margin-block-start: 1.5rem;
+        }
+    }
+
     @media (hover: hover) {
         .close-rail :global(.close-button:hover) {
-            background-color: color-mix(in oklab, var(--close-paper), var(--color-ink) 8%);
+            border-style: solid;
+            border-color: var(--color-ink-muted);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .close-rail :global(.close-button:active) {
+            scale: 1;
         }
     }
 </style>
