@@ -1,0 +1,69 @@
+---
+/* Hallmark · component: letterhead · genre: editorial · theme: site tokens
+ * The top line of a Sheet, like the head of printed matter: three parts
+ * spread across it in bold mono capitals, and room at the end for the X
+ * (CloseButton sits there while the letterhead is in view).
+ *
+ * A post says its reading time, its topic and its date; a case study its
+ * number, its kind and its year; a note its number, its topic and when I
+ * wrote it.
+ *
+ * Sheet renders it on its own paper. A note renders it in its card's frame,
+ * `flush` with the frame's padding. A post's is `ruled`: the dotted rule
+ * under it meets the rule of the post's margin.
+ */
+interface Props {
+    parts: [string, string, string];
+    /** No side padding: the box around it already brings its own. */
+    flush?: boolean;
+    /** A dotted rule underneath, like the other rules on the site. */
+    ruled?: boolean;
+}
+const { parts, flush = false, ruled = false } = Astro.props;
+---
+
+<div class:list={["letterhead", flush && "is-flush", ruled && "is-ruled"]} data-letterhead>
+    {parts.map((part) => <span>{part}</span>)}
+</div>
+
+<style>
+    /* The fourth column is the X's slot: CloseButton's ring is 2.75rem and
+       sits .5rem from the end, as this row's padding does. */
+    .letterhead {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 2.75rem;
+        align-items: center;
+        gap: 0.5rem;
+        min-block-size: 3.75rem;
+        padding: 0.5rem 0.5rem 0.5rem 1.25rem;
+        font: 700 0.6875rem / 1.2 var(--font-mono);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: inherit;
+    }
+    .letterhead > :nth-child(2) {
+        justify-self: center;
+        text-align: center;
+    }
+    .letterhead > :nth-child(3) {
+        justify-self: end;
+        text-align: end;
+    }
+    .letterhead.is-flush {
+        padding-inline: 0;
+    }
+    .letterhead.is-ruled {
+        border-block-end: 1px dotted var(--color-rule);
+    }
+    @media (min-width: 48rem) {
+        .letterhead {
+            gap: 1rem;
+            padding-inline-start: 1.5rem;
+            font-size: 0.75rem;
+            letter-spacing: 0.12em;
+        }
+        .letterhead.is-flush {
+            padding-inline: 0;
+        }
+    }
+</style>

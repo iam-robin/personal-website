@@ -1,13 +1,19 @@
 ---
 /* Hallmark · component: close button · genre: editorial · theme: site tokens
- * states: default · hover · focus · active
- * The X on a Sheet (a post, a case study, a note): a dotted ring, like the
- * dotted rules on the site, that turns solid on hover. It sits in the
- * sheet's top right corner, 16px in on a phone and 24px from `md`, which
- * keeps it inside a note's frame, and stays there while the sheet scrolls.
- * It's filled with the paper it stands on, grain and all, so the text that
- * scrolls underneath doesn't show through: the sheet's paper, or with
- * `on="card"` the colour a note card names in `--sheet-close-paper`.
+ * states: default · resting · hover · focus · active
+ * The X on a Sheet (a post, a case study, a note). While the sheet's
+ * Letterhead is in view, it's a bare X in the letterhead's last slot, like
+ * the rest of the line. Once the letterhead scrolls away, the X stays in the
+ * corner and gets a dotted ring, filled with the paper it stands on, grain
+ * and all, so the text passing under it doesn't show through. Hover and
+ * focus show the ring at rest too. Without JavaScript the ring is always on.
+ *
+ * Where it sits: .5rem from the top and the end of the box it's in, which
+ * is the letterhead's X slot. A note's card puts its letterhead further in
+ * and says so with --close-top and --close-end.
+ *
+ * The paper is the sheet's --color-paper, or with `on="card"` the colour a
+ * note card names in --sheet-close-paper.
  *
  * It returns to wherever the visitor came from — a book, the notes page
  * halfway down — by stepping back in history, so the browser restores that
@@ -33,17 +39,21 @@ const { href, on = "sheet", ...rest } = Astro.props;
 ---
 
 {/* No height of its own, so the X takes no room from the sheet. */}
-<div class="close-rail">
+<div class="close-rail" data-close-rail>
     <Button
         href={href}
         label="Close"
         iconOnly
         variant="plain"
-        class={`close-button no-underline ${on === "sheet" ? "analog-grain" : ""}`}
+        class="close-button no-underline"
         data-close-return
         {...rest}
     >
-        {on === "card" && <span class="close-grain card-grain" aria-hidden="true" />}
+        {/* Paper and grain on a layer of their own, so they fade in as one with
+            the ring; a grain set as the button's background-image can't fade. */}
+        <span class:list={["close-fill", on === "sheet" && "analog-grain"]} aria-hidden="true">
+            {on === "card" && <span class="close-grain card-grain" />}
+        </span>
         <Icon name="ph:x-bold" size={20} />
     </Button>
 </div>
@@ -56,24 +66,34 @@ const { href, on = "sheet", ...rest } = Astro.props;
         display: flex;
         justify-content: flex-end;
         block-size: 0;
-        padding-inline-end: 1rem;
+        padding-inline-end: var(--close-end, 0.5rem);
         pointer-events: none;
     }
 
-    /* background-color, not the shorthand: .analog-grain brings the image. */
     .close-rail :global(.close-button) {
         position: relative;
         isolation: isolate;
         inline-size: 2.75rem;
         block-size: 2.75rem;
-        margin-block-start: 1rem;
+        margin-block-start: var(--close-top, 0.5rem);
         border: 1px dotted var(--color-rule);
-        background-color: var(--sheet-close-paper, var(--color-paper));
-        color: var(--color-ink);
+        color: inherit;
         pointer-events: auto;
+        transition:
+            border-color 200ms ease-out,
+            scale 150ms ease-out;
     }
     .close-rail :global(.close-button:active) {
         scale: 0.92;
+    }
+
+    .close-fill {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        border-radius: inherit;
+        background-color: var(--sheet-close-paper, var(--color-paper));
+        transition: opacity 200ms ease-out;
     }
 
     /* The card's grain on the X's own paper, as on the card around it. Its
@@ -82,18 +102,24 @@ const { href, on = "sheet", ...rest } = Astro.props;
     .close-grain {
         position: absolute;
         inset: 0;
-        z-index: -1;
         border-radius: inherit;
         background-position: center;
         background-size: 100vw;
     }
 
-    @media (min-width: 48rem) {
-        .close-rail {
-            padding-inline-end: 1.5rem;
+    /* Resting in the letterhead: a bare X. */
+    .close-rail:not([data-lifted]) :global(.close-button:not(:hover, :focus-visible)) {
+        border-color: transparent;
+    }
+    .close-rail:not([data-lifted]) :global(.close-button:not(:hover, :focus-visible)) .close-fill {
+        opacity: 0;
+    }
+    @media (scripting: none) {
+        .close-rail:not([data-lifted]) :global(.close-button:not(:hover, :focus-visible)) {
+            border-color: var(--color-rule);
         }
-        .close-rail :global(.close-button) {
-            margin-block-start: 1.5rem;
+        .close-rail:not([data-lifted]) :global(.close-button:not(:hover, :focus-visible)) .close-fill {
+            opacity: 1;
         }
     }
 
@@ -105,6 +131,10 @@ const { href, on = "sheet", ...rest } = Astro.props;
     }
 
     @media (prefers-reduced-motion: reduce) {
+        .close-rail :global(.close-button),
+        .close-fill {
+            transition: none;
+        }
         .close-rail :global(.close-button:active) {
             scale: 1;
         }
@@ -115,6 +145,38 @@ const { href, on = "sheet", ...rest } = Astro.props;
     import { initCloseReturn, replaceSibling } from "../../scripts/closeReturn";
 
     initCloseReturn();
+
+    /* The ring comes once the X has left the letterhead: when the
+       letterhead's middle has scrolled past the X's. A sheet without a
+       letterhead has the ring from the start. */
+    for (const rail of document.querySelectorAll<HTMLElement>("[data-close-rail]")) {
+        const ring = rail.querySelector<HTMLElement>(".close-button");
+        const head = rail
+            .closest("[data-vt-sheet]")
+            ?.querySelector<HTMLElement>("[data-letterhead]");
+        if (!ring || !head) {
+            rail.setAttribute("data-lifted", "");
+            continue;
+        }
+        let queued = false;
+        const update = () => {
+            queued = false;
+            const headBox = head.getBoundingClientRect();
+            const ringBox = ring.getBoundingClientRect();
+            const apart =
+                headBox.top + headBox.height / 2 <
+                ringBox.top + ringBox.height / 2 - 4;
+            rail.toggleAttribute("data-lifted", apart);
+        };
+        const schedule = () => {
+            if (queued) return;
+            queued = true;
+            requestAnimationFrame(update);
+        };
+        addEventListener("scroll", schedule, { passive: true });
+        addEventListener("resize", schedule, { passive: true });
+        update();
+    }
 
     document.addEventListener("click", (e) => {
         if (
