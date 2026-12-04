@@ -15,7 +15,9 @@ const isActive = (href: string) =>
 
 <div class="h-16 md:hidden" aria-hidden="true"></div>
 
-<nav class="fixed inset-x-6 bottom-6 z-50 md:hidden" aria-label="Site menu">
+{/* data-vt-menu: its own layer in a sheet's view transition (SheetTransitions),
+    or the sheet travels over it and it pops back in at the end. */}
+<nav class="fixed inset-x-6 bottom-6 z-50 md:hidden" aria-label="Site menu" data-vt-menu>
         <button
             type="button"
             popovertarget="mobile-menu"

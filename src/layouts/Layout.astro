@@ -1,8 +1,8 @@
 ---
 import "../styles/global.css";
-import { getPaperKey, papers } from "../utils/paper";
+import { getGroundKey, papers } from "../utils/paper";
 import AnalogFilter from "../components/ui/AnalogFilter.astro";
-import NoteTransitions from "../components/garden/NoteTransitions.astro";
+import SheetTransitions from "../components/ui/SheetTransitions.astro";
 
 interface Props {
     title: string;
@@ -41,7 +41,7 @@ const ogImage = new URL(ogImagePath ?? "/opengraph.png", Astro.site).href;
 
 /* Resolved from the URL. The inline custom properties are the mechanism;
    `data-paper` is only a DevTools hook. */
-const paperKey = getPaperKey(Astro.url.pathname);
+const paperKey = getGroundKey(Astro.url.pathname);
 const paper = papers[paperKey];
 
 const serializedStructuredData = structuredData
@@ -96,7 +96,7 @@ const serializedStructuredData = structuredData
             crossorigin
         />
         <meta name="viewport" content="width=device-width" />
-        <NoteTransitions />
+        <SheetTransitions />
         <meta name="theme-color" content={paper.hex} />
         <meta name="generator" content={Astro.generator} />
 

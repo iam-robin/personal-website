@@ -1,0 +1,83 @@
+---
+/* Hallmark · component: sheet · genre: editorial · theme: site tokens
+ * states: default
+ * A page that lies on another page: a post, a case study, a note. The
+ * section's paper is the ground (see getGroundKey), the header and footer
+ * stay where they are on every page, and this is what lies between them.
+ *
+ * How it lies is the same for all three: edge to edge on a phone, as wide
+ * as the shell otherwise, a corner lifting off the page, the X in its top
+ * right corner, and one view transition (SheetTransitions).
+ *
+ * What it is differs. A post and a case study are neutral paper, so
+ * pictures and graphics keep their colours; wells and cards inside are
+ * mixed from that paper, like everywhere else on the site. A note paints
+ * its own card and asks for a bare sheet.
+ *
+ * Use it inside <SubpageLayout sheet>.
+ */
+import CloseButton from "./CloseButton.astro";
+import { sheetPaper } from "../../utils/paper";
+
+interface Props {
+    /** Where the X leads when there is nothing to step back to. */
+    closeHref: string;
+    /** The sheet brings its own paper: a note's card. */
+    bare?: boolean;
+    class?: string;
+    [key: string]: unknown;
+}
+const { closeHref, bare = false, class: className, ...rest } = Astro.props;
+
+/* Set where they're used: var()s resolve where a property is declared. */
+const tokens = `--color-paper:${sheetPaper.hex};--color-surface:${sheetPaper.surface};--color-inset:${sheetPaper.inset}`;
+---
+
+<article class:list={["sheet", className]} data-vt-sheet {...rest}>
+    {
+        bare ? (
+            <Fragment>
+                <CloseButton href={closeHref} />
+                <slot />
+            </Fragment>
+        ) : (
+            <div class="sheet-paper analog-grain" style={tokens}>
+                <CloseButton href={closeHref} />
+                <slot />
+            </div>
+        )
+    }
+</article>
+
+<style>
+    /* Out to the edges of the shell: the layout's gutter is for the header. */
+    .sheet {
+        position: relative;
+        z-index: 0;
+        margin-inline: calc(var(--spacing-gutter) * -1);
+    }
+
+    /* The lifted corner of the note cards. It hangs on the sheet, not on its
+       paper, so it lies under the paper and travels with the transition. A
+       fixed height: on a long sheet a tall turned box sticks out sideways. */
+    .sheet::after {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset-block-end: 1rem;
+        inset-inline-end: 0.5em;
+        inline-size: 50%;
+        block-size: min(20%, 6rem);
+        box-shadow: var(--shadow-corner-soft);
+        rotate: 3deg;
+    }
+
+    /* A hairline, because near-white on a tint needs an edge. */
+    .sheet-paper {
+        position: relative;
+        background-color: var(--color-paper);
+        box-shadow:
+            0 0 0 1px color-mix(in oklch, var(--color-ink) 9%, transparent),
+            0 1px 2px color-mix(in oklch, var(--color-ink) 6%, transparent);
+    }
+</style>

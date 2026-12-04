@@ -1,7 +1,8 @@
 ---
-/* A project's facts at a glance: when, what I did, what it's built with and
- * where it lives. The same dotted rows as the details on /work, so a case
- * study and a teaser there can share it. Rows without a value are left out.
+/* A project's facts at a glance: when, what I did, what it's built with,
+ * what kind of thing it is and where it lives. The same dotted rows as the
+ * details on /work, so a case study and a teaser there can share it. Rows
+ * without a value are left out.
  */
 import type { CollectionEntry } from "astro:content";
 import Link from "../ui/Link.astro";
@@ -11,12 +12,13 @@ interface Props {
     class?: string;
 }
 const { project, class: className } = Astro.props;
-const { year, role, stack, externalUrl } = project.data;
+const { year, role, stack, tags, externalUrl } = project.data;
 
 const facts = [
     { label: "Year", value: year },
     { label: "Role", value: role },
     { label: "Built with", value: stack?.join(", ") },
+    { label: "Type", value: tags?.join(", ") },
 ].filter((fact): fact is { label: string; value: string } => Boolean(fact.value));
 
 // Shown without the protocol, the way I'd say it out loud.

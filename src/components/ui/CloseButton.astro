@@ -1,14 +1,18 @@
 ---
 /**
- * The X on overlay-style detail pages (notes, projects). It returns to
- * wherever the visitor came from — a book, the notes page halfway down —
+ * The X on a Sheet (a post, a case study, a note). It hangs in the sheet's
+ * top right corner and stays in reach while the sheet scrolls. It returns
+ * to wherever the visitor came from — a book, the notes page halfway down —
  * by stepping back in history, so the browser restores that page and its
  * scroll position. `href` is only the fallback: a direct visit, a new tab or
  * an arrival from another site has nothing on this site to go back to.
  *
- * Prev/next between detail pages (`data-close-sibling` links, or
+ * Prev/next between sheets (`data-close-sibling` links, or
  * `replaceSibling()` from a script) replace the history entry instead of
  * adding one, so the X is always exactly one step from the origin.
+ *
+ * The paper behind the X is the sheet's `--color-paper`. A sheet that
+ * paints its own card (a note) names it with `--sheet-close-paper`.
  */
 import { Icon } from "astro-icon/components";
 import Button from "./Button.astro";
@@ -18,18 +22,50 @@ type Props = { href: string; [key: string]: unknown };
 const { href, ...rest } = Astro.props;
 ---
 
-<Button
-    href={href}
-    label="Close"
-    iconOnly
-    size="lg"
-    variant="ghost"
-    class="fixed top-4 right-4 z-50 no-underline"
-    data-close-return
-    {...rest}
->
-    <Icon name="ph:x-bold" size={24} />
-</Button>
+{/* No height of its own, so the X takes no room from the sheet. */}
+<div class="close-rail">
+    <Button
+        href={href}
+        label="Close"
+        iconOnly
+        size="lg"
+        variant="plain"
+        class="close-button no-underline"
+        data-close-return
+        {...rest}
+    >
+        <Icon name="ph:x-bold" size={24} />
+    </Button>
+</div>
+
+<style>
+    .close-rail {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 10;
+        display: flex;
+        justify-content: flex-end;
+        block-size: 0;
+        padding-inline-end: 0.75rem;
+        pointer-events: none;
+    }
+
+    /* Paper behind the X: on scroll, the text passes underneath it. */
+    .close-rail :global(.close-button) {
+        --close-paper: var(--sheet-close-paper, var(--color-paper));
+        margin-block-start: 0.75rem;
+        background-color: var(--close-paper);
+        pointer-events: auto;
+    }
+    .close-rail :global(.close-button:active) {
+        background-color: color-mix(in oklab, var(--close-paper), var(--color-ink) 16%);
+    }
+    @media (hover: hover) {
+        .close-rail :global(.close-button:hover) {
+            background-color: color-mix(in oklab, var(--close-paper), var(--color-ink) 8%);
+        }
+    }
+</style>
 
 <script>
     import { initCloseReturn, replaceSibling } from "../../scripts/closeReturn";

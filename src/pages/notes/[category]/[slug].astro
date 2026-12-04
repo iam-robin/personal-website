@@ -1,7 +1,7 @@
 ---
-import CloseButton from "../../../components/ui/CloseButton.astro";
+import Sheet from "../../../components/ui/Sheet.astro";
 import { marked } from "marked";
-import Layout from "../../../layouts/Layout.astro";
+import SubpageLayout from "../../../layouts/SubpageLayout.astro";
 import Divider from "../../../components/garden/Divider.astro";
 import {
     getGardenNotes,
@@ -123,12 +123,19 @@ const documentTitle =
         : `${note.title}${noteTitleSuffix}`;
 ---
 
-<Layout title={documentTitle} description={noteDescription}>
-    <CloseButton href="/notes" data-vt-note-close />
-
-    <article
-        class="effect relative z-30 mx-auto w-full max-w-shell lg:my-12"
-        data-vt-note-detail
+{/* A note is an index card. It paints its own paper, so the sheet is bare.
+    The X gets no paper of its own here: a flat disc would show against the
+    card's grain, and the card leaves it room in the corner. */}
+<SubpageLayout
+    title={note.title}
+    documentTitle={documentTitle}
+    description={noteDescription}
+    sheet
+>
+    <Sheet
+        closeHref="/notes"
+        bare
+        style="--sheet-close-paper: transparent"
         data-prev-note={previousNote
             ? `/notes/${categorySlug(note.thema)}/${previousNote.slug}`
             : undefined}
@@ -241,8 +248,8 @@ const documentTitle =
                 }
             </div>
         </div>
-    </article>
-</Layout>
+    </Sheet>
+</SubpageLayout>
 
 <style>
     .texture {
@@ -251,22 +258,6 @@ const documentTitle =
         mix-blend-mode: soft-light;
         background: url("data:image/svg+xml,%3Csvg viewBox='0 0 369 369' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.5' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
         pointer-events: none;
-    }
-
-    .effect {
-        position: relative;
-    }
-
-    .effect:after {
-        z-index: -1;
-        position: absolute;
-        content: "";
-        width: 50%;
-        top: 80%;
-        box-shadow: var(--shadow-corner-soft);
-        transform: rotate(3deg);
-        bottom: 16px;
-        right: 0.5em;
     }
 
     .markdown {

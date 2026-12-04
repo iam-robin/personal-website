@@ -1,21 +1,27 @@
 ---
 /**
- * Page transition between the notes overview and a single note: the note
- * slides up over the page and drops away again on close, like v3.
+ * Page transition for the pages that lie on another page: a post, a case
+ * study, a note. The sheet slides up over the page it was opened from and
+ * drops away again on close, like the notes did in v3.
  *
  * Cross-document view transitions: no router, no JS for the animation.
  * Browsers without support (Firefox) just change pages.
  *
  * All animation CSS is read from the *new* document, so the direction falls
- * out of which page we land on: a note page (`:has([data-vt-note-detail])`)
- * means "open", an overview means "close". `:only-child` on the pseudo tells
- * open/close apart from note → note (prev/next), where both sides exist.
+ * out of which page we land on: a page with a sheet (`:has([data-vt-sheet])`)
+ * means "open", any other page means "close". `:only-child` on the pseudo
+ * tells open/close apart from sheet → sheet (previous/next), where both sides
+ * exist.
  *
- * A note opens from anywhere (a book, a project…), and both documents have to
- * opt in, so this sits in the Layout on every page. The script below then
- * skips every transition that doesn't involve a note page, so the rest of
- * the site keeps plain page loads. It has to be inline in <head>: `pagereveal`
- * fires before the first frame, before any module script runs.
+ * The sheet is the only thing that travels. Header and footer belong to the
+ * page and are the same on both sides, so they hold still while the page
+ * around them fades.
+ *
+ * A sheet opens from anywhere (the homepage, a book, /work…), and both
+ * documents have to opt in, so this sits in the Layout on every page. The
+ * script below then skips every transition that doesn't involve a sheet, so
+ * the rest of the site keeps plain page loads. It has to be inline in <head>:
+ * `pagereveal` fires before the first frame, before any module script runs.
  */
 ---
 
@@ -23,8 +29,9 @@
     (() => {
         const KEY = "vt-from";
         const kind = (path) =>
-            /^\/notes\/[^/]+\/[^/]+\/?$/.test(path)
-                ? "note"
+            /^\/notes\/[^/]+\/[^/]+\/?$/.test(path) ||
+            /^\/(blog|projects)\/[^/]+\/?$/.test(path)
+                ? "sheet"
                 : /^\/notes(\/|$)/.test(path)
                   ? "notes"
                   : "other";
@@ -43,8 +50,8 @@
             } catch {}
             const to = kind(location.pathname);
             const keep =
-                from === "note" ||
-                to === "note" ||
+                from === "sheet" ||
+                to === "sheet" ||
                 (from === "notes" && to === "notes");
             if (!keep) event.viewTransition.skipTransition();
         });
@@ -59,26 +66,28 @@
     @keyframes vt-fade-in {
         from { opacity: 0; }
     }
-    @keyframes vt-fade-out {
-        to { opacity: 0; }
-    }
     @keyframes vt-slide-up {
         from { transform: translateY(100vh); }
     }
-    /* 100% (the note's own height) + 100vh clears the viewport from any
+    /* 100% (the sheet's own height) + 100vh clears the viewport from any
        scroll position, without measuring in JS like v3 did. */
     @keyframes vt-slide-down {
         to { transform: translateY(calc(100% + 100vh)); }
     }
 
-    [data-vt-note-detail] {
-        view-transition-name: note;
+    [data-vt-sheet] {
+        view-transition-name: sheet;
     }
 
-    /* Its own layer, or it's part of the page snapshot underneath the note,
-       which covers it on mobile where the note runs full width. */
-    [data-vt-note-close] {
-        view-transition-name: note-close;
+    /* The phone's menu is the same on both pages. Its own layer, so it holds
+       still instead of being covered while the sheet travels. The z-index
+       keeps it on top: on open the sheet is new to the transition, and new
+       layers are stacked last. */
+    [data-vt-menu] {
+        view-transition-name: menu;
+    }
+    ::view-transition-group(menu) {
+        z-index: 1;
     }
 
     /* The new page fades in over the old one in both directions; the old
@@ -94,35 +103,26 @@
     }
 
     /* Open: no overshoot, it just settles. */
-    ::view-transition-new(note):only-child {
+    ::view-transition-new(sheet):only-child {
         animation: vt-slide-up 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
     }
 
-    /* Close: the note drops first, the overview fades in behind it. */
-    ::view-transition-old(note):only-child {
+    /* Close: the sheet drops first, the page fades in behind it. */
+    ::view-transition-old(sheet):only-child {
         animation: vt-slide-down 550ms cubic-bezier(0.55, 0, 0.75, 0) both;
     }
-    html:not(:has([data-vt-note-detail]))::view-transition-new(root) {
+    html:not(:has([data-vt-sheet]))::view-transition-new(root) {
         animation-delay: 150ms;
     }
 
-    /* The close button arrives once the note has mostly settled and leaves
-       right away. */
-    ::view-transition-new(note-close):only-child {
-        animation: vt-fade-in 200ms ease-out 400ms both;
-    }
-    ::view-transition-old(note-close):only-child {
-        animation: vt-fade-out 150ms ease-out both;
-    }
-
-    /* Note → note (prev/next): a short crossfade, no travel. */
-    ::view-transition-group(note) {
+    /* Sheet → sheet (previous/next): a short crossfade, no travel. */
+    ::view-transition-group(sheet) {
         animation-duration: 200ms;
     }
 
     @media (prefers-reduced-motion: reduce) {
-        [data-vt-note-detail],
-        [data-vt-note-close] {
+        [data-vt-sheet],
+        [data-vt-menu] {
             view-transition-name: none;
         }
     }

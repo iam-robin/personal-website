@@ -1,12 +1,13 @@
 ---
-import { getCollection, render } from "astro:content";
+import { render } from "astro:content";
 import { Image } from "astro:assets";
-import ArticleLayout from "../../layouts/ArticleLayout.astro";
-import Link from "../../components/ui/Link.astro";
+import SubpageLayout from "../../layouts/SubpageLayout.astro";
+import Sheet from "../../components/ui/Sheet.astro";
+import SheetPager from "../../components/ui/SheetPager.astro";
 import SectionRail from "../../components/ui/SectionRail.astro";
 import AiDisclosure from "../../components/blog/AiDisclosure.astro";
 import MastodonComments from "../../components/blog/MastodonComments.astro";
-import { categoryLabel, getTocHeadings } from "../../utils/blog";
+import { categoryLabel, getBlogPosts, getTocHeadings } from "../../utils/blog";
 import { getMastodonThread } from "../../utils/mastodon";
 import {
     blogPostingSchema,
@@ -16,15 +17,18 @@ import {
 } from "../../utils/schema";
 import "../../styles/markdown.css";
 
+// Newest first, as on /blog: "previous" is the row above, "next" the one below.
 export async function getStaticPaths() {
-    const posts = await getCollection("blog");
-    return posts.map((post) => ({
+    const posts = await getBlogPosts();
+    return posts.map((post, index) => ({
         params: { slug: post.id },
-        props: { post },
+        props: { post, previous: posts[index - 1], next: posts[index + 1] },
     }));
 }
 
-const { post } = Astro.props;
+const { post, previous, next } = Astro.props;
+const neighbour = (entry: typeof post | undefined) =>
+    entry && { href: `/blog/${entry.id}`, title: entry.data.title };
 const { Content, headings } = await render(post);
 
 const formattedDate = post.data.date.toLocaleDateString("en-US", {
@@ -50,7 +54,7 @@ const sections = getTocHeadings(headings).map((heading) => ({
     nested: heading.depth === 3,
 }));
 
-const showRail = sections.length >= 2;
+const hasContents = sections.length >= 2;
 
 const ogImage = post.data.ogImage ?? `/og/blog/${post.id}.png`;
 const description = post.data.description ?? post.data.subtitle;
@@ -68,9 +72,12 @@ const structuredData = graphSchema([
 ]);
 ---
 
-{/* `description` before `subtitle`: with the hero hidden it only feeds meta
-    tags, and a subtitle reads as a fragment on its own. */}
-<ArticleLayout
+{/* A post is a writing sheet on the blog's paper. Date, topic and contents sit in
+    its margin from `lg`, left of a rule, and stay put while the text scrolls. Below
+    that the margin folds into the head.
+    `description` before `subtitle`: there's no hero, so it only feeds meta tags, and
+    a subtitle reads as a fragment on its own. */}
+<SubpageLayout
     title={post.data.title}
     description={description}
     documentTitle={`${post.data.title} — Robin Spielmann`}
@@ -78,72 +85,76 @@ const structuredData = graphSchema([
     ogImageAlt={`${post.data.title} — a post on iamrob.in`}
     ogType="article"
     structuredData={structuredData}
-    rail={showRail}
+    sheet
 >
-    {
-        showRail && (
-            <Fragment slot="rail">
-                <SectionRail sections={sections} variant="rail" />
-                {/* Stacked, not joined with a dot: at 13rem the joined form wraps. */}
-                <div class="font-mono text-xs text-ink-muted">
-                    <p>{formattedDate}</p>
-                    {category && <p class="mt-1">{category}</p>}
-                    {likes && <p class="mt-1">{likes}</p>}
-                </div>
-            </Fragment>
-        )
-    }
-
-    <article>
-        <header>
-            <h1 class="text-balance text-2xl font-bold">{post.data.title}</h1>
-            {
-                post.data.subtitle && (
-                    <p class="mt-3 font-mono text-base text-ink-muted">
-                        {post.data.subtitle}
-                    </p>
-                )
-            }
-
-            {/* Hidden as a whole once the rail carries the same things; hiding the
-                children would leave the group's margin behind. */}
-            <div
-                class:list={[
-                    "mt-8 flex flex-col items-start gap-2",
-                    showRail && "lg:hidden",
-                ]}
+    <Sheet closeHref="/blog">
+        <div class="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
+            <aside
+                class="hidden border-r border-dotted border-rule pt-18 pr-6 pb-12 pl-10 lg:block"
+                aria-label="About this post"
             >
-                <p class="font-mono text-xs text-ink-muted">{meta}</p>
-                {/* gap-2 plus the summary's 8px hit-area padding makes the group's 16px;
-                    -mb-2 takes the padding back out below. */}
-                <SectionRail sections={sections} class="-mb-2" />
+                {/* The date shares a baseline with the first line of the title. */}
+                <div class="sticky top-8 flex flex-col gap-10 pt-[1.375rem]">
+                    {/* Stacked, not joined with a dot: at this width the joined form wraps. */}
+                    <div class="font-mono text-xs text-ink-muted">
+                        <p>{formattedDate}</p>
+                        {category && <p class="mt-1">{category}</p>}
+                        {likes && <p class="mt-1">{likes}</p>}
+                    </div>
+                    {hasContents && <SectionRail sections={sections} variant="rail" />}
+                </div>
+            </aside>
+
+            {/* @container here, so the type scale follows the reading column. min-w-0
+                keeps wide code or tables from prising the track open. The top padding
+                below `lg` clears the X in the sheet's corner. */}
+            <div class="@container min-w-0 px-5 pt-17 pb-16 lg:pt-18 lg:pr-16 lg:pb-20 lg:pl-12">
+                <div class="max-w-reading">
+                    <header>
+                        <h1 class="text-balance text-2xl font-bold">{post.data.title}</h1>
+                        {
+                            post.data.subtitle && (
+                                <p class="mt-3 font-mono text-base text-ink-muted">
+                                    {post.data.subtitle}
+                                </p>
+                            )
+                        }
+
+                        {/* Hidden as a whole once the margin carries the same things; hiding
+                            the children would leave the group's margin behind. */}
+                        <div class="mt-8 flex flex-col items-start gap-2 lg:hidden">
+                            <p class="font-mono text-xs text-ink-muted">{meta}</p>
+                            {/* gap-2 plus the summary's 8px hit-area padding makes the group's
+                                16px; -mb-2 takes the padding back out below. */}
+                            <SectionRail sections={sections} class="-mb-2" />
+                        </div>
+                    </header>
+
+                    {
+                        post.data.image && (
+                            <Image
+                                src={post.data.image}
+                                alt=""
+                                widths={[672, 1344]}
+                                sizes="(min-width: 672px) 672px, 100vw"
+                                loading="eager"
+                                fetchpriority="high"
+                                class="mt-12 w-full rounded-lg outline outline-1 -outline-offset-1 outline-black/10"
+                            />
+                        )
+                    }
+
+                    <div class="blog-prose mt-12">
+                        <Content />
+                    </div>
+
+                    {post.data.aiDisclosure && <AiDisclosure />}
+
+                    <MastodonComments mastodonId={post.data.mastodonId} />
+                </div>
             </div>
-        </header>
-
-        {
-            post.data.image && (
-                <Image
-                    src={post.data.image}
-                    alt=""
-                    widths={[672, 1344]}
-                    sizes="(min-width: 672px) 672px, 100vw"
-                    loading="eager"
-                    fetchpriority="high"
-                    class="mt-12 w-full rounded-lg outline outline-1 -outline-offset-1 outline-black/10"
-                />
-            )
-        }
-
-        <div class="blog-prose mt-12">
-            <Content />
         </div>
 
-        {post.data.aiDisclosure && <AiDisclosure />}
-
-        <MastodonComments mastodonId={post.data.mastodonId} />
-
-        <footer class="mt-24">
-            <Link href="/blog" class="text-sm">← All posts</Link>
-        </footer>
-    </article>
-</ArticleLayout>
+        <SheetPager kind="post" previous={neighbour(previous)} next={neighbour(next)} />
+    </Sheet>
+</SubpageLayout>

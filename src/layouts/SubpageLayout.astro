@@ -1,7 +1,8 @@
 ---
 /**
- * Shell for every subpage. Wide on purpose, for lists and grids; long-form
- * content uses ArticleLayout.
+ * Shell for every subpage. Wide on purpose, for lists and grids. Long-form
+ * content uses ArticleLayout (/work) or a Sheet (posts, case studies, notes;
+ * see the `sheet` prop).
  */
 import Layout from "./Layout.astro";
 import Nav from "../components/ui/Nav.astro";
@@ -18,6 +19,13 @@ interface Props {
     ogImageAlt?: string;
     ogType?: "website" | "article";
     hideHero?: boolean;
+    /**
+     * The page's content is a Sheet: a post, a case study, a note. No hero,
+     * the sheet sits close under the header and the footer close under it.
+     * Below `md` the header is only the bird and the feeds: there it goes,
+     * and the sheet starts at the very top. Home is in the mobile menu.
+     */
+    sheet?: boolean;
     noindex?: boolean;
     structuredData?: unknown;
 }
@@ -29,7 +37,8 @@ const {
     ogImage,
     ogImageAlt,
     ogType,
-    hideHero = false,
+    sheet = false,
+    hideHero = sheet,
     noindex = false,
     structuredData,
 } = Astro.props;
@@ -46,10 +55,18 @@ const hasDescription = Boolean(description) || Astro.slots.has("description");
     structuredData={structuredData}
 >
     <div
-        class="@container mx-auto flex min-h-dvh max-w-shell flex-col px-gutter py-8"
+        class:list={[
+            "@container mx-auto flex min-h-dvh max-w-shell flex-col px-gutter py-8",
+            sheet && "max-md:pt-0",
+        ]}
     >
         <!-- Auto-width middle column so the nav never wraps. -->
-        <header class="grid grid-cols-[1fr_auto_1fr] items-center gap-4">
+        <header
+            class:list={[
+                "grid grid-cols-[1fr_auto_1fr] items-center gap-4",
+                sheet && "max-md:hidden",
+            ]}
+        >
             <a
                 href="/"
                 aria-label="Back to homepage"
@@ -84,11 +101,12 @@ const hasDescription = Boolean(description) || Astro.slots.has("description");
             )
         }
 
-        <main class:list={["flex-1", hideHero ? "mt-10 md:mt-16" : "mt-16"]}>
+        <main class:list={["flex-1", sheet ? "md:mt-10" : hideHero ? "mt-10 md:mt-16" : "mt-16"]}>
             <slot />
         </main>
-        {/* Twice the pages' `gap-24` rhythm, or the footer reads as another section. */}
-        <Footer class="mt-48" />
+        {/* Twice the pages' `gap-24` rhythm, or the footer reads as another section.
+            A sheet ends on its own edge, so once is enough there. */}
+        <Footer class={sheet ? "mt-24" : "mt-48"} />
         <MobileMenu />
     </div>
 </Layout>
