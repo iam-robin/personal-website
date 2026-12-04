@@ -80,7 +80,7 @@ a.marker:hover {
 }
 
 .marker-hover-flow,
-:is(.blog-prose, .mastodon-reply) a:not([data-footnote-ref], [data-footnote-backref], :has(img)) {
+:is(.blog-prose, .mastodon-reply) a:not([data-footnote-ref], [data-footnote-backref], :has(img), .not-prose *) {
     /* Starts a hair inside the box: the fill paints over whatever comes
        before it in the line, and an opening bracket's overhang reaches in. */
     background: linear-gradient(var(--marker-flow), var(--marker-flow)) no-repeat 0.06em 60% / 0% 85%;
@@ -89,7 +89,7 @@ a.marker:hover {
     transition: --marker-flow 180ms ease-out, background-size 0s 180ms, text-decoration-color 150ms ease-out;
 }
 
-:is(.marker-hover-flow, :is(.blog-prose, .mastodon-reply) a:not([data-footnote-ref], [data-footnote-backref], :has(img))):focus-visible,
+:is(.marker-hover-flow, :is(.blog-prose, .mastodon-reply) a:not([data-footnote-ref], [data-footnote-backref], :has(img), .not-prose *)):focus-visible,
 :is(a, button):focus-visible .marker-hover-flow {
     --marker-flow: var(--color-inset);
     background-size: calc(100% - 0.06em) 85%;
@@ -116,7 +116,7 @@ a.marker:hover {
         transition: opacity 0s, clip-path 260ms cubic-bezier(0.45, 0, 0.2, 1);
     }
 
-    :is(.marker-hover-flow, :is(.blog-prose, .mastodon-reply) a:not([data-footnote-ref], [data-footnote-backref], :has(img))):hover,
+    :is(.marker-hover-flow, :is(.blog-prose, .mastodon-reply) a:not([data-footnote-ref], [data-footnote-backref], :has(img), .not-prose *)):hover,
     :is(a, button):hover .marker-hover-flow {
         --marker-flow: var(--color-inset);
         background-size: calc(100% - 0.06em) 85%;
@@ -138,7 +138,7 @@ a.marker:hover {
     }
 
     .marker-hover-flow,
-    :is(.blog-prose, .mastodon-reply) a {
+    :is(.blog-prose, .mastodon-reply) a:not(.not-prose *) {
         background-size: calc(100% - 0.06em) 85%;
         transition: --marker-flow 150ms ease-out, text-decoration-color 150ms ease-out !important;
     }

@@ -1,0 +1,85 @@
+---
+title: "iamrob.in"
+description: "This website. My digital living room, and the system that keeps it tidy."
+tags: ["Website", "Design System"]
+year: "ongoing"
+order: 3
+featured: 1
+role: "Design and build"
+stack: ["Astro", "Tailwind CSS", "Obsidian"]
+cover: ../../assets/projects/personal-website/cover.png
+coverAlt: "The homepage: a small black robin above the headline Hey I am Robin Spielmann."
+draft: true
+---
+
+import PaperStocksFigure from "../../components/projects/figures/PaperStocksFigure.astro";
+import RobinFigure from "../../components/projects/figures/RobinFigure.astro";
+import ShelfFigure from "../../components/projects/figures/ShelfFigure.astro";
+import PostcardsFigure from "../../components/projects/figures/PostcardsFigure.astro";
+
+{/* DRAFT, second pass, written from Robin's answers. The figures are the
+    site's own components, live. Still open: screenshots of v1 to v3 for the
+    overview, and the last section, which is Robin's. */}
+
+Every few years I tear my website down and build it again. Nothing is broken when I do. It's the one project where nobody hands me a brief, so it's where I try new designs and challenge myself all over again: a new layout, a new stack, a new idea of what the site is for.
+
+### Four versions so far
+
+- **v1, 2022.** Built on Next.js, with my reading list and photos coming from Notion. You got around with a command bar.
+- **v2, 2023.** A new layout with the navigation in a sidebar, and a theme switcher, because I couldn't decide between a blue and a grey background.
+- **v3, 2024.** Rebuilt on Astro. Over time it got a digital garden straight from my Obsidian vault, a blog, a photo a day for a year, and postcards from visitors.
+- **v4, 2026.** This one. It's made of paper.
+
+*Robin: screenshots of v1 to v3 go here.*
+
+### Paper and pen
+
+I love paper. Notebooks, index cards, a good pen, the feel of a page under my hand. With v4 I wanted that analog side to come through much more strongly.
+
+So every section sits on its own paper stock: sand for work, clay for projects, periwinkle for the blog, lilac for the shelf. The tinted stocks share one lightness and one chroma. Only the hue moves, so no section shouts louder than another. Cards and wells aren't separate colours either. They're mixed from whatever paper they land on, so a new section costs me exactly one hex value.
+
+<PaperStocksFigure />
+
+The paper has grain. Highlights look like they were made with a felt-tip, and handwriting frays a little at the edges. Notes are index cards. A blog post is a sheet of writing paper with a margin, and a case study like this one is a fact sheet. Both lie on the paper of their section, so you always know where you are.
+
+### Details that make you smile
+
+The part I enjoy most is the small stuff nobody asked for. Things that are only there so someone smiles when they find them.
+
+The robin is the logo, and it has moods. Hover and it startles. Click and it gets angry. Feed it a crumb and it falls in love. The first one below is the real thing, so go ahead.
+
+<RobinFigure />
+
+The books on my shelf get spines that look like real ones. Each spine is designed at build time from data I already have: title, author, page count and a colour taken from the cover. There are eight layouts, modelled on spines you'd find on an actual shelf, and a book keeps its layout from one build to the next. German titles read bottom to top and English ones top to bottom, the way they're printed. Click one and it turns to show its cover.
+
+<ShelfFigure />
+
+Visitors can send me a postcard. Each one gets a stamp, and the postmark lands a little crooked, in a different spot every time. A map shows where they were sent from. I read every card before it goes up.
+
+<PostcardsFigure />
+
+And when you open a post, a note or a case study, it slides up over the page you came from, like a sheet laid down on a desk. Close it and it drops away again.
+
+### Small loops
+
+I don't design this site in one go. I work in small loops: try something on the real content, look at it, keep what works and throw away the rest. Drafts are cheap to make these days, so I make a lot of them and keep few.
+
+The place for that is a lab, a part of the site that only runs on my machine. It lists every design token and every component, more than 60 of them, with live previews. And it holds the experiments: a few directions side by side, on the real pages with the real content, with switches to compare them.
+
+![The page transitions experiment: the homepage in a frame, next to a list of seven drafts.](../../assets/projects/personal-website/lab-transitions.webp)
+
+Page transitions are a good example. Every section has its own paper, so I thought a new page could lie down on the old one like a fresh sheet. I built seven drafts in the lab and tried three of them on the real site. It was too much. Every click pulled your eye away from the content. So it went, everywhere except the one place where it means something: a post, a note or a case study really is a sheet lying on top of a page.
+
+![The detail sheets experiment: a blog post lying on the blog's paper, next to the options and the decisions so far.](../../assets/projects/personal-website/lab-sheets.webp)
+
+Those sheets went through the same loop, one question at a time. Neutral paper or tinted? Should a post and a case study look the same? How much paper is enough before it gets kitschy? Each question got a switch, and I decided by looking. Even the close button got its own experiment, four looks in three places, until a dotted ring in the corner won.
+
+### Under the hood
+
+The site is static wherever it can be, and I only reach for client-side JavaScript where there's no other way. A visit comes to about 0.03 g of CO₂, which [Website Carbon](https://www.websitecarbon.com/website/iamrob-in/) rates A+.
+
+Books, series, notes and blog posts come straight from the Obsidian vault I use every day. A script exports them once a day, and the site reads the result through Astro's content collections. If I finish a book on Sunday, it's on the shelf by Monday, and I never opened the website. Bookmarks come from a linkding I host myself. If it's down during a deploy, the site ships the last good copy instead of an empty page.
+
+### What I'd still change
+
+*Robin, this one is yours: one honest paragraph on what's unfinished, what annoys you, or what comes next.*
