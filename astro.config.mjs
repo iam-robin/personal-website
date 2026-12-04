@@ -27,6 +27,7 @@ const LAB_ROUTES = [
     ["/lab/featured-projects", "featured-projects.astro"],
     ["/lab/page-transitions", "page-transitions.astro"],
     ["/lab/detail-sheets", "detail-sheets.astro"],
+    ["/lab/close-button", "close-button.astro"],
     ["/lab/book-spines", "book-spines.astro"],
     ["/lab/components", "components/index.astro"],
     ["/lab/components/preview/[component]", "components/preview/[component].astro"],

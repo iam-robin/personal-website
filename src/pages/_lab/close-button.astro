@@ -1,0 +1,363 @@
+---
+/**
+ * Close button: the X on a post, a case study and a note. Today it is a
+ * paper disc in the sheet's corner. On hover the disc turns grey and, on a
+ * note, covers the card's frame; on a phone it floats over the text while
+ * the sheet scrolls.
+ *
+ * The real pages, in frames: the corner on a desktop at real size, and a
+ * whole phone. The lab dresses the real CloseButton markup from outside, so
+ * every look is seen on the real paper, frame and grain. Two questions,
+ * one switch each: how the X looks, and where it sits. Two more switches
+ * force a state and a scroll position, so all frames can be compared at
+ * once. The frames also react to a real hover, and scroll.
+ *
+ * Picked: D, the dotted ring, staying in the corner. Filled with the paper
+ * it stands on, so the text that scrolls underneath doesn't show through.
+ * It's live in CloseButton now, so "On the site" shows the ring as well;
+ * the paper disc it replaced is gone.
+ *
+ * Lab only.
+ *
+ * Hallmark · component: close button · genre: editorial · theme: site tokens
+ * states: default · hover · focus · active
+ */
+import LabLayout from "../../layouts/LabLayout.astro";
+
+const pages = [
+    { id: "post", label: "Post", href: "/blog/2026_08_18-role-of-a-design-engineer" },
+    { id: "project", label: "Project", href: "/projects/meaningful-animations" },
+    { id: "note", label: "Note", href: "/notes/art/gabriele-m-nter" },
+];
+
+const looks = [
+    { id: "today", letter: "0", label: "On the site", note: "What CloseButton draws now: the dotted ring (D). Before it, a paper disc 12px in that turned grey on hover and covered a note's frame." },
+    { id: "quiet", letter: "A", label: "Quiet", note: "Just the X, a little lighter than the text. It turns full ink on hover. Nothing else moves." },
+    { id: "marker", letter: "B", label: "Marker", note: "Just the X. On hover the felt-tip marker of my navigation swipes in behind it." },
+    { id: "label", letter: "C", label: "Label", note: "The word Close and a small X, in the mono of my navigation. Muted at rest; on hover it turns ink and gets the marker, like a nav link." },
+    { id: "ring", letter: "D", label: "Dotted ring", note: "A dotted ring around the X, like the dotted rules on the site, filled with the paper it stands on: text that scrolls underneath doesn't show through. On hover the ring turns solid, like the thumbnails of my featured projects." },
+];
+
+const places = [
+    { id: "corner", label: "Stays in the corner", note: "It stays in the corner while the sheet scrolls, as today. The text runs underneath it." },
+    { id: "top", label: "Scrolls away", note: "It sits in the corner at the top and scrolls away with the sheet. Further down, the menu or Back takes you out." },
+    { id: "menu", label: "Phone: by the menu", note: "On a phone the X joins the menu at the bottom, in reach of the thumb, and the top of the sheet stays clean. On a desktop it stays in the corner." },
+];
+
+const states = [
+    { id: "rest", label: "Rest" },
+    { id: "hover", label: "Hover" },
+    { id: "focus", label: "Focus" },
+    { id: "active", label: "Pressed" },
+];
+
+const sections = [
+    { id: "preview", label: "Preview" },
+    { id: "real", label: "How it would work" },
+];
+---
+
+<LabLayout
+    current="close"
+    title="Close button"
+    description="The X on posts, projects and notes. Four looks and three places, tried on the real pages."
+    meta="The real pages in frames: a desktop corner at real size, and a phone."
+    sections={sections}
+>
+    <div class="experiment" data-experiment>
+        <section id="preview" class="preview" aria-labelledby="preview-title">
+            <h2 id="preview-title" class="sr-only">Preview</h2>
+
+            <div class="bar">
+                <fieldset class="control">
+                    <legend class="control-label">Look</legend>
+                    <div class="toggle">
+                        {looks.map((look) => (
+                            <label><input type="radio" name="look" value={look.id} checked={look.id === "ring"} /><span><span class="letter">{look.letter}</span>{look.label}</span></label>
+                        ))}
+                    </div>
+                </fieldset>
+                <fieldset class="control">
+                    <legend class="control-label">Place</legend>
+                    <div class="toggle">
+                        {places.map((place) => (
+                            <label><input type="radio" name="place" value={place.id} checked={place.id === "corner"} /><span>{place.label}</span></label>
+                        ))}
+                    </div>
+                </fieldset>
+                <fieldset class="control">
+                    <legend class="control-label">State</legend>
+                    <div class="toggle">
+                        {states.map((state, index) => (
+                            <label><input type="radio" name="state" value={state.id} checked={index === 0} /><span>{state.label}</span></label>
+                        ))}
+                    </div>
+                </fieldset>
+                <fieldset class="control">
+                    <legend class="control-label">Scroll</legend>
+                    <div class="toggle">
+                        <label><input type="radio" name="scroll" value="top" checked /><span>Top</span></label>
+                        <label><input type="radio" name="scroll" value="scrolled" /><span>Scrolled</span></label>
+                    </div>
+                </fieldset>
+            </div>
+
+            <div class="notes" aria-live="polite">
+                {looks.map((look) => <p data-note-look={look.id} hidden><b>{look.letter} · {look.label}.</b> {look.note}</p>)}
+                {places.map((place) => <p data-note-place={place.id} hidden><b>{place.label}.</b> {place.note}</p>)}
+            </div>
+
+            <div class="stage" data-stage>
+                <h3 class="row-label">Desktop · the corner at real size</h3>
+                <div class="crops">
+                    {pages.map((page) => (
+                        <figure class="frame">
+                            <div class="crop" data-crop>
+                                <iframe src={page.href} title={`${page.label}, desktop`} width="1280" height="800" tabindex="-1" loading="eager" />
+                            </div>
+                            <figcaption>{page.label}</figcaption>
+                        </figure>
+                    ))}
+                </div>
+
+                <h3 class="row-label">Phone</h3>
+                <div class="phones">
+                    {pages.map((page) => (
+                        <figure class="frame">
+                            <div class="phone" data-phone>
+                                <div class="phone-screen">
+                                    <iframe src={page.href} title={`${page.label}, phone`} width="390" height="844" tabindex="-1" loading="eager" />
+                                </div>
+                            </div>
+                            <figcaption>{page.label}</figcaption>
+                        </figure>
+                    ))}
+                </div>
+
+                <p class="status">The frames are the real pages: hover the X, or scroll inside a frame. Links in them don't go anywhere here.</p>
+            </div>
+        </section>
+
+        <aside id="real" class="real" aria-labelledby="real-title">
+            <h2 id="real-title">How it would work on the site</h2>
+            <ul>
+                <li>Picked: the dotted ring, staying in the corner. It's filled with the paper it stands on: the neutral sheet on a post and a project, the card's colour on a note. On hover the ring turns solid.</li>
+                <li>Every new look sits 24px in from the sheet's corner on a desktop and 16px on a phone. That keeps it inside a note's frame, which lies 16px and 8px in, so no state can touch the frame's line.</li>
+                <li>The look lives in CloseButton. It uses only tokens the sheet already sets (ink, rule, the marker filter), so it works on the neutral sheet and on every note colour.</li>
+                <li>By the menu: on a phone CloseButton leaves the sheet and stands beside the menu at the bottom, the same height and corners as the menu's pill. The menu gets shorter by one button on detail pages only.</li>
+                <li>The transition stays as it is: the X travels with the sheet.</li>
+            </ul>
+        </aside>
+    </div>
+</LabLayout>
+
+<script>
+    const experiment = document.querySelector<HTMLElement>("[data-experiment]")!;
+    const frames = [...experiment.querySelectorAll<HTMLIFrameElement>("iframe")];
+    const value = (name: string) => experiment.querySelector<HTMLInputElement>(`input[name="${name}"]:checked`)!.value;
+
+    /* Everything the lab adds to the real pages. It dresses the markup
+       CloseButton renders (.close-rail > a.close-button > svg). `body` in
+       every selector outweighs CloseButton's own scoped rules. The forced
+       states are classes the lab puts on the X, next to the real ones. */
+    const X = ".close-rail .close-button";
+    const NEW = ':root:not([data-x-look="today"]) body';
+    const look = (id: string) => `:root[data-x-look="${id}"] body`;
+    const hot = ":is(:hover, .is-hover, :active, .is-active)";
+    const marker = `
+        content: ""; position: absolute; z-index: -1;
+        background: color-mix(in oklab, var(--color-ink) 13%, transparent);
+        border-radius: .2em .35em .25em .4em / .4em .25em .35em .2em;
+        transform: skew(-7deg) rotate(-1.5deg);
+        filter: url(#analog-marker);
+        opacity: 0; clip-path: inset(-20% 100% -20% 0);
+        transition: opacity 180ms ease-out, clip-path 0s 180ms;`;
+    /* The sheet's grain (.analog-grain): the looks reset the background,
+       so the filled ring puts it back. */
+    const SHEET_GRAIN = `url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'160'%20height%3D'160'%3E%3Cfilter%20id%3D'g'%20color-interpolation-filters%3D'sRGB'%3E%3CfeTurbulence%20type%3D'fractalNoise'%20baseFrequency%3D'0.85'%20numOctaves%3D'3'%20stitchTiles%3D'stitch'%2F%3E%3CfeColorMatrix%20values%3D'.33%20.33%20.33%200%200%20%20.33%20.33%20.33%200%200%20%20.33%20.33%20.33%200%200%20%200%200%200%200%201'%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D'100%25'%20height%3D'100%25'%20filter%3D'url(%23g)'%20opacity%3D'0.45'%2F%3E%3C%2Fsvg%3E")`;
+    const markerOn = `opacity: 1; clip-path: inset(-20% -10% -20% 0); transition: opacity 0s, clip-path 260ms cubic-bezier(0.45, 0, 0.2, 1);`;
+
+    const CSS = `
+        astro-dev-toolbar { display: none !important; }
+        html { scrollbar-width: none; }
+
+        /* 0 · On the site, with the states forced. */
+        ${look("today")} ${X}.is-hover { border-style: solid; border-color: var(--color-ink-muted); }
+        ${look("today")} ${X}.is-active { scale: .92; }
+
+        /* Every new look: further in, so it stays inside a note's frame. */
+        ${NEW} .close-rail { padding-inline-end: 1rem; }
+        ${NEW} ${X} {
+            position: relative; isolation: isolate;
+            inline-size: 2.75rem; block-size: 2.75rem; margin-block-start: 1rem;
+            border-radius: 999px; background: none; color: var(--color-ink);
+            transition: color 150ms ease-out, border-color 150ms ease-out, scale 150ms ease-out;
+        }
+        ${NEW} ${X} svg { inline-size: 1.25rem; block-size: 1.25rem; }
+        ${NEW} ${X}:is(:active, .is-active) { scale: .92; }
+        @media (min-width: 48rem) {
+            ${NEW} .close-rail { padding-inline-end: 1.5rem; }
+            ${NEW} ${X} { margin-block-start: 1.5rem; }
+        }
+        body ${X}.is-focus { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+
+        /* A · Quiet */
+        ${look("quiet")} ${X} { color: var(--color-ink-muted); }
+        ${look("quiet")} ${X}${hot} { color: var(--color-ink); }
+
+        /* B · Marker */
+        ${look("marker")} ${X}::before { ${marker} inset: .5rem .4rem .55rem .45rem; }
+        ${look("marker")} ${X}${hot}::before { ${markerOn} }
+
+        /* C · Label */
+        ${look("label")} ${X} {
+            inline-size: auto; gap: .375rem; padding-inline: .75rem; border-radius: .375rem;
+            font: .875rem/1 var(--font-mono); color: var(--color-ink-muted);
+        }
+        ${look("label")} ${X}::before { content: "Close"; }
+        ${look("label")} ${X} svg { inline-size: .875rem; block-size: .875rem; }
+        ${look("label")} ${X}::after { ${marker} inset: .6rem .35rem .65rem .4rem; }
+        ${look("label")} ${X}${hot} { color: var(--color-ink); }
+        ${look("label")} ${X}${hot}::after { ${markerOn} }
+
+        /* D · Dotted ring, filled with the paper it stands on, so text that
+           scrolls underneath doesn't show through. On a note that's the
+           card's colour, which the note hands to CloseButton. */
+        ${look("ring")} ${X} { border: 1px dotted var(--color-rule); background-color: var(--sheet-close-paper, var(--color-paper)); }
+        /* With the paper's own grain, so the fill reads as the same paper:
+           on a post and a project the sheet's, blended the same way. */
+        ${look("ring")} .sheet-paper ${X} { background-image: ${SHEET_GRAIN}; background-size: 160px; background-blend-mode: soft-light; }
+        /* On a note, CloseButton brings the card's grain as a span of its
+           own. Only the filled ring wants it. */
+        ${NEW} .close-grain { display: none; }
+        ${look("ring")} .close-grain { display: block; }
+        ${look("ring")} ${X}${hot} { border-style: solid; border-color: var(--color-ink-muted); }
+
+        /* Scrolls away: at the top of the sheet, not sticky. */
+        :root[data-x-place="top"] body .close-rail { position: absolute; inset-block-start: 0; inset-inline: 0; }
+
+        /* Phone: by the menu, a tile like the menu's pill. */
+        @media (max-width: 47.99rem) {
+            :root[data-x-place="menu"] body .close-rail {
+                position: fixed; inset: auto 1.5rem 1.5rem auto; z-index: 51;
+                block-size: auto; padding: 0;
+            }
+            :root[data-x-place="menu"][data-x-look] body ${X} {
+                inline-size: 3rem; block-size: 3rem; margin: 0; padding: 0; border: 0; border-radius: .75rem;
+                background: var(--color-ink); color: var(--color-paper); box-shadow: var(--shadow-floating);
+            }
+            :root[data-x-place="menu"][data-x-look] body ${X}${hot} { background: color-mix(in oklab, var(--color-ink) 85%, var(--color-paper)); color: var(--color-paper); }
+            :root[data-x-place="menu"][data-x-look] body ${X}::before,
+            :root[data-x-place="menu"][data-x-look] body ${X}::after { content: none; }
+            :root[data-x-place="menu"][data-x-look] body ${X} svg { inline-size: 1rem; block-size: 1rem; }
+            :root[data-x-place="menu"] body nav[data-vt-menu] { inset-inline-end: 5.5rem; }
+        }
+    `;
+
+    const scrolled = () => value("scroll") === "scrolled";
+
+    /* A desktop crop shows the sheet's top right corner, with some ground
+       to the right; scrolled, the top right of the window. */
+    function aim(frame: HTMLIFrameElement) {
+        const crop = frame.closest<HTMLElement>("[data-crop]");
+        const sheet = frame.contentDocument?.querySelector("[data-vt-sheet]");
+        if (!crop || !sheet) return;
+        const rect = sheet.getBoundingClientRect();
+        frame.style.left = `${Math.round(crop.clientWidth - 80 - rect.right)}px`;
+        frame.style.top = `${scrolled() ? 0 : Math.min(0, Math.round(48 - rect.top))}px`;
+    }
+
+    function dress(frame: HTMLIFrameElement) {
+        const doc = frame.contentDocument;
+        const win = frame.contentWindow;
+        if (!doc?.head || !win) return;
+        if (!doc.head.querySelector("[data-lab]")) {
+            doc.head.insertAdjacentHTML("beforeend", `<style data-lab>${CSS}</style>`);
+            // Links are real, but the frames stay put.
+            win.addEventListener("click", (event) => {
+                if ((event.target as Element).closest?.("a")) event.preventDefault();
+            }, true);
+        }
+        const root = doc.documentElement;
+        root.dataset.xLook = value("look");
+        root.dataset.xPlace = value("place");
+        const button = doc.querySelector(".close-button");
+        button?.classList.remove("is-hover", "is-focus", "is-active");
+        if (value("state") !== "rest") button?.classList.add(`is-${value("state")}`);
+        win.scrollTo(0, scrolled() ? 700 : 0);
+        aim(frame);
+    }
+
+    for (const frame of frames) {
+        frame.addEventListener("load", () => dress(frame));
+        if (frame.contentDocument?.readyState === "complete") dress(frame);
+    }
+
+    /* Phones fill their column; the scale follows its width. */
+    const phones = [...experiment.querySelectorAll<HTMLElement>("[data-phone]")];
+    const fit = () => {
+        for (const phone of phones) {
+            const scale = phone.clientWidth / 390;
+            phone.style.blockSize = `${844 * scale}px`;
+            phone.querySelector<HTMLElement>(".phone-screen")!.style.scale = String(scale);
+        }
+        frames.forEach(aim);
+    };
+    new ResizeObserver(fit).observe(experiment.querySelector("[data-stage]")!);
+
+    const notes = () => {
+        for (const note of experiment.querySelectorAll<HTMLElement>("[data-note-look]")) note.hidden = note.dataset.noteLook !== value("look");
+        for (const note of experiment.querySelectorAll<HTMLElement>("[data-note-place]")) note.hidden = note.dataset.notePlace !== value("place");
+    };
+    notes();
+
+    experiment.addEventListener("change", () => {
+        notes();
+        frames.forEach(dress);
+    });
+</script>
+
+<style>
+    .control { display: grid; gap: .5rem; min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+    .control-label { padding: 0; font: .8125rem/1.5 var(--font-mono); color: var(--color-ink-muted); }
+    .toggle { display: flex; flex-wrap: wrap; gap: .25rem; inline-size: fit-content; max-inline-size: 100%; padding: .25rem; border: 1px solid var(--color-inset); border-radius: .5rem; }
+    .toggle label { position: relative; display: inline-flex; align-items: center; min-block-size: 2.75rem; padding-inline: .875rem; border-radius: .375rem; cursor: pointer; font: .8125rem/1 var(--font-mono); white-space: nowrap; transition: background-color 150ms ease-out; }
+    .toggle input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+    .toggle label:has(input:checked) { background: var(--color-inset); font-weight: 700; }
+    .toggle label:has(input:focus-visible) { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+    @media (hover: hover) {
+        .toggle label:hover:not(:has(input:checked)) { background: color-mix(in oklch, var(--color-inset) 50%, transparent); }
+    }
+    .letter { margin-inline-end: .5rem; font-weight: 400; color: var(--color-ink-muted); }
+
+    .preview { display: grid; gap: 1.5rem; scroll-margin-block-start: var(--lab-anchor-offset); }
+    .bar { display: flex; flex-wrap: wrap; gap: 1.25rem 2rem; }
+    .notes { display: grid; gap: .25rem; max-inline-size: 65ch; font-size: .875rem; line-height: 1.55; color: var(--color-ink-muted); text-wrap: pretty; }
+    .notes b { color: var(--color-ink); }
+
+    .stage { display: grid; gap: 1rem; min-inline-size: 0; }
+    .row-label { margin-block-start: .5rem; font: .8125rem/1.5 var(--font-mono); color: var(--color-ink-muted); }
+    .crops, .phones { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1rem; }
+    .frame { display: grid; gap: .5rem; min-inline-size: 0; margin: 0; }
+    .frame figcaption { font: .8125rem/1.5 var(--font-mono); color: var(--color-ink-muted); }
+
+    /* The desktop crop: a window onto a 1280px page, at real size. */
+    .crop { position: relative; overflow: hidden; block-size: 13.5rem; border-radius: .5rem; outline: 1px solid var(--color-inset); background: var(--color-inset); }
+    .crop iframe { position: absolute; inset-block-start: 0; inset-inline-start: 0; inline-size: 1280px; block-size: 800px; border: 0; }
+
+    /* The phone: a 390px page, scaled to the column. */
+    .phone { position: relative; overflow: hidden; border-radius: .75rem; outline: 1px solid var(--color-inset); background: var(--color-inset); }
+    .phone-screen { position: absolute; inset-block-start: 0; inset-inline-start: 0; inline-size: 390px; block-size: 844px; transform-origin: 0 0; }
+    .phone iframe { display: block; inline-size: 390px; block-size: 844px; border: 0; }
+
+    .status { font: .8125rem/1.5 var(--font-mono); color: var(--color-ink-muted); }
+
+    .real { max-inline-size: 65ch; margin-block-start: 3rem; padding-block-start: 2rem; border-block-start: 1px solid var(--color-inset); scroll-margin-block-start: var(--lab-anchor-offset); }
+    .real h2 { font-size: 1rem; line-height: 1.5; }
+    .real ul { display: grid; gap: .75rem; margin-block-start: .75rem; padding-inline-start: 1.25rem; list-style: disc; }
+    .real li { font-size: .875rem; line-height: 1.65; color: var(--color-ink-muted); }
+
+    @media (prefers-reduced-motion: reduce) {
+        .toggle label { transition: none; }
+    }
+</style>
