@@ -134,7 +134,8 @@ const garden = defineCollection({
 });
 
 const projects = defineCollection({
-    loader: glob({ pattern: "**/*.md", base: "./src/content/projects" }),
+    /* MDX for a write-up that shows the site's own components in place. */
+    loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/projects" }),
     schema: ({ image }) =>
         z.object({
             title: z.string(),

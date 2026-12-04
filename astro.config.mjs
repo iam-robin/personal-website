@@ -6,6 +6,7 @@ import db from "@astrojs/db";
 import icon from "astro-icon";
 import node from "@astrojs/node";
 import sitemap from "@astrojs/sitemap";
+import mdx from "@astrojs/mdx";
 
 /* Not in the sitemap: postcard utility pages, the RSS feeds, placeholder logs. */
 const NOT_INDEXED = [
@@ -91,6 +92,7 @@ export default defineConfig({
     integrations: [
         db(),
         icon(),
+        mdx(),
         devOnlyLab(),
         devBlogFromVault(),
         sitemap({
