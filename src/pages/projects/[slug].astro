@@ -1,7 +1,10 @@
 ---
+import { Image } from "astro:assets";
 import CloseButton from "../../components/ui/CloseButton.astro";
+import ProjectFacts from "../../components/projects/ProjectFacts.astro";
 import { getCollection, render } from "astro:content";
 import Layout from "../../layouts/Layout.astro";
+import { hasPage } from "../../utils/projects";
 import {
     creativeWorkSchema,
     graphSchema,
@@ -10,20 +13,22 @@ import {
 } from "../../utils/schema";
 import "../../styles/markdown.css";
 
-// Only internal projects: the rest link out or are drafts.
+// Only projects with a write-up: the rest link out or are drafts.
 export async function getStaticPaths() {
     const projects = await getCollection("projects");
-    return projects
-        .filter((p) => !p.data.externalUrl && !p.data.draft)
-        .map((project) => ({
-            params: { slug: project.id },
-            props: { project },
-        }));
+    return projects.filter(hasPage).map((project) => ({
+        params: { slug: project.id },
+        props: { project },
+    }));
 }
 
 const { project } = Astro.props;
 const { Content } = await render(project);
-const { title, description, tags, year } = project.data;
+const { title, description, tags, year, cover, coverAlt, role, stack, externalUrl } =
+    project.data;
+
+// Older write-ups only know their year, and a table of one row is no table.
+const hasFacts = Boolean(role || stack?.length || externalUrl);
 
 const projectDocumentTitles: Record<string, string> = {
     lumon: "Lumon — Severance interface recreation",
@@ -72,14 +77,30 @@ const structuredData = graphSchema([
                     </div>
                 )
             }
-            {year && <p class="mt-4 font-mono text-sm text-ink-muted">{year}</p>}
+            {
+                hasFacts ? (
+                    <ProjectFacts project={project} class="mt-8" />
+                ) : (
+                    year && <p class="mt-4 font-mono text-sm text-ink-muted">{year}</p>
+                )
+            }
         </header>
 
-        <div class="blog-prose mt-12">
+        {
+            cover && (
+                <Image
+                    src={cover}
+                    alt={coverAlt ?? ""}
+                    widths={[480, 768, 1200]}
+                    sizes="(min-width: 48rem) 42rem, 100vw"
+                    loading="eager"
+                    class="mt-10 w-full rounded-lg border border-ink/10"
+                />
+            )
+        }
+
+        <div class:list={["blog-prose", cover ? "mt-10" : "mt-12"]}>
             <Content />
         </div>
     </article>
 </Layout>
-
-<style>
-</style>

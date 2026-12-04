@@ -135,15 +135,25 @@ const garden = defineCollection({
 
 const projects = defineCollection({
     loader: glob({ pattern: "**/*.md", base: "./src/content/projects" }),
-    schema: z.object({
-        title: z.string(),
-        description: z.string(),
-        year: z.string(),
-        order: z.number().optional().default(0),
-        tags: z.array(z.string()).optional(),
-        externalUrl: z.string().optional(),
-        draft: z.boolean().optional().default(false),
-    }),
+    schema: ({ image }) =>
+        z.object({
+            title: z.string(),
+            description: z.string(),
+            year: z.string(),
+            order: z.number().optional().default(0),
+            tags: z.array(z.string()).optional(),
+            /** The live thing. With a write-up it's a link on the page; without one,
+                the list links straight out. */
+            externalUrl: z.string().optional(),
+            /** Leads the case study, and any teaser elsewhere. */
+            cover: image().optional(),
+            coverAlt: z.string().optional(),
+            /** What I did: "Design and build", "Build, design by …". */
+            role: z.string().optional(),
+            stack: z.array(z.string()).optional(),
+            /** Listed as "Soon". Only `astro dev` builds its page. */
+            draft: z.boolean().optional().default(false),
+        }),
 });
 
 const blog = defineCollection({
