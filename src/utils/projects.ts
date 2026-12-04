@@ -36,3 +36,12 @@ export async function getAllProjects(): Promise<
             b.data.order - a.data.order,
     );
 }
+
+/**
+ * The projects I show big, in their `featured` order. Only ones that lead
+ * somewhere: a featured draft waits in the list as "Soon" until it's out.
+ */
+export const getFeaturedProjects = (projects: Project[]): Project[] =>
+    projects
+        .filter((project) => project.data.featured && getProjectLink(project))
+        .sort((a, b) => a.data.featured! - b.data.featured!);

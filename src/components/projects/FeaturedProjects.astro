@@ -1,0 +1,24 @@
+---
+/* Hallmark · component: featured projects · genre: editorial · theme: site tokens
+ * My main projects as a grid of FeaturedProject items: one column, two once
+ * the container has room. Same list on /projects and /work.
+ */
+import type { CollectionEntry } from "astro:content";
+import FeaturedProject from "./FeaturedProject.astro";
+
+interface Props {
+    projects: CollectionEntry<"projects">[];
+    class?: string;
+}
+const { projects, class: className } = Astro.props;
+---
+
+<div class:list={["@container", className]}>
+    <ul class="grid grid-cols-1 gap-x-8 gap-y-12 @min-[36rem]:grid-cols-2">
+        {projects.map((project) => (
+            <li class="min-w-0">
+                <FeaturedProject project={project} />
+            </li>
+        ))}
+    </ul>
+</div>

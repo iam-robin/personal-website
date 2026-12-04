@@ -4,6 +4,7 @@ description: "This website. My digital living room, and the system that keeps it
 tags: ["Website", "Design System"]
 year: "ongoing"
 order: 3
+featured: 1
 role: "Design and build"
 stack: ["Astro", "Tailwind CSS", "Obsidian"]
 cover: ../../assets/projects/personal-website/cover.png

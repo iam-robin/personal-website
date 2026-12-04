@@ -1,0 +1,57 @@
+---
+/* Hallmark · component: featured project · genre: editorial · theme: site tokens
+ * states: default · hover · focus · active
+ * One of my main projects, shown big: a thumbnail, then title, one line and
+ * year · role. It opens the case study if there is one, otherwise the live
+ * thing (getFeaturedProjects only passes projects that lead somewhere).
+ *
+ * The thumbnail is a placeholder for now: a quiet well with the project
+ * mark. The real one is still being worked out in /lab/featured-projects;
+ * when it's picked, it replaces the `.thumbnail` span and nothing else.
+ */
+import type { CollectionEntry } from "astro:content";
+import { Icon } from "astro-icon/components";
+import { getProjectLink } from "../../utils/projects";
+
+interface Props {
+    project: CollectionEntry<"projects">;
+}
+const { project } = Astro.props;
+const { title, description, year, role } = project.data;
+const link = getProjectLink(project);
+const external = Boolean(link?.external);
+const meta = [year, role].filter(Boolean).join(" · ");
+---
+
+<a
+    href={link?.href}
+    class="featured-project group grid content-start gap-4 text-ink"
+    {...external && { target: "_blank", rel: "noopener noreferrer" }}
+>
+    <span class="thumbnail grid aspect-4/3 place-items-center rounded-lg border border-dotted border-rule bg-inset text-ink-muted" aria-hidden="true">
+        <Icon name="ph:cube-bold" size={28} class="opacity-50" />
+    </span>
+    <span class="grid gap-1">
+        <span class="text-md font-bold leading-snug">
+            <span class="marker-hover-flow">{title}</span><span class="arrow font-normal text-ink-muted" aria-hidden="true">&nbsp;{external ? "↗" : "→"}</span>
+        </span>
+        <span class="font-mono text-sm leading-snug text-ink-muted">{description}</span>
+        {meta && <span class="font-mono text-xs leading-normal text-ink-muted">{meta}</span>}
+    </span>
+    {external && <span class="sr-only">Opens on an external site in a new tab</span>}
+</a>
+
+<style>
+    .featured-project { transition: scale 150ms ease-out; }
+    .featured-project:active { scale: 0.995; }
+    .thumbnail { transition: border-color 150ms ease-out; }
+    .featured-project:focus-visible .thumbnail { border-style: solid; border-color: var(--color-ink-muted); }
+    .featured-project:focus-visible .arrow { color: var(--color-ink); }
+    @media (hover: hover) {
+        .featured-project:hover .thumbnail { border-style: solid; border-color: var(--color-ink-muted); }
+        .featured-project:hover .arrow { color: var(--color-ink); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .featured-project, .thumbnail { transition: none; }
+    }
+</style>

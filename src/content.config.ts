@@ -151,6 +151,8 @@ const projects = defineCollection({
             /** What I did: "Design and build", "Build, design by …". */
             role: z.string().optional(),
             stack: z.array(z.string()).optional(),
+            /** Shown big, above the list: 1 comes first. Leave it out for a row. */
+            featured: z.number().int().positive().optional(),
             /** Listed as "Soon". Only `astro dev` builds its page. */
             draft: z.boolean().optional().default(false),
         }),

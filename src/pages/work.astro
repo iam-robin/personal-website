@@ -5,6 +5,8 @@ import ArticleLayout from "../layouts/ArticleLayout.astro";
 import Button from "../components/ui/Button.astro";
 import Link from "../components/ui/Link.astro";
 import RoleDiagram from "../components/work/RoleDiagram.astro";
+import FeaturedProjects from "../components/projects/FeaturedProjects.astro";
+import { getAllProjects, getFeaturedProjects } from "../utils/projects";
 import { Icon } from "astro-icon/components";
 import portrait from "../assets/robin-portrait.avif";
 import {
@@ -78,6 +80,8 @@ const clients: { name: string; logo: string }[] = [
     { name: "shareDnC", logo: "sharednc" },
 ];
 
+const featuredProjects = getFeaturedProjects(await getAllProjects());
+
 const sectionHeading = "scroll-mt-8 text-lg font-bold";
 const structuredData = graphSchema([
     personSchema,
@@ -147,6 +151,16 @@ const structuredData = graphSchema([
                         ))
                     }
                 </dl>
+            </section>
+
+            <section>
+                <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+                    <h2 id="selected-projects" class={sectionHeading}>
+                        Selected projects
+                    </h2>
+                    <Link href="/projects" arrow>All projects</Link>
+                </div>
+                <FeaturedProjects projects={featuredProjects} class="mt-8" />
             </section>
 
             <section>

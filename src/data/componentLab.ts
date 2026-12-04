@@ -33,6 +33,8 @@ export const componentNotes: Record<string, { description: string; href?: string
     WorldMapSvg: { description: "Country paths used by the postcard map.", href: "/postcards", note: "Internal SVG asset. WorldMap supplies highlighting and labels." },
     ImageStack: { description: "Photos or artworks in a strip that stacks up at the right edge.", href: "/" },
     ProjectList: { description: "Side projects as text rows: year, title, one line.", href: "/" },
+    FeaturedProject: { description: "One of my main projects, shown big: thumbnail, title, one line, year and role.", href: "/projects", note: "The thumbnail is a placeholder until the Featured projects experiment settles." },
+    FeaturedProjects: { description: "My main projects as a grid, on /projects and /work.", href: "/projects" },
     SeriesYear: { description: "One year's seasons in the shared media-log layout.", href: "/series", note: "Composes LogYear and LogRow using the series collection." },
     Button: { description: "Five visual variants, three sizes and two shapes." },
     ContactSection: { description: "Contact rows and a postcard invitation.", href: "/" },
