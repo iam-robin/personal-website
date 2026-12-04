@@ -6,6 +6,7 @@ import db from "@astrojs/db";
 import icon from "astro-icon";
 import node from "@astrojs/node";
 import sitemap from "@astrojs/sitemap";
+import mdx from "@astrojs/mdx";
 
 /* Not in the sitemap: postcard utility pages, the RSS feeds, placeholder logs. */
 const NOT_INDEXED = [
@@ -24,6 +25,9 @@ const LAB_ROUTES = [
     ["/lab", "index.astro"],
     ["/lab/tokens", "tokens.astro"],
     ["/lab/analog", "analog.astro"],
+    ["/lab/featured-projects", "featured-projects.astro"],
+    ["/lab/page-transitions", "page-transitions.astro"],
+    ["/lab/detail-sheets", "detail-sheets.astro"],
     ["/lab/book-spines", "book-spines.astro"],
     ["/lab/components", "components/index.astro"],
     ["/lab/components/preview/[component]", "components/preview/[component].astro"],
@@ -87,6 +91,7 @@ export default defineConfig({
     integrations: [
         db(),
         icon(),
+        mdx(),
         devOnlyLab(),
         devBlogFromVault(),
         sitemap({

@@ -1,17 +1,25 @@
 ---
 import SubpageLayout from "../layouts/SubpageLayout.astro";
+import FeaturedProjects from "../components/projects/FeaturedProjects.astro";
 import ProjectList from "../components/projects/ProjectList.astro";
-import { getAllProjects } from "../utils/projects";
+import { getAllProjects, getFeaturedProjects } from "../utils/projects";
 
-// Every project, newest first, in the same rows as the homepage.
+// My main projects big, then every other one newest first, in the same rows
+// as the homepage.
 const projects = await getAllProjects();
+const featured = getFeaturedProjects(projects);
+const rest = projects.filter((project) => !featured.includes(project));
 ---
 
 <SubpageLayout
     title="Projects"
     description="Side projects where I try ideas in code, design, generative art and small tools. Some stay small. A few actually become real."
 >
-    <section aria-label="All projects">
-        <ProjectList projects={projects} />
+    <section aria-label="Featured projects">
+        <FeaturedProjects projects={featured} />
+    </section>
+    <section aria-labelledby="more-projects" class="mt-24">
+        <h2 id="more-projects" class="text-lg font-bold">More projects</h2>
+        <ProjectList projects={rest} class="mt-6" />
     </section>
 </SubpageLayout>

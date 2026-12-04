@@ -1,0 +1,72 @@
+---
+/* Hallmark · component: robin figure · genre: editorial · theme: site tokens
+ * states: default · hover · active
+ * The robin in all its moods. The first one is the live logo: hover and it
+ * startles, click and it gets angry. The others are pinned to one mood,
+ * like the specimens in the colophon.
+ */
+import CaseFigure from "./CaseFigure.astro";
+import Bird from "../../Bird.astro";
+import Bird404 from "../../Bird404.astro";
+
+const pinned = [
+    { label: "Startled", note: "On hover", cls: "is-startled" },
+    { label: "Angry", note: "On click", cls: "is-angry" },
+    { label: "Smitten", note: "Fed a crumb", cls: "is-eating" },
+];
+---
+
+<CaseFigure label="The robin in five moods">
+    <ul class="moods">
+        <li>
+            <Bird class="specimen" />
+            <span>Resting</span>
+            <span class="note">Try it</span>
+        </li>
+        {
+            pinned.map((mood) => (
+                <li>
+                    <Bird interactive={false} class={`specimen is-pinned ${mood.cls}`} />
+                    <span>{mood.label}</span>
+                    <span class="note">{mood.note}</span>
+                </li>
+            ))
+        }
+        <li>
+            <Bird404 class="specimen" />
+            <span>Dazed</span>
+            <span class="note">You found a 404</span>
+        </li>
+    </ul>
+</CaseFigure>
+
+<style>
+    .moods {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 2rem 1rem;
+        text-align: center;
+    }
+    @media (min-width: 40rem) {
+        .moods {
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+        }
+    }
+    li {
+        display: grid;
+        justify-items: center;
+        font: var(--text-xs) / 1.5 var(--font-mono);
+    }
+    li :global(.specimen) {
+        block-size: 4.5rem;
+        inline-size: auto;
+        margin-block-end: 1rem;
+        color: var(--color-ink);
+    }
+    li :global(.is-pinned) {
+        pointer-events: none;
+    }
+    .note {
+        color: var(--color-ink-muted);
+    }
+</style>

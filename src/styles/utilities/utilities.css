@@ -80,7 +80,7 @@ a.marker:hover {
 }
 
 .marker-hover-flow,
-:is(.blog-prose, .mastodon-reply) a:not([data-footnote-ref], [data-footnote-backref], :has(img)) {
+:is(.blog-prose, .mastodon-reply) a:not([data-footnote-ref], [data-footnote-backref], :has(img), .not-prose *) {
     /* Starts a hair inside the box: the fill paints over whatever comes
        before it in the line, and an opening bracket's overhang reaches in. */
     background: linear-gradient(var(--marker-flow), var(--marker-flow)) no-repeat 0.06em 60% / 0% 85%;
@@ -89,7 +89,7 @@ a.marker:hover {
     transition: --marker-flow 180ms ease-out, background-size 0s 180ms, text-decoration-color 150ms ease-out;
 }
 
-:is(.marker-hover-flow, :is(.blog-prose, .mastodon-reply) a:not([data-footnote-ref], [data-footnote-backref], :has(img))):focus-visible,
+:is(.marker-hover-flow, :is(.blog-prose, .mastodon-reply) a:not([data-footnote-ref], [data-footnote-backref], :has(img), .not-prose *)):focus-visible,
 :is(a, button):focus-visible .marker-hover-flow {
     --marker-flow: var(--color-inset);
     background-size: calc(100% - 0.06em) 85%;
@@ -116,7 +116,7 @@ a.marker:hover {
         transition: opacity 0s, clip-path 260ms cubic-bezier(0.45, 0, 0.2, 1);
     }
 
-    :is(.marker-hover-flow, :is(.blog-prose, .mastodon-reply) a:not([data-footnote-ref], [data-footnote-backref], :has(img))):hover,
+    :is(.marker-hover-flow, :is(.blog-prose, .mastodon-reply) a:not([data-footnote-ref], [data-footnote-backref], :has(img), .not-prose *)):hover,
     :is(a, button):hover .marker-hover-flow {
         --marker-flow: var(--color-inset);
         background-size: calc(100% - 0.06em) 85%;
@@ -138,7 +138,7 @@ a.marker:hover {
     }
 
     .marker-hover-flow,
-    :is(.blog-prose, .mastodon-reply) a {
+    :is(.blog-prose, .mastodon-reply) a:not(.not-prose *) {
         background-size: calc(100% - 0.06em) 85%;
         transition: --marker-flow 150ms ease-out, text-decoration-color 150ms ease-out !important;
     }
@@ -180,6 +180,15 @@ a.marker:hover {
     background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'160'%20height%3D'160'%3E%3Cfilter%20id%3D'g'%20color-interpolation-filters%3D'sRGB'%3E%3CfeTurbulence%20type%3D'fractalNoise'%20baseFrequency%3D'0.85'%20numOctaves%3D'3'%20stitchTiles%3D'stitch'%2F%3E%3CfeColorMatrix%20values%3D'.33%20.33%20.33%200%200%20%20.33%20.33%20.33%200%200%20%20.33%20.33%20.33%200%200%20%200%200%200%200%201'%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D'100%25'%20height%3D'100%25'%20filter%3D'url(%23g)'%20opacity%3D'0.45'%2F%3E%3C%2Fsvg%3E");
     background-size: 160px;
     background-blend-mode: soft-light;
+}
+
+/* The note card's grain: a finer noise, laid over the whole card in soft
+   light. A layer of its own, so put it on an element that covers the card
+   (the note page's texture, the X on a note). */
+.card-grain {
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 369 369' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.5' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    mix-blend-mode: soft-light;
+    pointer-events: none;
 }
 
 @media (prefers-contrast: more) {

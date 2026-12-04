@@ -3,9 +3,9 @@ title: "meaningful animations"
 description: "My bachelor thesis on motion in small interactions."
 tags: ["Bachelor Thesis", "Motion Design"]
 year: "2017"
+cover: ../../assets/projects/meaningful-animations/Bildschirmfoto_2024-07-04_um_13.35.17.png
+coverAlt: "Four phones in a row: one square in a grid grows until it fills the screen."
 ---
-
-![](../../assets/projects/meaningful-animations/Bildschirmfoto_2024-07-04_um_13.35.17.png)
 
 For my bachelor thesis, I studied how animation in mobile microinteractions affects user experience. I built two Framer.js prototypes of the same to-do app, one with animation and one without, then compared them in a user test.
 

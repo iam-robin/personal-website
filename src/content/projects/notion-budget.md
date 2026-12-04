@@ -3,9 +3,9 @@ title: "notion budget"
 description: "Charts for my Notion budget."
 tags: ["Data viz", "React", "Express"]
 year: "2021"
+cover: ../../assets/projects/notion-budget/002.png
+coverAlt: "A donut chart of expenses by category: technology, groceries, entertainment and clothes."
 ---
-
-![](../../assets/projects/notion-budget/002.png)
 
 I tracked my private expenses in a [Notion](https://www.notion.so/personal) budget planner for over a year. When the official Notion API came out, I built a small React and Express app around that database, mostly to see my own spending patterns more clearly.
 

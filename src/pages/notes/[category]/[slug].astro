@@ -1,7 +1,9 @@
 ---
-import CloseButton from "../../../components/ui/CloseButton.astro";
+import Sheet from "../../../components/ui/Sheet.astro";
+import Letterhead from "../../../components/ui/Letterhead.astro";
+import { letterheadDate, seriesNumber } from "../../../utils/sheets";
 import { marked } from "marked";
-import Layout from "../../../layouts/Layout.astro";
+import SubpageLayout from "../../../layouts/SubpageLayout.astro";
 import Divider from "../../../components/garden/Divider.astro";
 import {
     getGardenNotes,
@@ -15,6 +17,15 @@ import {
 export async function getStaticPaths() {
     const allNotes = await getGardenNotes();
     const colorMap = getCategoryColorMap(allNotes);
+    // A note's number: its place among all notes, oldest first, so a new
+    // note never changes it. Same-day notes go by title.
+    const series = allNotes
+        .map((n) => n.data)
+        .sort(
+            (a, b) =>
+                new Date(a.created).getTime() - new Date(b.created).getTime() ||
+                a.title.localeCompare(b.title),
+        );
 
     const paths: {
         params: { category: string; slug: string };
@@ -22,6 +33,7 @@ export async function getStaticPaths() {
             note: GardenNote["data"];
             htmlContent: string;
             categoryIndex: number;
+            number: string;
             previousNote: GardenNote["data"] | null;
             nextNote: GardenNote["data"] | null;
             footnotes: { id: string; content: string }[];
@@ -65,6 +77,7 @@ export async function getStaticPaths() {
                     note,
                     htmlContent,
                     categoryIndex: colorMap[category],
+                    number: seriesNumber(series.indexOf(note)),
                     previousNote: i > 0 ? notes[i - 1] : null,
                     nextNote: i < notes.length - 1 ? notes[i + 1] : null,
                     footnotes,
@@ -76,7 +89,7 @@ export async function getStaticPaths() {
     return paths;
 }
 
-const { note, htmlContent, categoryIndex, previousNote, nextNote, footnotes } =
+const { note, htmlContent, categoryIndex, number, previousNote, nextNote, footnotes } =
     Astro.props;
 
 const bgColor = gardenColors[categoryIndex % gardenColors.length];
@@ -123,12 +136,21 @@ const documentTitle =
         : `${note.title}${noteTitleSuffix}`;
 ---
 
-<Layout title={documentTitle} description={noteDescription}>
-    <CloseButton href="/notes" data-vt-note-close />
-
-    <article
-        class="effect relative z-30 mx-auto w-full max-w-shell lg:my-12"
-        data-vt-note-detail
+{/* A note is an index card. It paints its own paper, so the sheet is bare,
+    and the X is filled with the card's colour. The letterhead sits in the
+    card's frame; --close-top/--close-end take the X there: the card's
+    padding, the frame's 1px and its own padding. */}
+<SubpageLayout
+    title={note.title}
+    documentTitle={documentTitle}
+    description={noteDescription}
+    sheet
+>
+    <Sheet
+        closeHref="/notes"
+        bare
+        class="note-sheet"
+        style={`--sheet-close-paper: ${bgColor}`}
         data-prev-note={previousNote
             ? `/notes/${categorySlug(note.thema)}/${previousNote.slug}`
             : undefined}
@@ -140,10 +162,11 @@ const documentTitle =
             class="relative w-full p-2 text-black md:p-4"
             style={`background-color: ${bgColor}`}
         >
-            <div class="texture"></div>
+            <div class="texture card-grain"></div>
 
             <div class="border border-black/60 px-4 pt-4 pb-24 md:px-10 md:pt-6">
-                <div class="mx-auto mt-20 max-w-prose text-[1.2rem]">
+                <Letterhead parts={[number, note.thema, letterheadDate(note.created)]} flush />
+                <div class="mx-auto mt-10 max-w-prose text-[1.2rem] md:mt-14">
                     <h1
                         class="font-sans text-[3rem] leading-[1.15] font-bold md:text-[4.5rem]"
                     >
@@ -241,32 +264,24 @@ const documentTitle =
                 }
             </div>
         </div>
-    </article>
-</Layout>
+    </Sheet>
+</SubpageLayout>
 
 <style>
+    :global(.note-sheet) {
+        --close-top: calc(0.5rem + 1px + 1rem + 0.5rem);
+        --close-end: calc(0.5rem + 1px + 1rem);
+    }
+    @media (min-width: 48rem) {
+        :global(.note-sheet) {
+            --close-top: calc(1rem + 1px + 1.5rem + 0.5rem);
+            --close-end: calc(1rem + 1px + 2.5rem);
+        }
+    }
+
     .texture {
         position: absolute;
         inset: 0;
-        mix-blend-mode: soft-light;
-        background: url("data:image/svg+xml,%3Csvg viewBox='0 0 369 369' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.5' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
-        pointer-events: none;
-    }
-
-    .effect {
-        position: relative;
-    }
-
-    .effect:after {
-        z-index: -1;
-        position: absolute;
-        content: "";
-        width: 50%;
-        top: 80%;
-        box-shadow: var(--shadow-corner-soft);
-        transform: rotate(3deg);
-        bottom: 16px;
-        right: 0.5em;
     }
 
     .markdown {

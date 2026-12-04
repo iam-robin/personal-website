@@ -1,0 +1,50 @@
+---
+/* Hallmark · component: postcards figure · genre: editorial · theme: site tokens
+ * The two newest postcards from my guestbook, laid over each other like on a
+ * table, with their own stamps, postmarks and handwriting.
+ */
+import CaseFigure from "./CaseFigure.astro";
+import PostcardItem from "../../postcards/PostcardItem.astro";
+import { getPublishedPostcards, toPostcardProps } from "../../../utils/postcards";
+
+const cards = (await getPublishedPostcards()).slice(0, 2);
+---
+
+{
+    cards.length > 0 && (
+        <CaseFigure label="The two newest postcards visitors sent me">
+            <div class="pair">
+                {cards.map((card) => (
+                    <div class="slot">
+                        <PostcardItem {...toPostcardProps(card)} />
+                    </div>
+                ))}
+            </div>
+        </CaseFigure>
+    )
+}
+
+<style>
+    /* Stacked on a phone; side by side and overlapping once there's room. */
+    .pair {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+    .slot {
+        grid-column: 1 / -2;
+    }
+    .slot + .slot {
+        grid-column: 2 / -1;
+        margin-block-start: -1.5rem;
+    }
+    @media (min-width: 40rem) {
+        .slot {
+            grid-row: 1;
+            grid-column: 1 / 9;
+        }
+        .slot + .slot {
+            grid-column: 5 / -1;
+            margin-block-start: 18%;
+        }
+    }
+</style>

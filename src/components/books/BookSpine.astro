@@ -10,9 +10,11 @@ import type { ShelfBook } from "../../utils/books";
 
 interface Props {
     book: ShelfBook;
+    /** Starts turned to its cover, as if just pulled from the shelf. */
+    open?: boolean;
 }
 
-const { book } = Astro.props;
+const { book, open = false } = Astro.props;
 
 const finishedLong = book.finished
     ? new Date(book.finished).toLocaleDateString("en-GB", {
@@ -36,7 +38,7 @@ const described = [
     class:list={["shelf-book", "ease-spring"]}
     style={`--ts: ${book.thicknessRatio.toFixed(4)}; --hs: ${book.heightRatio.toFixed(4)}; --cr: ${book.coverRatio.toFixed(4)}; --spine: ${book.spineColor}; --text: ${book.textColor}`}
 >
-    <details name="shelf">
+    <details name="shelf" open={open}>
         <summary
             aria-label={`${book.title}${book.authors ? ` — ${book.authors}` : ""}`}
         >
