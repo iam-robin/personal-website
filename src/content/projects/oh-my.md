@@ -3,9 +3,9 @@ title: "oh my"
 description: "A browser extension that shows where my time goes."
 tags: ["Master Thesis", "Data viz"]
 year: "2018"
+cover: ../../assets/projects/oh-my/teaser.png
+coverAlt: "The oh my browser activity dashboard"
 ---
-
-![The oh my browser activity dashboard](../../assets/projects/oh-my/teaser.png)
 
 For my master's thesis, I built «oh my», a Vue.js browser extension that records browsing habits and shows them on the new tab page. It also lets people limit distracting sites after a set amount of time or number of visits.
 
