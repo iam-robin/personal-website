@@ -9,7 +9,7 @@ import Nav from "../components/ui/Nav.astro";
 import Footer from "../components/ui/Footer.astro";
 import RssDropdown from "../components/ui/RssDropdown.astro";
 import MobileMenu from "../components/ui/MobileMenu.astro";
-import Bird from "../components/Bird.astro";
+import BirdRig from "../components/BirdRig.astro";
 
 interface Props {
     title: string;
@@ -72,7 +72,7 @@ const hasDescription = Boolean(description) || Astro.slots.has("description");
                 aria-label="Back to homepage"
                 class="flex justify-self-start"
             >
-                <Bird class="h-8 w-auto text-ink" interactive={false} />
+                <BirdRig class="h-8 w-auto text-ink" blinks />
             </a>
             <Nav class="justify-self-center" />
             <!-- col-start-3 keeps the icons right when the nav is hidden on mobile. -->

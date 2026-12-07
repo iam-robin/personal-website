@@ -1,0 +1,134 @@
+---
+/**
+ * The robin with joints. Bird.astro draws each mood as its own drawing and
+ * swaps them in a cut; here it's one robin whose parts move on their own:
+ * tail, legs, head, eye, pupil.
+ * What the moods add sits on top, hidden until needed: two eyelids (a blink
+ * and an angry one), the happy eye, the startle marks, the anger mark, the
+ * heart, and a crumb in the beak.
+ *
+ * Coordinates are the resting robin's (139 × 162, ground at 162). Pieces
+ * borrowed from another mood keep that mood's transform from birdShape.ts.
+ * Every part that moves has its pivot as transform-origin, in user units.
+ * Whatever animates it finds the parts by [data-r]: BirdFeeder's script
+ * (the hero), the CSS loops in RobinFigure, the script on /lab/robin. With
+ * `blinks` it only blinks, in plain CSS: the header and footer robins.
+ */
+import { BIRD_MOODS } from "../data/birdShape";
+
+interface Props {
+    class?: string;
+    /** Blinks on its own, in plain CSS: the header and footer robins. */
+    blinks?: boolean;
+}
+const { class: className, blinks = false } = Astro.props;
+
+const uid = Math.random().toString(36).slice(2, 8);
+/* Each blinking robin keeps its own clock, so two on a page never blink together. */
+const blinkClock = `--blink-loop: ${(6.4 + Math.random() * 3).toFixed(2)}s; --blink-delay: -${(Math.random() * 6).toFixed(2)}s`;
+const { resting, startled, smitten } = BIRD_MOODS;
+const [tail, body, head, neck, beak, eyeWhite, pupil, legA, legB] = resting.parts;
+/* The startled robin's three marks, the smitten one's shut eye and heart. */
+const marks = startled.parts.slice(-3);
+const happyEye = smitten.parts[6];
+const heart = smitten.parts.slice(-3);
+/* Where each mark starts, next to the head: it grows out from there. */
+const markOrigins = ["82.2px 11.84px", "100.8px 10.15px", "117.71px 16.91px"];
+/* The angry robin is inline in Bird.astro; this is its mark, and its
+   transform that lines its eye up with the resting one. */
+const ANGRY = "translate(-1.78 -4.96) scale(1.0385)";
+const anger = [
+    "M131.106 9.34332C131.864 8.77469 132.94 8.9283 133.508 9.68644C134.077 10.4446 133.923 11.5205 133.165 12.0892C130.656 13.9714 128.015 15.0063 125.271 15.0063C122.528 15.0063 119.887 13.9714 117.377 12.0892C116.619 11.5205 116.466 10.4446 117.034 9.68644C117.603 8.9283 118.679 8.77469 119.437 9.34332C121.503 10.8931 123.439 11.5743 125.271 11.5743C127.104 11.5743 129.039 10.8931 131.106 9.34332Z",
+    "M135.911 14.8346C136.48 14.0765 137.555 13.9229 138.314 14.4915C139.072 15.0602 139.225 16.136 138.657 16.8942C137.107 18.9606 136.426 20.8962 136.426 22.7286C136.426 24.561 137.107 26.4966 138.657 28.563C139.225 29.3212 139.072 30.397 138.314 30.9657C137.555 31.5343 136.48 31.3807 135.911 30.6226C134.029 28.1129 132.994 25.4723 132.994 22.7286C132.994 19.9849 134.029 17.3444 135.911 14.8346Z",
+    "M125.271 30.4507C128.015 30.4507 130.656 31.4856 133.165 33.3679C133.923 33.9365 134.077 35.0124 133.508 35.7706C132.94 36.5287 131.864 36.6823 131.106 36.1137C129.039 34.564 127.104 33.8828 125.271 33.8828C123.439 33.8828 121.503 34.564 119.437 36.1137C118.679 36.6823 117.603 36.5287 117.034 35.7706C116.466 35.0124 116.619 33.9365 117.377 33.3679C119.887 31.4856 122.528 30.4507 125.271 30.4507Z",
+    "M112.229 14.4915C112.988 13.9229 114.063 14.0765 114.632 14.8346C116.514 17.3444 117.549 19.9849 117.549 22.7286C117.549 25.4723 116.514 28.1129 114.632 30.6226C114.063 31.3807 112.988 31.5343 112.229 30.9657C111.471 30.397 111.318 29.3212 111.886 28.563C113.436 26.4966 114.117 24.561 114.117 22.7286C114.117 20.8962 113.436 18.9606 111.886 16.8942C111.318 16.136 111.471 15.0602 112.229 14.4915Z",
+];
+/* The eye: the paper ring the pupil, the lids and the happy eye live in. */
+const EYE = "96.23px 47.15px";
+---
+
+<svg class:list={["rig", blinks && "blinks", className]} style={blinks ? blinkClock : undefined} viewBox="0 0 139 162" fill="none" aria-hidden="true" data-rig>
+    <defs>
+        <!-- A fixed region in user units: the heart and the marks reach past the bird. -->
+        <filter id={`rig-wobble-${uid}`} x="-40" y="-90" width="220" height="270" filterUnits="userSpaceOnUse">
+            <feTurbulence type="fractalNoise" baseFrequency="0.07" numOctaves="3" seed="81" result="n" />
+            <feDisplacementMap in="SourceGraphic" in2="n" scale="3" />
+        </filter>
+        <clipPath id={`rig-eye-${uid}`}><path d={eyeWhite.d} /></clipPath>
+    </defs>
+
+    <g filter={`url(#rig-wobble-${uid})`}>
+        <g data-r="tail" style="transform-origin: 42.8px 113.1px"><path d={tail.d} fill="currentColor" /></g>
+        <g data-r="legs" style="transform-origin: 77px 135.86px">
+            <path d={legA.d} stroke="currentColor" stroke-width={legA.strokeWidth} stroke-linecap="round" />
+            <path d={legB.d} stroke="currentColor" stroke-width={legB.strokeWidth} stroke-linecap="round" />
+        </g>
+        <path d={body.d} fill="currentColor" />
+        <path d={neck.d} fill="currentColor" />
+
+        <g data-r="head" style="transform-origin: 84px 74px">
+            <path d={head.d} fill="currentColor" />
+            <path d={beak.d} fill="currentColor" />
+            <!-- A crumb at the tip of the beak, while it eats. -->
+            <ellipse data-r="crumb" cx="141" cy="55.5" rx="6.5" ry="5" fill="currentColor" style="opacity: 0; transform-origin: 141px 55.5px" />
+            <g data-r="eye" style={`transform-origin: ${EYE}`}>
+                <path d={eyeWhite.d} fill="var(--color-paper, white)" />
+                <g clip-path={`url(#rig-eye-${uid})`}>
+                    <g data-r="gaze">
+                        <path data-r="pupil" d={pupil.d} fill="currentColor" style={`transform-origin: ${EYE}`} />
+                    </g>
+                    <g transform={smitten.transform}>
+                        <path data-r="happy" d={happyEye.d} stroke="currentColor" stroke-width={happyEye.strokeWidth} stroke-linecap="round" style="opacity: 0" />
+                    </g>
+                    <!-- Slants down towards the beak. Hidden above the eye until needed. -->
+                    <path data-r="angry-lid" d="M60 0L140 0L140 51.5L60 40.26Z" fill="currentColor" style="transform: translateY(-26px)" />
+                    <!-- Closed, it leaves a sliver of paper at the bottom of the eye. -->
+                    <path data-r="lid" d="M70 0H125V66H70Z" fill="currentColor" style="transform: translateY(-37px)" />
+                </g>
+            </g>
+        </g>
+
+        <g transform={startled.transform}>
+            {marks.map((mark, index) => (
+                <path data-r="mark" d={mark.d} stroke="currentColor" stroke-width={mark.strokeWidth} stroke-linecap="round" style={`opacity: 0; transform-origin: ${markOrigins[index]}`} />
+            ))}
+        </g>
+        <g transform={ANGRY}>
+            <g data-r="anger" style="opacity: 0; transform-origin: 125.27px 22.73px">
+                {anger.map((d) => <path d={d} fill="currentColor" />)}
+            </g>
+        </g>
+        <g transform={smitten.transform}>
+            <g data-r="heart" style="opacity: 0; transform-origin: 180px 20px">
+                {heart.map((part) => <path d={part.d} fill="currentColor" />)}
+            </g>
+        </g>
+    </g>
+</svg>
+
+<style>
+    /* In a layer below Tailwind's utilities, so a size class like h-8 wins. */
+    @layer components {
+        .rig { display: block; block-size: 100%; inline-size: auto; overflow: visible; }
+    }
+    /* Pivots are in user units, so every moving part measures from the view box. */
+    .rig :global([data-r]) { transform-box: view-box; }
+    /* The pupil follows the pointer on its own short ease (the lab can slow it down). */
+    .rig :global([data-r="gaze"]) { transition: transform calc(180ms * var(--slow, 1)) ease-out; }
+
+    /* A blink now and then, and a double one later in the loop. The lid
+       closes in about 65ms and opens in about 120ms, as on the hero robin. */
+    .blinks :global([data-r="lid"]) { animation: rig-blink var(--blink-loop, 7.4s) var(--blink-delay, 0s) infinite; }
+    @keyframes rig-blink {
+        0%, 37.84% { transform: translateY(-37px); animation-timing-function: ease-in; }
+        38.72% { transform: translateY(-3px); animation-timing-function: ease-out; }
+        40.34%, 82.43% { transform: translateY(-37px); animation-timing-function: ease-in; }
+        83.31% { transform: translateY(-3px); animation-timing-function: ease-out; }
+        84.93%, 85.74% { transform: translateY(-37px); animation-timing-function: ease-in; }
+        86.62% { transform: translateY(-3px); animation-timing-function: ease-out; }
+        88.24%, 100% { transform: translateY(-37px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .blinks :global([data-r="lid"]) { animation: none; }
+    }
+</style>

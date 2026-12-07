@@ -2,7 +2,8 @@
 export const componentNotes: Record<string, { description: string; href?: string; note?: string }> = {
     Bird: { description: "My robin logo, with click reactions and several moods.", href: "/" },
     Bird404: { description: "The dazed robin for wrong turns. With `dizzy` it sways and shakes its head.", href: "/colophon" },
-    BirdFeeder: { description: "The bird and its draggable crumb.", href: "/" },
+    BirdFeeder: { description: "The hero robin: it blinks and watches, startles or looks, and hops over to eat the crumbs you drop.", href: "/" },
+    BirdRig: { description: "The robin with joints: tail, legs, head, eye and pupil move on their own.", note: "Animated from outside: BirdFeeder's script, the CSS loops in RobinFigure, /lab/robin. With `blinks` it blinks on its own, in the header and the footer." },
     BirdParts: { description: "SVG paths shared by the bird's moods.", note: "Internal SVG helper. Bird supplies its paths and surrounding SVG." },
     TeaserSection: { description: "A section heading, destination link and content slot.", href: "/" },
     AiDisclosure: { description: "The note about AI assistance beneath my posts.", href: "/blog" },
