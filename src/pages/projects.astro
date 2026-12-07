@@ -6,8 +6,10 @@ import { getAllProjects, getFeaturedProjects } from "../utils/projects";
 
 // My main projects big, then every other one newest first, in the same rows
 // as the homepage. Without featured ones (see getFeaturedProjects), just the
-// rows.
-const projects = await getAllProjects();
+// rows. Drafts only in `astro dev`, where they wait as "Soon".
+const projects = (await getAllProjects()).filter(
+    (project) => import.meta.env.DEV || !project.data.draft,
+);
 const featured = getFeaturedProjects(projects);
 const rest = projects.filter((project) => !featured.includes(project));
 ---

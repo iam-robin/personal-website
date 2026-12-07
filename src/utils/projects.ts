@@ -39,7 +39,7 @@ export async function getAllProjects(): Promise<
 
 /**
  * The projects I show big, in their `featured` order. Only ones that lead
- * somewhere: a featured draft waits in the list as "Soon" until it's out.
+ * somewhere: a case study, or the live thing.
  *
  * Only in `astro dev` for now: FeaturedProject's thumbnail is still a
  * placeholder. Without them, /projects and /work show the plain list and
