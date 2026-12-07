@@ -1,0 +1,51 @@
+---
+/* Hallmark · component: paper stocks figure · genre: editorial · theme: site tokens
+ * Every paper stock as a sheet, with its name and hex. Read from utils/paper,
+ * so a new stock shows up here on its own.
+ */
+import CaseFigure from "./CaseFigure.astro";
+import { papers } from "../../../utils/paper";
+---
+
+<CaseFigure label="My paper stocks, one sheet each">
+    <ul class="stocks">
+        {
+            Object.values(papers).map((paper) => (
+                <li>
+                    <span class="sheet analog-grain" style={`background-color: ${paper.hex}`} />
+                    <span>{paper.name}</span>
+                    <span class="hex">{paper.hex}</span>
+                </li>
+            ))
+        }
+    </ul>
+</CaseFigure>
+
+<style>
+    .stocks {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1.5rem 1rem;
+    }
+    @media (min-width: 40rem) {
+        .stocks {
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+        }
+    }
+    li {
+        display: grid;
+        font: var(--text-xs) / 1.5 var(--font-mono);
+    }
+    /* A hairline, because near-white on near-white needs an edge. */
+    .sheet {
+        aspect-ratio: 3 / 4;
+        margin-block-end: 0.75rem;
+        box-shadow:
+            0 0 0 1px color-mix(in oklch, var(--color-ink) 9%, transparent),
+            0 1px 2px color-mix(in oklch, var(--color-ink) 6%, transparent),
+            0 0.625rem 1.125rem -0.625rem color-mix(in oklch, var(--color-ink) 28%, transparent);
+    }
+    .hex {
+        color: var(--color-ink-muted);
+    }
+</style>

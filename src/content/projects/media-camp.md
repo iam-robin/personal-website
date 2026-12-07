@@ -3,9 +3,9 @@ title: "media.camp"
 description: "A student barcamp I helped run."
 tags: ["Barcamp", "Branding"]
 year: "2015-2017"
+cover: ../../assets/projects/media-camp/header.png
+coverAlt: "Mockups of the media.camp website"
 ---
-
-![Mockups of the media.camp website](../../assets/projects/media-camp/header.png)
 
 Between 2015 and 2017, together with three other students, I took over the initialization and management of the media.camp - a barcamp by students for students at Furtwangen University. Our tasks included the acquisition of supporters and speakers, the marketing, the public appearance and the implementation of the barcamp.
 

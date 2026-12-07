@@ -174,18 +174,23 @@ const SECTIONS: Record<string, PaperKey> = {
     legal: "meta",
 };
 
-/** Item pages here fall back to Blank; only the index gets the tint. */
+/** A post or a case study is written on neutral paper; only the index is
+    tinted. The page it lies on keeps the tint, see getGroundKey. */
 const ARTICLE_SECTIONS = new Set(["blog", "projects"]);
 
 /** Filtered index pages keep the section's stock. */
 const INDEX_VARIANTS = new Set(["category", "tag", "country"]);
 
-export function getPaperKey(pathname: string): PaperKey {
-    // Trim both ends, or a leading empty segment sends every page home.
-    const segments = pathname
+// Trim both ends, or a leading empty segment sends every page home.
+const segmentsOf = (pathname: string) =>
+    pathname
         .replace(/^\/+|\/+$/g, "")
         .split("/")
         .filter(Boolean);
+
+/** The paper a page's own content is on. OG cards use it. */
+export function getPaperKey(pathname: string): PaperKey {
+    const segments = segmentsOf(pathname);
     const [section, second] = segments;
 
     if (
@@ -202,3 +207,22 @@ export function getPaperKey(pathname: string): PaperKey {
 export function getPaper(pathname: string): ResolvedPaper {
     return papers[getPaperKey(pathname)];
 }
+
+/**
+ * The paper a page lies on, which is what <body> shows. A post or a case
+ * study is a sheet on its section's paper, so here they keep the tint.
+ */
+export function getGroundKey(pathname: string): PaperKey {
+    return SECTIONS[segmentsOf(pathname)[0]] ?? "home";
+}
+
+/**
+ * The neutral sheet a post or a case study is written on: Blank's surface,
+ * with a surface and an inset mixed from it, so pictures and graphics keep
+ * their colours on any section's paper.
+ */
+export const sheetPaper = {
+    hex: papers.home.surface,
+    surface: mixOklab(papers.home.surface, WHITE, SURFACE_WHITE),
+    inset: mixOklab(papers.home.surface, INK, INSET_INK),
+};

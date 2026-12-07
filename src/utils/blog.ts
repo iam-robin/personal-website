@@ -10,6 +10,11 @@ export function getTocHeadings(headings: MarkdownHeading[]): MarkdownHeading[] {
     );
 }
 
+/** "6 min read": about 220 words a minute, never under one. */
+export function readingTime(text = ""): string {
+    const words = text.split(/\s+/).filter(Boolean).length;
+    return `${Math.max(1, Math.round(words / 220))} min read`;
+}
 
 export async function getBlogPosts(): Promise<BlogPost[]> {
     return (await getCollection("blog")).sort(

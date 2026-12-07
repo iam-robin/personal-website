@@ -1,0 +1,25 @@
+---
+/* Hallmark · component: case figure · genre: editorial · theme: site tokens
+ * A figure in a case study that shows the real thing: the site's own
+ * components, live, instead of a picture of them. `.not-prose` keeps the
+ * prose styles (lists, links, images) out, and the type falls back to the
+ * page's size, so a component looks the way it does on its own page.
+ */
+interface Props {
+    /** What the figure shows, for screen readers. */
+    label: string;
+}
+const { label } = Astro.props;
+---
+
+<figure class="case-figure not-prose" aria-label={label}>
+    <slot />
+</figure>
+
+<style>
+    .case-figure {
+        margin-block: 2.5rem;
+        font-size: 1rem;
+        line-height: 1.5;
+    }
+</style>

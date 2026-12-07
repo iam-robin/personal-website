@@ -1,0 +1,626 @@
+---
+/**
+ * Featured projects, two experiments on one page:
+ *
+ * 0. Collage: a black-and-white photo of the site, its detail printed in one
+ *    flat colour, a data card with the facts and one ink gesture. Flat, no
+ *    shadows, few degrees; after Robin's references.
+ * 1. Printed: one image per project, printed by the build in ink on the
+ *    page's paper (utils/printTreatments.ts). Five processes; the source is an
+ *    isolated object on blank paper by default, or the detail or screenshot.
+ *
+ * Every print is an alpha mask, so ink and paper are CSS and the
+ * switches need no JavaScript. Once a direction is picked it moves to
+ * components/projects/ and this page shows only that one.
+ *
+ * Hallmark · component: featured project · genre: editorial · theme: site tokens
+ * states: default · hover · focus · active
+ * pre-emit critique: P4 H4 E4 S4 R5 V4
+ */
+import type { ImageMetadata } from "astro";
+import type { CollectionEntry } from "astro:content";
+import { Image } from "astro:assets";
+import LabLayout from "../../layouts/LabLayout.astro";
+import Bird from "../../components/Bird.astro";
+import { getAllProjects, getProjectLink } from "../../utils/projects";
+import { papers } from "../../utils/paper";
+import { createSeededRandom } from "../../utils/seededRandom";
+import { makePrint, type Print, type PrintSource, type Treatment } from "../../utils/printTreatments";
+
+const FEATURED = ["personal-website", "one-canvas-many-hands", "wunderlich-studio", "matchprint"];
+
+/* Three sources per project: one isolated object on blank paper, a detail,
+   and the plain screenshot of the site. */
+const kinds = ["object", "detail", "screenshot"] as const;
+type Kind = (typeof kinds)[number];
+const sources: Record<string, Record<Kind, PrintSource>> = {
+    "personal-website": {
+        object: { path: "src/assets/projects/personal-website/object.png", scale: 0.5 },
+        detail: { path: "src/assets/projects/personal-website/shelf.png" },
+        screenshot: { path: "src/assets/projects/personal-website/cover.png", position: "top" },
+    },
+    "one-canvas-many-hands": {
+        object: { path: "src/assets/projects/one-canvas-many-hands/object.png", scale: 0.5 },
+        detail: { path: "src/assets/projects/one-canvas-many-hands/detail.webp" },
+        screenshot: { path: "src/assets/projects/one-canvas-many-hands/cover.webp", position: "top" },
+    },
+    "wunderlich-studio": {
+        object: { path: "src/assets/projects/wunderlich-studio/object.png", scale: 0.72 },
+        detail: { path: "src/assets/projects/wunderlich-studio/detail.webp", position: "top" },
+        screenshot: { path: "src/assets/projects/wunderlich-studio/cover.webp", position: "top" },
+    },
+    matchprint: {
+        object: { path: "src/assets/projects/matchprint/object.png", scale: 0.72 },
+        detail: { path: "src/assets/projects/matchprint/detail.webp", fit: "contain" },
+        screenshot: { path: "src/assets/projects/matchprint/cover.webp", position: "top" },
+    },
+};
+
+/* The collage's photo is the detail, in colour. */
+const images = import.meta.glob<{ default: ImageMetadata }>("../../assets/projects/*/*.{png,webp}", { eager: true });
+const photoFiles: Record<string, string> = {
+    "personal-website": "personal-website/shelf.png",
+    "one-canvas-many-hands": "one-canvas-many-hands/detail.webp",
+    "wunderlich-studio": "wunderlich-studio/detail.webp",
+    matchprint: "matchprint/detail.webp",
+};
+const photoAlts: Record<string, string> = {
+    "personal-website": "Book spines from my shelf page.",
+    "one-canvas-many-hands": "A corner of the shared canvas, crayon strokes in a diagonal grid.",
+    "wunderlich-studio": "Walter's halftone portrait from the studio's homepage.",
+    matchprint: "The Matchprint poster for the final.",
+};
+
+/* Sample values: only this website has a role and stack in its frontmatter. */
+const samples: Record<string, { role: string; stack: string }> = {
+    "one-canvas-many-hands": { role: "Design and build", stack: "Astro, Canvas" },
+    "wunderlich-studio": { role: "Build", stack: "Astro, Coolify" },
+    matchprint: { role: "Design and build", stack: "Data viz, SVG" },
+};
+
+/* The collage's black-and-white photo is the site's screenshot. */
+const screenshotFiles: Record<string, string> = {
+    "personal-website": "personal-website/cover.png",
+    "one-canvas-many-hands": "one-canvas-many-hands/cover.webp",
+    "wunderlich-studio": "wunderlich-studio/cover.webp",
+    matchprint: "matchprint/cover.webp",
+};
+/* One flat colour per project, from real riso drums. */
+const plateInks: Record<string, string> = {
+    "personal-website": "#f15060",
+    "one-canvas-many-hands": "#00a95c",
+    "wunderlich-studio": "#0078bf",
+    matchprint: "#ff6c2f",
+};
+/* One gesture per project, drawn with a single ink line. viewBox 0 0 100 100. */
+const gestures = {
+    loops: "M6 86 C 16 52, 30 22, 28 44 C 26 66, 14 80, 34 60 C 52 40, 58 18, 54 42 C 50 66, 44 78, 66 52 C 78 38, 84 24, 90 12 M90 12 L 79 17 M90 12 L 91 25",
+    asterisk: "M50 14 L 51 86 M18 32 L 83 68 M17 69 L 82 30 M30 50 L 72 51",
+    circle: "M52 14 C 84 12, 94 54, 62 82 C 30 98, 6 64, 22 34 C 34 14, 66 12, 80 30 C 86 38, 84 46, 78 50",
+    arrow: "M8 74 C 30 58, 52 30, 88 26 M88 26 L 74 16 M88 26 L 76 38",
+} as const;
+const gestureFor: Record<string, keyof typeof gestures> = {
+    "personal-website": "circle",
+    "one-canvas-many-hands": "loops",
+    "wunderlich-studio": "arrow",
+    matchprint: "asterisk",
+};
+
+/** A torn edge: a polygon whose given side wobbles inwards, seeded so it never changes. */
+const tear = (seed: string, side: "right" | "bottom"): string => {
+    const random = createSeededRandom(seed);
+    const steps = 14;
+    const edge = Array.from({ length: steps + 1 }, (_, i) => {
+        const along = (i / steps) * 100;
+        const depth = (100 - random() * 3.5).toFixed(1);
+        return side === "right" ? `${depth}% ${along.toFixed(1)}%` : `${(100 - along).toFixed(1)}% ${depth}%`;
+    });
+    return side === "right"
+        ? `polygon(0 0, ${edge.join(", ")}, 0 100%)`
+        : `polygon(0 0, 100% 0, ${edge.join(", ")})`;
+};
+
+const treatments: { id: Treatment; label: string; note: string }[] = [
+    { id: "halftone", label: "Halftone", note: "Dots on a 45° screen, bigger where it's darker, like a photo in a newspaper. The most familiar print look, and it keeps the most of the picture." },
+    { id: "lines", label: "Line screen", note: "One slanted line per row, thicker where it's darker, like an engraving on a banknote. Reads as made by hand without anyone drawing it." },
+    { id: "copy", label: "Photocopy", note: "A tired copier: hard contrast, ragged edges, a few specks of toner. Zine, flyer, the copy shop at uni." },
+    { id: "dither", label: "Dither", note: "One bit per pixel, dithered like an early Mac. The most digital of the five, still printed in ink on paper." },
+    { id: "mezzotint", label: "Mezzotint", note: "Random grain instead of a screen, so tones turn soft and velvety. The quietest of the five." },
+];
+
+type Project = CollectionEntry<"projects">;
+const all = await getAllProjects();
+const items = await Promise.all(
+    FEATURED.map((id) => all.find((project) => project.id === id))
+        .filter((project): project is Project => Boolean(project))
+        .map(async (project) => {
+            const link = getProjectLink(project);
+            const random = createSeededRandom(project.id);
+            const jitter = () => ((random() - 0.5) * 3).toFixed(2);
+            const source = sources[project.id];
+            const prints = Object.fromEntries(
+                await Promise.all(
+                    treatments.map(async (treatment) => [
+                        treatment.id,
+                        Object.fromEntries(
+                            await Promise.all(kinds.map(async (kind) => [kind, await makePrint(source[kind], treatment.id)])),
+                        ),
+                    ]),
+                ),
+            ) as Record<Treatment, Record<Kind, Print>>;
+            const role = project.data.role ?? samples[project.id]?.role;
+            return {
+                id: project.id,
+                title: project.data.title,
+                line: project.data.description,
+                year: project.data.year,
+                role,
+                stack: project.data.stack?.join(", ") ?? samples[project.id]?.stack,
+                meta: [project.data.year, role].filter(Boolean).join(" · "),
+                photo: images[`../../assets/projects/${photoFiles[project.id]}`].default,
+                photoAlt: photoAlts[project.id],
+                prints,
+                screenshot: images[`../../assets/projects/${screenshotFiles[project.id]}`].default,
+                gesture: gestures[gestureFor[project.id]],
+                collage: [
+                    `--ink-own:${plateInks[project.id]}`,
+                    `--tear-plate:${tear(`${project.id}-plate`, "right")}`,
+                    `--tear-card:${tear(`${project.id}-card`, "bottom")}`,
+                    `--t1:${(Number(jitter()) / 2).toFixed(2)}deg`,
+                    `--t2:${(Number(jitter()) / 2).toFixed(2)}deg`,
+                ].join(";"),
+                arrow: link?.external ? "↗" : "→",
+                attrs: link
+                    ? { href: link.href, ...(link.external && { target: "_blank", rel: "noopener noreferrer" }) }
+                    : {},
+            };
+        }),
+);
+
+const layouts = [
+    { id: "cluster", label: "Cluster", note: "Three pieces pushed together: the site in black and white, its detail printed in the project's colour over one corner, the data card underneath. One ink gesture on top. Closest to the blue-and-pink reference." },
+    { id: "pair", label: "Pair", note: "Only the two pictures and the gesture: black and white, then colour. No card, so the caption below carries the facts. The calmest." },
+    { id: "card", label: "On the card", note: "The data card is the ground; the photo and a small colour plate sit on it, like a filed record with prints attached." },
+];
+/* D · Mixed: each project gets its own set of pieces from one kit, placed by
+   hand. Boxes are percentages of a 4:3 frame; r is degrees, z the layer.
+   The kit: bw (the site in black and white), plate (an image in one flat
+   colour), cutout (a figure with a white edge), photo (a colour print),
+   card (the facts), receipt (the facts, tall), ticket (a stub), label (a
+   typed strip), stamp (the robin) and gesture. */
+type Box = { top: number; left: number; w: number; h?: number; r?: number; z?: number };
+type Piece =
+    | ({ kind: "bw" | "card" | "receipt" | "label" | "stamp" | "cutout" | "photo" } & Box)
+    | ({ kind: "plate"; source: Kind } & Box)
+    | ({ kind: "ticket"; lines: string[] } & Box)
+    | ({ kind: "gesture"; shape: keyof typeof gestures } & Box);
+const mixes: Record<string, Piece[]> = {
+    "personal-website": [
+        { kind: "bw", top: 6, left: 4, w: 60, h: 60, r: -0.6, z: 2 },
+        { kind: "receipt", top: 12, left: 66, w: 29, h: 80, r: 1, z: 1 },
+        { kind: "stamp", top: 56, left: 42, w: 20, r: -8, z: 3 },
+    ],
+    "one-canvas-many-hands": [
+        { kind: "plate", source: "detail", top: 4, left: 26, w: 68, h: 72, r: 0.6, z: 1 },
+        { kind: "bw", top: 46, left: 4, w: 40, h: 44, r: -1, z: 2 },
+        { kind: "label", top: 80, left: 40, w: 50, r: -1.4, z: 3 },
+        { kind: "gesture", shape: "loops", top: 4, left: 6, w: 18, z: 4 },
+    ],
+    "wunderlich-studio": [
+        { kind: "plate", source: "screenshot", top: 6, left: 4, w: 60, h: 58, r: -0.5, z: 1 },
+        { kind: "card", top: 60, left: 8, w: 40, h: 34, r: 0.6, z: 2 },
+        { kind: "cutout", top: 18, left: 46, w: 48, h: 80, z: 3 },
+        { kind: "gesture", shape: "arrow", top: 4, left: 60, w: 20, z: 4 },
+    ],
+    matchprint: [
+        { kind: "bw", top: 4, left: 30, w: 66, h: 56, r: 0.5, z: 1 },
+        { kind: "photo", top: 24, left: 6, w: 27, h: 58, r: -2, z: 2 },
+        { kind: "ticket", lines: ["World Cup 2026", "104 matches", "104 posters"], top: 66, left: 38, w: 50, h: 28, r: -0.8, z: 3 },
+        { kind: "gesture", shape: "asterisk", top: 58, left: 26, w: 12, z: 4 },
+    ],
+};
+const boxStyle = (box: Box) =>
+    [`top:${box.top}%`, `left:${box.left}%`, `width:${box.w}%`, box.h ? `height:${box.h}%` : "", `rotate:${box.r ?? 0}deg`, `z-index:${box.z ?? 1}`]
+        .filter(Boolean)
+        .join(";");
+const objects = Object.fromEntries(
+    FEATURED.map((id) => [id, images[`../../assets/projects/${id}/object.png`]?.default]),
+);
+
+const sections = [...layouts, { id: "mixed", label: "Mixed" }, ...treatments];
+
+const stocks = [
+    { id: "projects", label: papers.projects.name, paper: papers.projects },
+    { id: "work", label: papers.work.name, paper: papers.work },
+    { id: "home", label: papers.home.name, paper: papers.home },
+];
+const experimentVars = stocks
+    .flatMap(({ id, paper }) => [`--${id}-paper:${paper.hex}`, `--${id}-surface:${paper.surface}`, `--${id}-inset:${paper.inset}`])
+    .join(";");
+
+const maskStyle = (mask: string) => `--mask:url(${mask})`;
+---
+
+<LabLayout
+    current="featured"
+    title="Featured projects"
+    description="Two experiments. Collage: a photo, a colour plate, a data card and one ink gesture. Printed: one image per project in five print processes, each in a clear box."
+    meta="Per project: one or two images. The rest is the build."
+    sections={sections}
+>
+    <div class="experiment" style={experimentVars}>
+        <div class="controls">
+            <div class="control">
+                <span class="control-label" id="paper-label">Paper</span>
+                <div class="toggle" role="radiogroup" aria-labelledby="paper-label">
+                    {stocks.map((stock, index) => (
+                        <label><input type="radio" name="paper" value={stock.id} checked={index === 0} /><span>{stock.label}</span></label>
+                    ))}
+                </div>
+            </div>
+            <div class="control">
+                <span class="control-label" id="plate-label">Colour plate</span>
+                <div class="toggle" role="radiogroup" aria-labelledby="plate-label">
+                    <label><input type="radio" name="plate-ink" value="own" checked /><span>One per project</span></label>
+                    <label><input type="radio" name="plate-ink" value="blue" /><span>All blue</span></label>
+                </div>
+            </div>
+            <div class="control">
+                <span class="control-label" id="gesture-label">Gesture</span>
+                <div class="toggle" role="radiogroup" aria-labelledby="gesture-label">
+                    <label><input type="radio" name="gesture" value="on" checked /><span>On</span></label>
+                    <label><input type="radio" name="gesture" value="off" /><span>Off</span></label>
+                </div>
+            </div>
+            <div class="control">
+                <span class="control-label" id="source-label">Printed image</span>
+                <div class="toggle" role="radiogroup" aria-labelledby="source-label">
+                    <label><input type="radio" name="source" value="object" checked /><span>Object</span></label>
+                    <label><input type="radio" name="source" value="detail" /><span>Detail</span></label>
+                    <label><input type="radio" name="source" value="screenshot" /><span>Screenshot</span></label>
+                </div>
+            </div>
+        </div>
+
+        <h2 class="part-title">0 · Collage</h2>
+        {layouts.map((layout, index) => (
+            <section id={layout.id} class="candidate" data-candidate={layout.id} aria-labelledby={`${layout.id}-title`}>
+                <header class="candidate-header">
+                    <p class="candidate-number">{String.fromCharCode(65 + index)}</p>
+                    <h3 id={`${layout.id}-title`}>{layout.label}</h3>
+                    <p class="candidate-note">{layout.note}</p>
+                </header>
+
+                <div class="stage">
+                    <ul class="specimens">
+                        {items.map((item) => (
+                            <li style={item.collage}>
+                                <a class="item" {...item.attrs}>
+                                    <span class:list={["collage", `collage-${layout.id}`]}>
+                                        {layout.id !== "pair" && (
+                                            <span class="bit card" aria-hidden="true">
+                                                <span class="card-label">{item.title}</span>
+                                                <span class="card-row"><span>Year</span><span>{item.year}</span></span>
+                                                {item.role && <span class="card-row"><span>Role</span><span>{item.role}</span></span>}
+                                                {item.stack && <span class="card-row"><span>Built with</span><span>{item.stack}</span></span>}
+                                            </span>
+                                        )}
+                                        <span class="bit bw">
+                                            <Image src={item.screenshot} alt="" widths={[320, 640, 960]} sizes="24rem" class="bw-image" />
+                                            <span class="grain analog-grain" aria-hidden="true" />
+                                        </span>
+                                        <span class="bit plate" role="img" aria-label={item.photoAlt}>
+                                            <span class="plate-ink" style={maskStyle(item.prints.halftone.detail.mask)} />
+                                        </span>
+                                        <svg class="gesture" viewBox="0 0 100 100" aria-hidden="true"><path pathLength="1" d={item.gesture} /></svg>
+                                    </span>
+                                    <span class="caption">
+                                        <span class="title"><span class="marker-hover-flow">{item.title}</span><span class="arrow" aria-hidden="true">&nbsp;{item.arrow}</span></span>
+                                        <span class="line">{item.line}</span>
+                                        {layout.id === "pair" && <span class="meta">{item.meta}</span>}
+                                    </span>
+                                </a>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            </section>
+        ))}
+
+        <section id="mixed" class="candidate" data-candidate="mixed" aria-labelledby="mixed-title">
+            <header class="candidate-header">
+                <p class="candidate-number">D</p>
+                <h3 id="mixed-title">Mixed</h3>
+                <p class="candidate-note">One kit, a different set of pieces per project: a receipt and the robin as a stamp for this site, the canvas as a big colour plate for one canvas, Walter cut out over a blue print for Wunderlich, the poster as a photo with a ticket stub for Matchprint. Same paper, inks and rules, so they still read as one series.</p>
+            </header>
+
+            <div class="stage">
+                <ul class="specimens">
+                    {items.map((item) => (
+                        <li style={item.collage}>
+                            <a class="item" {...item.attrs}>
+                                <span class="collage">
+                                    {mixes[item.id].map((piece) => (
+                                        <>
+                                            {piece.kind === "bw" && (
+                                                <span class="bit bw" style={boxStyle(piece)}>
+                                                    <Image src={item.screenshot} alt="" widths={[320, 640, 960]} sizes="24rem" class="bw-image" />
+                                                    <span class="grain analog-grain" aria-hidden="true" />
+                                                </span>
+                                            )}
+                                            {piece.kind === "plate" && (
+                                                <span class="bit plate" style={boxStyle(piece)} role="img" aria-label={item.photoAlt}>
+                                                    <span class="plate-ink" style={maskStyle(item.prints.halftone[piece.source].mask)} />
+                                                </span>
+                                            )}
+                                            {piece.kind === "cutout" && objects[item.id] && (
+                                                <span class="bit cutout" style={boxStyle(piece)}>
+                                                    <Image src={objects[item.id]!} alt={item.photoAlt} widths={[320, 640]} sizes="20rem" class="cutout-image" />
+                                                </span>
+                                            )}
+                                            {piece.kind === "photo" && (
+                                                <span class="bit print-photo" style={boxStyle(piece)}>
+                                                    <Image src={item.photo} alt={item.photoAlt} widths={[240, 480]} sizes="12rem" class="print-photo-image" />
+                                                </span>
+                                            )}
+                                            {piece.kind === "card" && (
+                                                <span class="bit card" style={boxStyle(piece)} aria-hidden="true">
+                                                    <span class="card-label">{item.title}</span>
+                                                    <span class="card-row"><span>Year</span><span>{item.year}</span></span>
+                                                    {item.role && <span class="card-row"><span>Role</span><span>{item.role}</span></span>}
+                                                </span>
+                                            )}
+                                            {piece.kind === "receipt" && (
+                                                <span class="bit receipt" style={boxStyle(piece)} aria-hidden="true">
+                                                    <span class="receipt-head">{item.title}</span>
+                                                    <span class="receipt-rule" />
+                                                    <span class="receipt-row"><span>Year</span><span>{item.year}</span></span>
+                                                    {item.role && <span class="receipt-row"><span>Role</span><span>{item.role}</span></span>}
+                                                    {item.stack?.split(", ").map((tool) => <span class="receipt-row"><span>{tool}</span><span>✓</span></span>)}
+                                                    <span class="receipt-rule" />
+                                                </span>
+                                            )}
+                                            {piece.kind === "ticket" && (
+                                                <span class="bit ticket" style={boxStyle(piece)} aria-hidden="true">
+                                                    <span class="ticket-title">{item.title}</span>
+                                                    <span class="ticket-lines">{piece.lines.map((line) => <span>{line}</span>)}</span>
+                                                    <span class="ticket-year">{item.year}</span>
+                                                </span>
+                                            )}
+                                            {piece.kind === "label" && (
+                                                <span class="bit label-strip" style={boxStyle(piece)} aria-hidden="true">{item.line}</span>
+                                            )}
+                                            {piece.kind === "stamp" && (
+                                                <span class="bit stamp analog-ink" style={boxStyle(piece)} aria-hidden="true">
+                                                    <Bird interactive={false} class="stamp-bird" />
+                                                </span>
+                                            )}
+                                            {piece.kind === "gesture" && (
+                                                <svg class="gesture" style={boxStyle(piece)} viewBox="0 0 100 100" aria-hidden="true"><path pathLength="1" d={gestures[piece.shape]} /></svg>
+                                            )}
+                                        </>
+                                    ))}
+                                </span>
+                                <span class="caption">
+                                    <span class="title"><span class="marker-hover-flow">{item.title}</span><span class="arrow" aria-hidden="true">&nbsp;{item.arrow}</span></span>
+                                    <span class="line">{item.line}</span>
+                                </span>
+                            </a>
+                        </li>
+                    ))}
+                </ul>
+            </div>
+        </section>
+
+        <h2 class="part-title">1 · Printed</h2>
+        {treatments.map((treatment, index) => (
+            <section id={treatment.id} class="candidate" data-candidate={treatment.id} aria-labelledby={`${treatment.id}-title`}>
+                <header class="candidate-header">
+                    <p class="candidate-number">{String(index + 1).padStart(2, "0")}</p>
+                    <h3 id={`${treatment.id}-title`}>{treatment.label}</h3>
+                    <p class="candidate-note">{treatment.note}</p>
+                </header>
+
+                <div class="stage">
+                    <ul class="specimens">
+                        {items.map((item) => (
+                            <li>
+                                <a class="item" {...item.attrs}>
+                                    {kinds.map((kind) => (
+                                        <span class="print" data-source={kind} role="img" aria-label={`${item.title}, printed`}>
+                                            <span class="print-layer" style={maskStyle(item.prints[treatment.id][kind].mask)} />
+                                        </span>
+                                    ))}
+                                    <span class="caption">
+                                        <span class="title"><span class="marker-hover-flow">{item.title}</span><span class="arrow" aria-hidden="true">&nbsp;{item.arrow}</span></span>
+                                        <span class="line">{item.line}</span>
+                                        <span class="meta">{item.meta}</span>
+                                    </span>
+                                </a>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            </section>
+        ))}
+
+        <aside class="sample-note" aria-label="About the sample data">
+            <h2>Real images, sample details</h2>
+            <p>The objects, details and screenshots are quick captures of the live sites. Role and stack are sample values for three of the four projects, and only this website has a case study yet, so the other three still open the live project.</p>
+        </aside>
+    </div>
+</LabLayout>
+
+<style>
+    /* Page chrome. */
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 2rem; padding-block: .75rem; border-block-end: 1px solid var(--color-inset); }
+    .control { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; }
+    .control-label { font: .8125rem/1.5 var(--font-mono); color: var(--color-ink-muted); }
+    .toggle { display: inline-flex; flex-wrap: wrap; gap: .25rem; padding: .25rem; border: 1px solid var(--color-inset); border-radius: .5rem; }
+    .toggle label { position: relative; display: inline-flex; align-items: center; min-block-size: 2.75rem; padding-inline: 1rem; border-radius: .375rem; cursor: pointer; font: .8125rem/1 var(--font-mono); white-space: nowrap; }
+    .toggle input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+    .toggle label:has(input:checked) { background: var(--color-inset); font-weight: 700; }
+    .toggle label:has(input:focus-visible) { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+
+    .part-title { margin-block-start: 3rem; font-size: 1rem; font-weight: 700; line-height: 1.5; font-family: var(--font-mono); color: var(--color-ink-muted); }
+    .candidate { padding-block: 2.5rem; border-block-end: 1px solid var(--color-inset); scroll-margin-block-start: var(--lab-anchor-offset); }
+    .candidate-header { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 1rem; max-inline-size: 48rem; }
+    .candidate-number { font: .8125rem/2 var(--font-mono); color: var(--color-ink-muted); }
+    h3 { font-size: 1.5rem; font-weight: 700; line-height: 1.3; }
+    .candidate-note { grid-column: 2; margin-block-start: .5rem; max-inline-size: 65ch; font-size: .9375rem; line-height: 1.65; color: var(--color-ink-muted); text-wrap: pretty; }
+    .sample-note { max-inline-size: 65ch; margin-block-start: 2.5rem; }
+    .sample-note h2 { font-size: 1rem; line-height: 1.5; }
+    .sample-note p { margin-block-start: .5rem; font-size: .875rem; line-height: 1.65; color: var(--color-ink-muted); }
+
+    /* Switches. */
+    .experiment { --stage-paper: var(--projects-paper); --stage-surface: var(--projects-surface); --stage-inset: var(--projects-inset); }
+    .experiment:has(input[name="paper"][value="work"]:checked) { --stage-paper: var(--work-paper); --stage-surface: var(--work-surface); --stage-inset: var(--work-inset); }
+    .experiment:has(input[name="paper"][value="home"]:checked) { --stage-paper: var(--home-paper); --stage-surface: var(--home-surface); --stage-inset: var(--home-inset); }
+    .experiment:has(input[name="source"][value="object"]:checked) .print:not([data-source="object"]),
+    .experiment:has(input[name="source"][value="detail"]:checked) .print:not([data-source="detail"]),
+    .experiment:has(input[name="source"][value="screenshot"]:checked) .print:not([data-source="screenshot"]) { display: none; }
+
+    /* isolate: the marker sits at z-index -1 and would fall behind the fill. */
+    .stage {
+        --color-paper: var(--stage-paper);
+        --color-surface: var(--stage-surface);
+        --color-inset: var(--stage-inset);
+        container-type: inline-size;
+        isolation: isolate;
+        margin-block-start: 1.5rem;
+        padding: clamp(1.25rem, 4vw, 3rem);
+        border-radius: .75rem;
+        background: var(--color-paper);
+        outline: 1px solid var(--color-inset);
+    }
+    .specimens { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3rem 2.5rem; max-inline-size: 60rem; margin-inline: auto; }
+    @container (min-width: 36rem) {
+        .specimens { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .item { display: grid; align-content: start; gap: 1rem; color: inherit; }
+    .caption { display: grid; gap: .25rem; }
+    .title { font-family: var(--font-sans); font-size: var(--text-md); line-height: 1.25; font-weight: 700; }
+    .line { font: var(--text-sm)/1.45 var(--font-mono); color: var(--color-ink-muted); }
+    .meta { font: var(--text-xs)/1.5 var(--font-mono); color: var(--color-ink-muted); }
+    .arrow { color: var(--color-ink-muted); font-weight: 400; }
+
+    /* 0 · Collage. Flat pieces, no shadows, a few degrees at most. */
+    .experiment { --plate-blue: #0078bf; }
+    .experiment:has(input[name="plate-ink"][value="blue"]:checked) .collage { --ink-own: var(--plate-blue); }
+    .experiment:has(input[name="gesture"][value="off"]:checked) .gesture { display: none; }
+
+    .collage { position: relative; display: block; aspect-ratio: 4 / 3; container-type: inline-size; }
+    .bit { position: absolute; display: block; overflow: hidden; transition: translate 500ms var(--ease-spring-subtle); }
+
+    /* The site in black and white, with grain. */
+    .bw { z-index: 2; rotate: var(--t1); background: var(--color-surface); }
+    .bw :global(.bw-image) { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; object-position: top; filter: grayscale(1) contrast(1.12) brightness(1.04); }
+    .grain { position: absolute; inset: 0; mix-blend-mode: multiply; opacity: .8; }
+
+    /* The detail, printed in one flat colour on a tint of itself. */
+    .plate { z-index: 3; clip-path: var(--tear-plate); background: color-mix(in oklch, var(--ink-own) 38%, white); rotate: var(--t2); }
+    .plate-ink { position: absolute; inset: 0; background: var(--ink-own); mask: var(--mask) center / cover no-repeat; -webkit-mask: var(--mask) center / cover no-repeat; }
+
+    /* A data card: ruled like a ledger, the facts typed in. */
+    .card {
+        z-index: 1;
+        display: grid;
+        align-content: end;
+        gap: 0;
+        padding: 3cqi 3.5cqi 4.5cqi;
+        clip-path: var(--tear-card);
+        background-color: #f6f2e8;
+        font: max(.625rem, 2.3cqi)/1.3 var(--font-mono);
+        color: color-mix(in oklch, var(--color-ink) 80%, #f15060);
+    }
+    .card-label { padding-block-end: 1.2cqi; margin-block-end: .4cqi; border-block-end: 1.5px solid color-mix(in oklch, #f15060 70%, transparent); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #c8323f; }
+    .card-row { display: grid; grid-template-columns: 15cqi minmax(0, 1fr); gap: 2cqi; padding-block: .9cqi; border-block-end: 1px solid color-mix(in oklch, #f15060 45%, transparent); }
+    .card-row > :first-child { opacity: .7; }
+
+    /* One gesture in ink, over everything. It draws itself on hover and focus. */
+    .gesture { position: absolute; z-index: 4; overflow: visible; pointer-events: none; }
+    .gesture path { fill: none; stroke: var(--color-ink); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; vector-effect: non-scaling-stroke; }
+
+    /* A · Cluster */
+    .collage-cluster .bw { inset-block-start: 4%; inset-inline-start: 4%; inline-size: 58%; block-size: 56%; }
+    .collage-cluster .card { inset-block-start: 54%; inset-inline-start: 4%; inline-size: 46%; block-size: 42%; }
+    .collage-cluster .plate { inset-block-start: 26%; inset-inline-start: 50%; inline-size: 44%; block-size: 60%; }
+    .collage-cluster .gesture { inset-block-start: 10%; inset-inline-start: 56%; inline-size: 22%; }
+
+    /* B · Pair */
+    .collage-pair .bw { inset-block-start: 6%; inset-inline-start: 4%; inline-size: 62%; block-size: 60%; }
+    .collage-pair .plate { inset-block-start: 34%; inset-inline-start: 48%; inline-size: 44%; block-size: 60%; }
+    .collage-pair .gesture { inset-block-start: 62%; inset-inline-start: 14%; inline-size: 24%; }
+
+    /* C · On the card */
+    .collage-card .card { inset-block-start: 4%; inset-inline-start: 4%; inline-size: 62%; block-size: 90%; }
+    .collage-card .bw { inset-block-start: 10%; inset-inline-start: 34%; inline-size: 58%; block-size: 50%; }
+    .collage-card .plate { inset-block-start: 52%; inset-inline-start: 62%; inline-size: 30%; block-size: 40%; }
+    .collage-card .gesture { inset-block-start: 56%; inset-inline-start: 40%; inline-size: 18%; }
+
+    @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+    @media (prefers-reduced-motion: no-preference) {
+        .item:focus-visible .gesture path { animation: draw 800ms cubic-bezier(.45, 0, .2, 1) both; }
+        .item:focus-visible .plate { translate: 1.5% -1.5%; }
+    }
+    @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+        .item:hover .gesture path { animation: draw 800ms cubic-bezier(.45, 0, .2, 1) both; }
+        .item:hover .plate { translate: 1.5% -1.5%; }
+    }
+
+    /* D · Mixed. Piece boxes come inline; these only dress them. The plate's
+       and card's tears are shared with A to C. */
+    [data-candidate="mixed"] .bit, [data-candidate="mixed"] .gesture { inset: auto; }
+    .cutout { display: grid; align-items: end; overflow: visible; }
+    .cutout :global(.cutout-image) {
+        display: block; inline-size: 100%; block-size: 100%; object-fit: contain; object-position: bottom;
+        filter: grayscale(1) contrast(1.1) drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff);
+    }
+    .print-photo { padding: 2.2cqi 2.2cqi 6cqi; background: #fbf9f4; }
+    .print-photo :global(.print-photo-image) { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; object-position: top; filter: saturate(.85); }
+    .receipt {
+        display: grid; align-content: start; gap: .8cqi; padding: 3.5cqi 3cqi 6cqi;
+        background: #fbf9f4; font: max(.5625rem, 2.2cqi)/1.35 var(--font-mono); color: var(--color-ink);
+        mask: radial-gradient(circle at 50% 100%, transparent .2rem, #000 .21rem) 0 0 / .6rem 100% repeat-x;
+    }
+    .receipt-head { font-weight: 700; text-align: center; letter-spacing: .04em; text-transform: uppercase; }
+    .receipt-rule { block-size: 0; border-block-start: 1px dashed var(--color-rule); margin-block: .6cqi; }
+    .receipt-row { display: flex; justify-content: space-between; gap: 2cqi; }
+    .receipt-row > :first-child { color: var(--color-ink-muted); }
+    .ticket {
+        display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto 1fr; gap: .6cqi 2cqi; padding: 2.6cqi 3.2cqi;
+        background: var(--ink-own); color: #fff; font: max(.5625rem, 2.2cqi)/1.35 var(--font-mono);
+        clip-path: polygon(0 0, 100% 0, 100% 38%, 97.5% 50%, 100% 62%, 100% 100%, 0 100%, 0 62%, 2.5% 50%, 0 38%);
+    }
+    .ticket-title { font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+    .ticket-lines { grid-column: 1; display: grid; opacity: .9; }
+    .ticket-year { grid-column: 2; grid-row: 1 / 3; align-self: end; font-size: max(.875rem, 4.4cqi); font-weight: 700; }
+    .label-strip {
+        padding: 1.4cqi 2.6cqi; background: #fbf9f4; font: max(.625rem, 2.5cqi)/1.35 var(--font-mono); color: var(--color-ink);
+        clip-path: polygon(1% 0, 99% 4%, 100% 50%, 98.5% 100%, 0 96%, 1.5% 50%);
+    }
+    .stamp { display: grid; place-items: center; aspect-ratio: 1; border: .5cqi solid var(--ink-own); border-radius: 50%; color: var(--ink-own); background: color-mix(in oklch, var(--ink-own) 10%, transparent); }
+    .stamp { overflow: visible; }
+    .stamp :global(.bird) { display: block; inline-size: 50%; block-size: auto; color: var(--ink-own); }
+    /* Beats Bird's own `.bird svg { height: 100% }`. */
+    .stamp :global(.bird svg) { display: block; inline-size: 100%; block-size: auto; }
+
+    /* 1 · Printed: ink through a mask, straight onto the paper. */
+    .print { position: relative; display: block; aspect-ratio: 880 / 587; }
+    .print-layer {
+        position: absolute;
+        inset: 0;
+        background: var(--color-ink);
+        mask: var(--mask) center / 100% 100% no-repeat;
+        -webkit-mask: var(--mask) center / 100% 100% no-repeat;
+    }
+
+    .item:active { scale: .995; }
+    @media (hover: hover) {
+        .item:hover .arrow { color: var(--color-ink); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .bit { transition: none; }
+    }
+</style>

@@ -1,5 +1,10 @@
 /* Long-form styling via `.blog-prose`. Prose is set in Apercu; mono stays for
-   code and table data. */
+   code and table data.
+
+   A live component inside the prose (a case study's figure) sits in a
+   `.not-prose` box: the element rules below that a component's own lists,
+   links and images would catch skip it. Through :where(), so they keep
+   their weight. */
 .blog-prose {
     font-family: var(--font-sans);
     font-size: var(--text-prose);
@@ -38,36 +43,36 @@
     margin-top: 0.75em;
 }
 
-.blog-prose em {
+.blog-prose em:where(:not(.not-prose *)) {
     font-style: italic;
 }
 
 /* Prose links rest underlined; on hover the marker wipes in over the line
    (.marker-hover-flow in utilities.css). */
-.blog-prose a {
+.blog-prose a:where(:not(.not-prose *)) {
     text-decoration: underline;
     text-underline-offset: 3px;
     text-decoration-thickness: 1px;
 }
 
-.blog-prose ul,
-.blog-prose ol {
+.blog-prose ul:where(:not(.not-prose *)),
+.blog-prose ol:where(:not(.not-prose *)) {
     padding-left: 1.5em;
 }
-.blog-prose ul {
+.blog-prose ul:where(:not(.not-prose *)) {
     list-style: disc;
 }
-.blog-prose ol {
+.blog-prose ol:where(:not(.not-prose *)) {
     list-style: decimal;
 }
-.blog-prose li + li {
+.blog-prose li + li:where(:not(.not-prose *)) {
     margin-top: 0.4em;
 }
-.blog-prose li::marker {
+.blog-prose li:where(:not(.not-prose *))::marker {
     color: color-mix(in srgb, var(--color-ink) 40%, transparent);
 }
 
-.blog-prose :not(pre) > code {
+.blog-prose :not(pre) > code:where(:not(.not-prose *)) {
     font-family: var(--font-mono);
     background-color: var(--color-inset);
     padding: 0.1em 0.35em;
@@ -258,7 +263,7 @@
     pointer-events: auto;
 }
 
-.blog-prose img {
+.blog-prose img:where(:not(.not-prose *)) {
     display: block;
     width: 100%;
     height: auto;
@@ -335,7 +340,7 @@
     border-bottom: 0;
 }
 
-.blog-prose figcaption {
+.blog-prose figcaption:where(:not(.not-prose *)) {
     margin-top: -1.25rem;
     font-size: var(--text-sm);
     color: var(--color-ink-muted);

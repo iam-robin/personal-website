@@ -3,39 +3,43 @@
  * states: default · hover · focus · active · draft
  * Built like my blog teaser rows, so the text lists read as one family:
  * year, title, one line, and an arrow for internal or external.
- * Drafts have no page yet: they stay in the list, quieter, without a link.
+ * A row opens the case study if the project has one, otherwise the live thing.
+ * Drafts (only passed in `astro dev`) stay in the list, quieter, with a "Soon".
  */
 import type { CollectionEntry } from "astro:content";
 import { Icon } from "astro-icon/components";
+import { getProjectLink } from "../../utils/projects";
 
 interface Props {
     projects: CollectionEntry<"projects">[];
     /** Full list: descriptions line up in their own column. Teaser: they follow the title. */
     alignDescriptions?: boolean;
+    class?: string;
 }
-const { projects, alignDescriptions = true } = Astro.props;
+const { projects, alignDescriptions = true, class: className } = Astro.props;
 
-const linkAttributes = (project: CollectionEntry<"projects">): Record<string, string | undefined> => {
-    if (project.data.draft) return { "aria-disabled": "true" };
-    const external = Boolean(project.data.externalUrl);
+const linkAttributes = (link: ReturnType<typeof getProjectLink>): Record<string, string | undefined> => {
+    if (!link) return { "aria-disabled": "true" };
     return {
-        href: project.data.externalUrl || `/projects/${project.id}`,
-        target: external ? "_blank" : undefined,
-        rel: external ? "noopener noreferrer" : undefined,
+        href: link.href,
+        target: link.external ? "_blank" : undefined,
+        rel: link.external ? "noopener noreferrer" : undefined,
     };
 };
 ---
 
-<ul class="fade-list divide-y divide-dotted divide-rule border-y border-dotted border-rule">
+<ul class:list={["fade-list divide-y divide-dotted divide-rule border-y border-dotted border-rule", className]}>
     {projects.map((project) => {
         const { draft } = project.data;
-        const external = Boolean(project.data.externalUrl);
-        const Row = draft ? "div" : "a";
+        // In dev a draft with a write-up links to its preview, and keeps the "Soon".
+        const link = getProjectLink(project);
+        const external = Boolean(link?.external);
+        const Row = link ? "a" : "div";
         return (
             <li>
                 <Row
-                    {...linkAttributes(project)}
-                    class:list={["flex items-start gap-3 py-4 font-mono sm:gap-4 sm:py-5", draft ? "text-ink-muted" : "ink-row"]}
+                    {...linkAttributes(link)}
+                    class:list={["flex items-start gap-3 py-4 font-mono sm:gap-4 sm:py-5", link ? "ink-row" : "text-ink-muted"]}
                 >
                     <Icon name="ph:cube-bold" size={20} aria-hidden="true" class="ink-row-mark shrink-0 sm:mt-px" />
                     <span class="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-start sm:gap-4">
@@ -50,7 +54,7 @@ const linkAttributes = (project: CollectionEntry<"projects">): Record<string, st
                     ) : (
                         <span class="ink-row-meta shrink-0 -translate-y-px text-base leading-snug" aria-hidden="true">{external ? "↗" : "→"}</span>
                     )}
-                    {external && !draft && <span class="sr-only">Opens on an external site in a new tab</span>}
+                    {external && <span class="sr-only">Opens on an external site in a new tab</span>}
                 </Row>
             </li>
         );

@@ -3,9 +3,9 @@ title: "Lumon"
 description: "Severance's office desktop, rebuilt for the web."
 tags: ["Website", "UI Imitation"]
 year: "2022"
+cover: ../../assets/projects/lumon/1.png
+coverAlt: "A dark blue grid of numbers, a few of them enlarged, like the Lumon desktop in Severance."
 ---
-
-![](../../assets/projects/lumon/1.png)
 
 After watching the first season of [Severance](https://tv.apple.com/de/show/severance/umc.cmc.1srk2goyh2q2zdxcx605w8vtx), I rebuilt the fictional Lumon desktop interface for the web. The show never really explains what the software does. That was part of the fun. I cared about the strange grid, the motion, and the slightly uncomfortable feeling of using it.
 

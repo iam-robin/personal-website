@@ -1,0 +1,333 @@
+---
+/* Hallmark · component: slider · genre: editorial · theme: site tokens
+ * states: default · hover · focus · active (drag) · disabled (at an end)
+ *
+ * Pictures in a row, one after the other: a slider for posts and case
+ * studies. Each slide is a picture with an optional label and caption; the
+ * next one peeks in from the right.
+ *
+ * The row runs out to the edges of the sheet it's on (or of the nearest
+ * `data-slider-bleed` box), but starts and snaps on the text column's left
+ * edge: scrolled, the slides travel on to the sheet's edge. The script
+ * measures that distance (--bleed-start, --bleed-end); without it the row
+ * stays in the column.
+ *
+ * Native horizontal scroll first, snapping to each slide. Blossom only adds
+ * mouse dragging with momentum on fine pointers, so phones never load it.
+ * Below: the arrows in the dotted ring of the close button, and a count.
+ * Without JavaScript it still scrolls; the arrows and the count go.
+ *
+ * It brings its own type and spacing (`.not-prose`), so it looks the same
+ * inside a write-up and outside one.
+ */
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import { Icon } from "astro-icon/components";
+import "@blossom-carousel/core/style.css";
+
+export interface SliderItem {
+    /** An imported image, or a URL. */
+    image: ImageMetadata | string;
+    alt: string;
+    /** Short, in mono capitals above the caption: "v1 · 2022". */
+    label?: string;
+    caption?: string;
+}
+
+interface Props {
+    /** What the slides show, for screen readers: "My website, version by version". */
+    label: string;
+    items: SliderItem[];
+    /** Every picture cut to one shape, e.g. "16 / 10". Leave it out to keep each one's own. */
+    aspect?: string;
+    /** How much of the row one slide takes, so the next can peek in. */
+    slideWidth?: string;
+    class?: string;
+}
+
+const { label, items, aspect = "16 / 10", slideWidth = "85%", class: className } = Astro.props;
+const total = items.length;
+const pad = (n: number) => String(n).padStart(2, "0");
+---
+
+<figure
+    class:list={["slider not-prose", className]}
+    role="region"
+    aria-roledescription="carousel"
+    aria-label={label}
+    style={`--slide-width: ${slideWidth}; --slide-aspect: ${aspect}`}
+    data-slider
+>
+    <ul class="track" blossom-carousel role="list" tabindex="0" aria-label="Slides" data-slider-track>
+        {
+            items.map((item, index) => (
+                <li class="slide" role="group" aria-roledescription="slide" aria-label={`${index + 1} of ${total}`}>
+                    {typeof item.image === "string" ? (
+                        <img class="slide-image" src={item.image} alt={item.alt} loading="lazy" decoding="async" />
+                    ) : (
+                        <Image
+                            class="slide-image"
+                            src={item.image}
+                            alt={item.alt}
+                            widths={[480, 800, 1200, 1600]}
+                            sizes="(min-width: 48rem) 36rem, 85vw"
+                            loading="lazy"
+                        />
+                    )}
+                    {(item.label || item.caption) && (
+                        <p class="slide-caption">
+                            {item.label && <span class="slide-label">{item.label}</span>}
+                            {item.caption}
+                        </p>
+                    )}
+                </li>
+            ))
+        }
+    </ul>
+
+    {
+        total > 1 && (
+            <div class="controls">
+                <p class="count" aria-live="polite" data-slider-count>
+                    <span class="sr-only">Slide </span>
+                    {pad(1)} / {pad(total)}
+                </p>
+                <div class="arrows">
+                    <button type="button" class="arrow" aria-label="Previous slide" data-slider-prev disabled>
+                        <Icon name="ph:arrow-left-bold" size={18} />
+                    </button>
+                    <button type="button" class="arrow" aria-label="Next slide" data-slider-next>
+                        <Icon name="ph:arrow-right-bold" size={18} />
+                    </button>
+                </div>
+            </div>
+        )
+    }
+</figure>
+
+<style>
+    .slider {
+        margin-block: 2.5rem;
+        font-size: 1rem;
+        line-height: 1.5;
+    }
+
+    /* Blossom's stylesheet makes it an inline-block row; a flex row gives
+       every slide the same width and a gap. */
+    /* Positioned, so a slide's offsetLeft is measured from the track. Out
+       to the sheet's edges, with as much padding, so the first slide still
+       starts on the column. auto, not Blossom's 100%: a percentage wouldn't
+       grow with the negative margins. */
+    .track {
+        position: relative;
+        display: flex;
+        gap: 1rem;
+        inline-size: auto;
+        max-inline-size: none;
+        margin-inline: calc(var(--bleed-start, 0px) * -1) calc(var(--bleed-end, 0px) * -1);
+        padding-inline: var(--bleed-start, 0px) var(--bleed-end, 0px);
+        scroll-padding-inline: var(--bleed-start, 0px) var(--bleed-end, 0px);
+        scroll-snap-type: x mandatory;
+        scroll-behavior: smooth;
+        /* Room for the focus ring, which overflow would clip. */
+        padding-block: 0.25rem;
+        margin-block: -0.25rem;
+    }
+    .track:focus-visible {
+        outline-offset: -2px;
+    }
+    .track:focus-visible {
+        outline: 2px solid var(--color-ink);
+    }
+
+    .slide {
+        flex: 0 0 var(--slide-width);
+        min-inline-size: 0;
+        scroll-snap-align: start;
+    }
+
+    .slide-image {
+        display: block;
+        inline-size: 100%;
+        block-size: auto;
+        aspect-ratio: var(--slide-aspect);
+        object-fit: cover;
+        object-position: top;
+        border-radius: 0.5rem;
+        outline: 1px solid color-mix(in oklab, var(--color-ink) 10%, transparent);
+        outline-offset: -1px;
+    }
+
+    .slide-caption {
+        display: grid;
+        gap: 0.25rem;
+        margin-block-start: 0.75rem;
+        font: var(--text-xs) / 1.5 var(--font-mono);
+        color: var(--color-ink-muted);
+        text-wrap: pretty;
+    }
+    .slide-label {
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--color-ink);
+    }
+
+    .controls {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-block-start: 1rem;
+    }
+    .count {
+        font: var(--text-xs) / 1.5 var(--font-mono);
+        color: var(--color-ink-muted);
+        font-variant-numeric: tabular-nums;
+    }
+    .arrows {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    /* The close button's ring. */
+    .arrow {
+        display: grid;
+        place-items: center;
+        inline-size: 2.75rem;
+        block-size: 2.75rem;
+        border: 1px dotted var(--color-rule);
+        border-radius: 50%;
+        color: var(--color-ink);
+        cursor: pointer;
+        transition:
+            border-color 150ms ease-out,
+            opacity 150ms ease-out,
+            scale 150ms ease-out;
+    }
+    .arrow:focus-visible {
+        outline: 2px solid var(--color-ink);
+        outline-offset: 2px;
+    }
+    .arrow:active:not(:disabled) {
+        scale: 0.92;
+    }
+    .arrow:disabled {
+        opacity: 0.35;
+        cursor: default;
+    }
+    @media (hover: hover) {
+        .arrow:hover:not(:disabled) {
+            border-style: solid;
+            border-color: var(--color-ink-muted);
+        }
+    }
+
+    @media (scripting: none) {
+        .controls {
+            display: none;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .track {
+            scroll-behavior: auto;
+        }
+        .arrow {
+            transition: none;
+        }
+        .arrow:active:not(:disabled) {
+            scale: 1;
+        }
+    }
+</style>
+
+<script>
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const pad = (n: number) => String(n).padStart(2, "0");
+
+    for (const root of document.querySelectorAll<HTMLElement>("[data-slider]")) {
+        const track = root.querySelector<HTMLElement>("[data-slider-track]");
+        const prev = root.querySelector<HTMLButtonElement>("[data-slider-prev]");
+        const next = root.querySelector<HTMLButtonElement>("[data-slider-next]");
+        const count = root.querySelector<HTMLElement>("[data-slider-count]");
+        if (!track || !prev || !next || !count) continue;
+        const slides = [...track.children] as HTMLElement[];
+        const last = slides.length - 1;
+
+        /* How far the row reaches past the column on either side: to the
+           sheet's edges, or to the nearest box that says otherwise. */
+        const host =
+            root.closest<HTMLElement>("[data-slider-bleed]") ??
+            root.closest<HTMLElement>("[data-vt-sheet]");
+        const bleed = () => {
+            if (!host) return;
+            const hostBox = host.getBoundingClientRect();
+            const box = root.getBoundingClientRect();
+            root.style.setProperty("--bleed-start", `${Math.max(0, box.left - hostBox.left)}px`);
+            root.style.setProperty("--bleed-end", `${Math.max(0, hostBox.right - box.right)}px`);
+        };
+        if (host) new ResizeObserver(bleed).observe(host);
+        bleed();
+        const start = () => parseFloat(getComputedStyle(track).paddingInlineStart) || 0;
+
+        /* The slide that starts nearest the track's left edge. At the far
+           end the last slides can't reach it, so the end counts as the last. */
+        const current = () => {
+            if (track.scrollLeft >= track.scrollWidth - track.clientWidth - 2) return last;
+            let index = 0;
+            let best = Infinity;
+            slides.forEach((slide, i) => {
+                const distance = Math.abs(slide.offsetLeft - start() - track.scrollLeft);
+                if (distance < best) {
+                    best = distance;
+                    index = i;
+                }
+            });
+            return index;
+        };
+
+        const update = () => {
+            const index = current();
+            count.innerHTML = `<span class="sr-only">Slide </span>${pad(index + 1)} / ${pad(slides.length)}`;
+            prev.disabled = index === 0;
+            next.disabled = index === last;
+        };
+
+        const go = (index: number) => {
+            const slide = slides[Math.max(0, Math.min(last, index))];
+            track.scrollTo({
+                left: slide.offsetLeft - start(),
+                behavior: reduced.matches ? "auto" : "smooth",
+            });
+        };
+
+        prev.addEventListener("click", () => go(current() - 1));
+        next.addEventListener("click", () => go(current() + 1));
+
+        let queued = false;
+        track.addEventListener(
+            "scroll",
+            () => {
+                if (queued) return;
+                queued = true;
+                requestAnimationFrame(() => {
+                    queued = false;
+                    update();
+                });
+            },
+            { passive: true },
+        );
+        update();
+    }
+
+    // Blossom's engine only matters for mouse dragging. Touch and trackpads
+    // already scroll natively, so phones never download it.
+    if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
+        import("@blossom-carousel/core").then(({ Blossom }) => {
+            for (const track of document.querySelectorAll<HTMLElement>("[data-slider-track]")) {
+                Blossom(track, {}).init();
+            }
+        });
+    }
+</script>

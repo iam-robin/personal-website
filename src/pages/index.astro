@@ -13,17 +13,23 @@ import RssDropdown from "../components/ui/RssDropdown.astro";
 import MobileMenu from "../components/ui/MobileMenu.astro";
 import Wordmark from "../components/ui/Wordmark.astro";
 import { graphSchema, personSchema, websiteSchema } from "../utils/schema";
-import { getAllProjects } from "../utils/projects";
+import { getAllProjects, getFeaturedProjects } from "../utils/projects";
 import { photos } from "../data/homeCarousels";
 
 const structuredData = graphSchema([personSchema, websiteSchema]);
 
 // Photos have their own image strip, so they skip the list.
 // Add "geeenerated" back here when the robrob.art strip returns.
+// My featured projects lead, in their order; the newest others fill up.
 const stripProjects = new Set(["robins-photos"]);
-const projects = (await getAllProjects())
-    .filter((project) => !project.data.draft && !stripProjects.has(project.id))
-    .slice(0, 3);
+const listed = (await getAllProjects()).filter(
+    (project) => !project.data.draft && !stripProjects.has(project.id),
+);
+const featured = getFeaturedProjects(listed);
+const projects = [
+    ...featured,
+    ...listed.filter((project) => !featured.includes(project)),
+].slice(0, 3);
 ---
 
 <Layout

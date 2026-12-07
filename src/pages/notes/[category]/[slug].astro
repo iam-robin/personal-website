@@ -1,7 +1,7 @@
 ---
-import CloseButton from "../../../components/ui/CloseButton.astro";
+import Sheet from "../../../components/ui/Sheet.astro";
 import { marked } from "marked";
-import Layout from "../../../layouts/Layout.astro";
+import SubpageLayout from "../../../layouts/SubpageLayout.astro";
 import Divider from "../../../components/garden/Divider.astro";
 import {
     getGardenNotes,
@@ -123,12 +123,18 @@ const documentTitle =
         : `${note.title}${noteTitleSuffix}`;
 ---
 
-<Layout title={documentTitle} description={noteDescription}>
-    <CloseButton href="/notes" data-vt-note-close />
-
-    <article
-        class="effect relative z-30 mx-auto w-full max-w-shell lg:my-12"
-        data-vt-note-detail
+{/* A note is an index card. It paints its own paper, so the sheet is bare,
+    and the X is filled with the card's colour. */}
+<SubpageLayout
+    title={note.title}
+    documentTitle={documentTitle}
+    description={noteDescription}
+    sheet
+>
+    <Sheet
+        closeHref="/notes"
+        bare
+        style={`--sheet-close-paper: ${bgColor}`}
         data-prev-note={previousNote
             ? `/notes/${categorySlug(note.thema)}/${previousNote.slug}`
             : undefined}
@@ -140,7 +146,7 @@ const documentTitle =
             class="relative w-full p-2 text-black md:p-4"
             style={`background-color: ${bgColor}`}
         >
-            <div class="texture"></div>
+            <div class="texture card-grain"></div>
 
             <div class="border border-black/60 px-4 pt-4 pb-24 md:px-10 md:pt-6">
                 <div class="mx-auto mt-20 max-w-prose text-[1.2rem]">
@@ -241,32 +247,13 @@ const documentTitle =
                 }
             </div>
         </div>
-    </article>
-</Layout>
+    </Sheet>
+</SubpageLayout>
 
 <style>
     .texture {
         position: absolute;
         inset: 0;
-        mix-blend-mode: soft-light;
-        background: url("data:image/svg+xml,%3Csvg viewBox='0 0 369 369' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.5' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
-        pointer-events: none;
-    }
-
-    .effect {
-        position: relative;
-    }
-
-    .effect:after {
-        z-index: -1;
-        position: absolute;
-        content: "";
-        width: 50%;
-        top: 80%;
-        box-shadow: var(--shadow-corner-soft);
-        transform: rotate(3deg);
-        bottom: 16px;
-        right: 0.5em;
     }
 
     .markdown {
