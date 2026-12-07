@@ -5,7 +5,8 @@ import ProjectList from "../components/projects/ProjectList.astro";
 import { getAllProjects, getFeaturedProjects } from "../utils/projects";
 
 // My main projects big, then every other one newest first, in the same rows
-// as the homepage.
+// as the homepage. Without featured ones (see getFeaturedProjects), just the
+// rows.
 const projects = await getAllProjects();
 const featured = getFeaturedProjects(projects);
 const rest = projects.filter((project) => !featured.includes(project));
@@ -15,11 +16,21 @@ const rest = projects.filter((project) => !featured.includes(project));
     title="Projects"
     description="Side projects where I try ideas in code, design, generative art and small tools. Some stay small. A few actually become real."
 >
-    <section aria-label="Featured projects">
-        <FeaturedProjects projects={featured} />
-    </section>
-    <section aria-labelledby="more-projects" class="mt-24">
-        <h2 id="more-projects" class="text-lg font-bold">More projects</h2>
-        <ProjectList projects={rest} class="mt-6" />
-    </section>
+    {
+        featured.length > 0 ? (
+            <>
+                <section aria-label="Featured projects">
+                    <FeaturedProjects projects={featured} />
+                </section>
+                <section aria-labelledby="more-projects" class="mt-24">
+                    <h2 id="more-projects" class="text-lg font-bold">More projects</h2>
+                    <ProjectList projects={rest} class="mt-6" />
+                </section>
+            </>
+        ) : (
+            <section aria-label="All projects">
+                <ProjectList projects={projects} />
+            </section>
+        )
+    }
 </SubpageLayout>

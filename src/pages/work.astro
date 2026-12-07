@@ -153,15 +153,19 @@ const structuredData = graphSchema([
                 </dl>
             </section>
 
-            <section>
-                <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
-                    <h2 id="selected-projects" class={sectionHeading}>
-                        Selected projects
-                    </h2>
-                    <Link href="/projects" arrow>All projects</Link>
-                </div>
-                <FeaturedProjects projects={featuredProjects} class="mt-8" />
-            </section>
+            {
+                featuredProjects.length > 0 && (
+                    <section>
+                        <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+                            <h2 id="selected-projects" class={sectionHeading}>
+                                Selected projects
+                            </h2>
+                            <Link href="/projects" arrow>All projects</Link>
+                        </div>
+                        <FeaturedProjects projects={featuredProjects} class="mt-8" />
+                    </section>
+                )
+            }
 
             <section>
                 <h2 id="what-a-design-engineer-does" class={sectionHeading}>
