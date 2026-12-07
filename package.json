@@ -16,7 +16,7 @@
     "dependencies": {
         "@astrojs/db": "^0.21.3",
         "@astrojs/mdx": "~8.0.3",
-        "@astrojs/node": "^11.0.2",
+        "@astrojs/node": "^11.1.15",
         "@astrojs/rss": "^4.0.19",
         "@astrojs/sitemap": "^3.7.3",
         "@blossom-carousel/core": "^1.1.9",
