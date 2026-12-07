@@ -46,7 +46,7 @@ export const componentNotes: Record<string, { description: string; href?: string
     Eyebrow: { description: "The small mono line above a heading." },
     FilterBar: { description: "A wrapping navigation row for filter pills." },
     FilterTag: { description: "A filter link with active and count states." },
-    Footer: { description: "Two robins on the rule, contact icons, the carbon badge and the small print.", href: "/work" },
+    Footer: { description: "One robin on the rule, contact icons, the carbon badge and the small print.", href: "/work" },
     Link: { description: "Underlined mono links, with optional arrows." },
     LogRow: { description: "A media title, qualifier, favourite mark and metadata." },
     LogYear: { description: "A media-log year heading, count and row slot." },
