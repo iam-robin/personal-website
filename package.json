@@ -23,13 +23,13 @@
         "@iconify-json/ph": "^1.2.2",
         "@tailwindcss/vite": "^4.3.2",
         "astro": "~7.3.8",
-        "astro-icon": "^1.1.5",
+        "astro-icon": "^1.2.0",
         "isomorphic-dompurify": "^3.18.0",
         "marked": "^18.0.6",
         "p5": "^1.11.13",
         "p5.js-svg": "^1.6.0",
         "resend": "^6.16.0",
-        "satori": "^0.31.0",
+        "satori": "^0.64.3",
         "sharp": "^0.35.3",
         "tailwindcss": "^4.3.2"
     },
@@ -37,9 +37,14 @@
         "@astrojs/check": "^0.9.9",
         "@tailwindcss/typography": "^0.5.20",
         "@types/p5": "^1.7.7",
-        "glob": "^10.5.0",
+        "glob": "^15.0.2",
         "gray-matter": "^4.0.3",
         "playwright-core": "^1.64.1",
         "typescript": "^6.0.3"
+    },
+    "overrides": {
+        "@tailwindcss/typography": {
+            "postcss-selector-parser": "^6.1.6"
+        }
     }
 }
