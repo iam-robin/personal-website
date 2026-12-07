@@ -1,39 +1,294 @@
 ---
 /* Hallmark · component: robin figure · genre: editorial · theme: site tokens
- * states: default · hover · active
- * The robin in all its moods. The first one is the live logo: hover and it
- * startles, click and it gets angry. The others are pinned to one mood,
- * like the specimens in the colophon.
+ * states: default · reduced motion
+ * Everything the robin does, one move per tile, each on its own loop.
+ *
+ * Plain CSS, no script: every move is a timeline in milliseconds (the same
+ * timings as /lab/robin), turned into @keyframes at build time and played on
+ * BirdRig's parts. The loops have different lengths, so the tiles drift
+ * apart and never fire together. With reduced motion every tile stops on
+ * the frame that tells its move best.
  */
+import { Icon } from "astro-icon/components";
 import CaseFigure from "./CaseFigure.astro";
-import Bird from "../../Bird.astro";
+import BirdRig from "../../BirdRig.astro";
 import Bird404 from "../../Bird404.astro";
 
-const pinned = [
-    { label: "Startled", note: "On hover", cls: "is-startled" },
-    { label: "Angry", note: "On click", cls: "is-angry" },
-    { label: "Smitten", note: "Fed a crumb", cls: "is-eating" },
+/* ---------- Values, as BirdRig and /lab/robin have them ---------- */
+
+/** [time in ms, declarations, easing towards the next frame] */
+type Frame = [number, string, string?];
+
+// The whole robin: sink, peck, jump. px on the page, at the tile's 4.5rem.
+const P = (y = 0, sx = 1, sy = 1, r = 0) => `transform:translateY(${y}px) rotate(${r}deg) scale(${sx},${sy})`;
+// Parts, in the robin's own units.
+const rot = (deg: number) => `transform:rotate(${deg}deg)`;
+const scale = (s: number) => `transform:scale(${s})`;
+const legs = (s: number) => `transform:scaleY(${s})`;
+const ty = (y: number) => `transform:translateY(${y}px)`;
+const tx = (x: number) => `transform:translateX(${x}px)`;
+const at = (x: number, y: number, s = 1) => `transform:translate(${x}px,${y}px) scale(${s})`;
+const shown = (o: number, transform: string) => `opacity:${o};${transform}`;
+
+const OPEN = ty(-37); // the blink lid, up
+const SHUT = ty(-3); // and down: a sliver of paper stays
+const SINK = 3.1; // px: how far it sinks into its legs, 7 of the robin's 162 units
+const BENT = 0.728; // the legs, bent by as much
+
+const OUT = "cubic-bezier(.2, .7, .3, 1)";
+const IN = "ease-in";
+const IO = "ease-in-out";
+const POP = "cubic-bezier(.3, 1.7, .5, 1)";
+const SPRING = "cubic-bezier(.3, 1.4, .5, 1)";
+const RISE = "cubic-bezier(.33, .66, .66, 1)"; // up against gravity
+const FALL = "cubic-bezier(.33, 0, .66, .34)"; // and back down with it
+const PECK = "cubic-bezier(.5, 0, .9, .6)"; // a peck speeds up towards the ground
+const CUT = "steps(1, end)"; // holds, then jumps to the next frame
+
+/* ---------- The moves ---------- */
+
+// Only Watches shows a pointer. Its positions are px from the robin's top
+// left corner, under 100px to the right, so it never wanders into the next tile.
+interface Move {
+    id: string;
+    label: string;
+    note: string;
+    loop: number;
+    /** With reduced motion, the tile stops here. */
+    freeze: number;
+    pointer?: boolean;
+    tracks: Record<string, Frame[]>;
+}
+
+/** A hop's height, both ways, starting at `start`. */
+const hop = (start: number): Frame[] => [
+    [start, ty(0), RISE],
+    [start + 100, ty(-10), FALL],
+    [start + 200, ty(0)],
 ];
+/**
+ * The crouch, for the body or the legs. Each trip is its hops' start times:
+ * it crouches before the first, pushes off, lands in a crouch and takes the
+ * next hop from there, and stands up after the last.
+ */
+const sinks = (trips: number[][], body: boolean): Frame[] => {
+    const up = body ? P() : legs(1);
+    const down = body ? P(SINK) : legs(BENT);
+    return [
+        [0, up],
+        ...trips.flatMap((trip): Frame[] => [
+            [trip[0] - 90, up, OUT],
+            ...trip.flatMap((t, i): Frame[] => [[t, down, OUT], [t + 44, up], [t + 200, up, OUT], [t + 270, down, i === trip.length - 1 ? IO : undefined]]),
+            [trip[trip.length - 1] + 450, up],
+        ]),
+    ];
+};
+
+const moves: Move[] = [
+    {
+        id: "blink",
+        label: "Blinks",
+        note: "Every few seconds",
+        loop: 3600,
+        freeze: 1140,
+        tracks: {
+            lid: [[0, OPEN], [1100, OPEN, IN], [1165, SHUT, "ease-out"], [1285, OPEN], [2500, OPEN, IN], [2565, SHUT, "ease-out"], [2685, OPEN], [2745, OPEN, IN], [2810, SHUT, "ease-out"], [2930, OPEN]],
+        },
+    },
+    {
+        id: "watch",
+        label: "Watches",
+        note: "Follows your pointer",
+        loop: 6000,
+        freeze: 1700,
+        pointer: true,
+        tracks: {
+            pointer: [[0, at(92, -12)], [900, at(92, -12), IO], [1500, at(96, 46)], [2400, at(96, 46), IO], [3000, at(-34, 58)], [3900, at(-34, 58), IO], [4500, at(-30, -16)], [5400, at(-30, -16), IO], [6000, at(92, -12)]],
+            gaze: [[0, at(5.6, -3.3)], [980, at(5.6, -3.3), IO], [1380, at(6, 2.5)], [2480, at(6, 2.5), IO], [2880, at(-5.8, 2.9)], [3980, at(-5.8, 2.9), IO], [4380, at(-5.8, -2.9)], [5480, at(-5.8, -2.9), IO], [5880, at(5.6, -3.3)]],
+            lid: [[0, OPEN], [3300, OPEN, IN], [3365, SHUT, "ease-out"], [3485, OPEN]],
+        },
+    },
+    {
+        id: "cock",
+        label: "Cocks its head",
+        note: "Now and then",
+        loop: 4200,
+        freeze: 1400,
+        tracks: {
+            head: [[0, rot(0)], [900, rot(0), SPRING], [1070, rot(7)], [1900, rot(7), IO], [2130, rot(0)], [2700, rot(0), SPRING], [2870, rot(-6)], [3500, rot(-6), IO], [3730, rot(0)]],
+        },
+    },
+    {
+        id: "flick",
+        label: "Flicks its tail",
+        note: "Now and then",
+        loop: 3400,
+        freeze: 910,
+        tracks: {
+            tail: [[0, rot(0)], [800, rot(0), IO], [910, rot(24), IO], [1020, rot(3), IO], [1117, rot(16), IO], [1240, rot(0)], [2300, rot(0), IO], [2410, rot(24), IO], [2520, rot(3), IO], [2617, rot(16), IO], [2740, rot(0)]],
+        },
+    },
+    {
+        id: "startle",
+        label: "Startles",
+        note: "Rush at it",
+        loop: 3400,
+        freeze: 880,
+        tracks: {
+            pose: [[0, P()], [600, P(), OUT], [670, P(0, 1.06, 0.86), OUT], [775, P(-11, 0.95, 1.08), OUT], [860, P(-13)], [930, P(-13), FALL], [1080, P(0, 0.97, 1.04), OUT], [1152, P(0, 1.07, 0.9), OUT], [1236, P(0, 0.99, 1.02), OUT], [1320, P()]],
+            ...Object.fromEntries([0, 1, 2].map((i) => [`mark${i + 1}`, [
+                [0, shown(0, scale(0.2))],
+                [700 + i * 40, shown(0, scale(0.2)), POP],
+                [870 + i * 40, shown(1, scale(1))],
+                [1320, shown(1, scale(1)), IN],
+                [1580, shown(0, scale(1.15)), CUT],
+                [1600, shown(0, scale(0.2))],
+            ] as Frame[]])),
+            tail: [[0, rot(0)], [670, rot(0), "cubic-bezier(.3, 1.5, .5, 1)"], [820, rot(62)], [1320, rot(62), IO], [1536, rot(-8), IO], [1680, rot(0)]],
+            eye: [[0, scale(1)], [670, scale(1), OUT], [790, scale(1.14)], [1320, scale(1.14), IO], [1600, scale(1)]],
+            pupil: [[0, scale(1)], [670, scale(1), OUT], [790, scale(0.7)], [1320, scale(0.7), IO], [1600, scale(1)]],
+            legs: [[0, legs(1)], [670, legs(1), OUT], [780, legs(0.6)], [930, legs(0.6), IN], [1070, legs(1)]],
+        },
+    },
+    {
+        id: "look",
+        label: "Looks at you",
+        note: "Come closer slowly",
+        loop: 5200,
+        freeze: 2600,
+        tracks: {
+            gaze: [[0, at(0, 0)], [600, at(0, 0), IO], [900, at(6.2, -1.2), IO], [2200, at(0.5, 1.2)], [3500, at(0.5, 1.2), IO], [4400, at(5.8, 2.6), IO], [5000, at(0, 0)]],
+            head: [[0, rot(0)], [1950, rot(0), SPRING], [2190, rot(-8)], [3550, rot(-8), IO], [3810, rot(0)]],
+        },
+    },
+    {
+        id: "cross",
+        label: "Gets cross",
+        note: "Click it",
+        loop: 3600,
+        freeze: 1200,
+        tracks: {
+            "angry-lid": [[0, ty(-26)], [600, ty(-26), OUT], [690, ty(0)], [1700, ty(0), IO], [1880, ty(-26)]],
+            pupil: [[0, scale(1)], [600, scale(1), OUT], [690, scale(0.78)], [1700, scale(0.78), IO], [1880, scale(1)]],
+            anger: [[0, shown(0, scale(0))], [640, shown(0, scale(0)), OUT], [783, shown(1, scale(1.3)), OUT], [900, shown(1, scale(1))], [1700, shown(1, scale(1)), IN], [1900, shown(0, scale(0.6)), CUT], [1910, shown(0, scale(0))]],
+            pose: [[0, P()], [600, P(), IO], [664, P(0, 1.05, 1.05, -5), IO], [744, P(0, 1.05, 1.05, 4), IO], [824, P(0, 1.04, 1.04, -3), IO], [920, P()]],
+        },
+    },
+    {
+        id: "hop",
+        label: "Hops",
+        note: "Over to a crumb",
+        loop: 4200,
+        freeze: 590,
+        tracks: {
+            // Two hops there, an instant turn, two hops back.
+            travel: [[0, tx(0)], [490, tx(0), "linear"], [690, tx(22)], [870, tx(22), "linear"], [1070, tx(44)], [2390, tx(44), "linear"], [2590, tx(22)], [2770, tx(22), "linear"], [2970, tx(0)]],
+            lift: [[0, ty(0)], ...[490, 870, 2390, 2770].flatMap(hop)],
+            face: [[0, "transform:scaleX(1)", CUT], [1900, "transform:scaleX(-1)", CUT], [3800, "transform:scaleX(1)"]],
+            pose: sinks([[490, 870], [2390, 2770]], true),
+            legs: sinks([[490, 870], [2390, 2770]], false),
+            gaze: [[0, at(4, 2)]],
+        },
+    },
+    {
+        id: "eat",
+        label: "Eats",
+        note: "Picks it up",
+        loop: 4600,
+        freeze: 1800,
+        tracks: {
+            // A crumb drops, the robin pecks once, then picks it up and swallows.
+            ground: [[0, shown(0, ty(-40))], [100, shown(1, ty(-40)), "cubic-bezier(.5, 0, 1, 1)"], [331, shown(1, ty(0)), "cubic-bezier(0, 0, .4, 1)"], [402, shown(1, ty(-7)), "cubic-bezier(.5, 0, 1, 1)"], [461, shown(1, ty(0)), "cubic-bezier(0, 0, .4, 1)"], [491, shown(1, ty(-2.4)), "cubic-bezier(.5, 0, 1, 1)"], [520, shown(1, ty(0)), CUT], [1760, shown(0, ty(-40))]],
+            crumb: [[0, shown(0, scale(1)), CUT], [1760, shown(1, scale(1))], [2200, shown(1, scale(1)), IN], [2310, shown(0, scale(0.3))]],
+            pose: [[0, P()], [1150, P(), PECK], [1269, P(0, 1, 1, 26), OUT], [1490, P()], [1640, P(), PECK], [1760, P(SINK, 1, 1, 46)], [1840, P(SINK, 1, 1, 46), OUT], [2080, P(0, 1, 1, -3)], [2310, P(0, 1, 1, -3), IO], [2550, P()]],
+            head: [[0, rot(0)], [1000, rot(0), OUT], [1150, rot(12), PECK], [1269, rot(26), OUT], [1490, rot(12)], [1640, rot(12), PECK], [1760, rot(40)], [1840, rot(40), OUT], [2080, rot(-6), OUT], [2200, rot(-20)], [2310, rot(-20), IO], [2478, rot(4), IO], [2590, rot(0)]],
+            legs: [[0, legs(1)], [1640, legs(1), IN], [1760, legs(BENT)], [1840, legs(BENT), IO], [2080, legs(1)]],
+            tail: [[0, rot(0)], [1150, rot(0), IO], [1269, rot(16), IO], [1490, rot(0)], [1640, rot(0), IN], [1760, rot(26)], [1840, rot(26), IO], [2050, rot(-4), IO], [2140, rot(0)]],
+            gaze: [[0, at(5, 3.5)], [2080, at(5, 3.5), OUT], [2200, at(4, -2)], [2700, at(4, -2), IO], [3000, at(5, 3.5)]],
+        },
+    },
+    {
+        id: "love",
+        label: "Falls in love",
+        note: "After a crumb",
+        loop: 4000,
+        freeze: 1000,
+        tracks: {
+            // The eye swaps while it's shut, so the change never shows.
+            lid: [[0, OPEN], [500, OPEN, IN], [560, SHUT, "ease-out"], [710, OPEN], [1410, OPEN, IN], [1470, SHUT, "ease-out"], [1620, OPEN]],
+            pupil: [[0, "opacity:1", CUT], [560, "opacity:0", CUT], [1470, "opacity:1"]],
+            happy: [[0, "opacity:0", CUT], [560, "opacity:1", CUT], [1470, "opacity:0"]],
+            heart: [[0, shown(0, at(0, 6, 0.2))], [710, shown(0, at(0, 6, 0.2)), OUT], [870, shown(1, at(0, -4, 1.15)), OUT], [1210, shown(1, at(-5, -26)), OUT], [1710, shown(0, at(5, -56, 0.9)), CUT], [1720, shown(0, at(0, 6, 0.2))]],
+            tail: [[0, rot(0)], [710, rot(0), OUT], [864, rot(58), OUT], [990, rot(50)], [1620, rot(50), IO], [1830, rot(-6), IO], [1920, rot(0)]],
+        },
+    },
+];
+
+/* ---------- Timelines to CSS ---------- */
+
+const TARGETS: Record<string, string> = {
+    pose: ".pose",
+    face: ".face",
+    travel: ".travel",
+    lift: ".lift",
+    pointer: ".pointer",
+    ground: ".ground-crumb",
+    mark1: '[data-r="mark"]:nth-child(1)',
+    mark2: '[data-r="mark"]:nth-child(2)',
+    mark3: '[data-r="mark"]:nth-child(3)',
+};
+const target = (track: string) => TARGETS[track] ?? `[data-r="${track}"]`;
+const percent = (ms: number, loop: number) => `${+((ms / loop) * 100).toFixed(3)}%`;
+
+function keyframes(name: string, loop: number, frames: Frame[]) {
+    const all = [...frames];
+    if (all[0][0] > 0) all.unshift([0, all[0][1]]);
+    if (all[all.length - 1][0] < loop) all.push([loop, all[all.length - 1][1]]);
+    const steps = all.map(([ms, css, ease = IO]) => `${percent(ms, loop)}{${css};animation-timing-function:${ease}}`);
+    return `@keyframes ${name}{${steps.join("")}}`;
+}
+
+const css = [
+    ...moves.flatMap((move) =>
+        Object.entries(move.tracks).map(([track, frames]) => {
+            const name = `robin-${move.id}-${track}`;
+            return `${keyframes(name, move.loop, frames)}.robin-moves [data-move="${move.id}"] ${target(track)}{animation:${name} ${move.loop}ms infinite}`;
+        }),
+    ),
+    `@media (prefers-reduced-motion: reduce){${moves
+        .map((move) => `.robin-moves [data-move="${move.id}"] *{animation-play-state:paused!important;animation-delay:-${move.freeze}ms!important}`)
+        .join("")}}`,
+].join("");
 ---
 
-<CaseFigure label="The robin in five moods">
-    <ul class="moods">
+<CaseFigure label="Everything the robin does, one move at a time">
+    <style is:inline set:html={css}></style>
+    <ul class="robin-moves">
+        {moves.map((move) => (
+            <li data-move={move.id}>
+                <div class="stage">
+                    <span class="bird-box">
+                        <span class="travel">
+                            <span class="lift">
+                                <span class="face">
+                                    <span class="pose">
+                                        <BirdRig class="specimen" />
+                                    </span>
+                                </span>
+                            </span>
+                        </span>
+                        {move.id === "eat" && <span class="ground-crumb" />}
+                        {move.pointer && <Icon name="ph:cursor-fill" class="pointer" aria-hidden="true" />}
+                    </span>
+                </div>
+                <span>{move.label}</span>
+                <span class="note">{move.note}</span>
+            </li>
+        ))}
         <li>
-            <Bird class="specimen" />
-            <span>Resting</span>
-            <span class="note">Try it</span>
-        </li>
-        {
-            pinned.map((mood) => (
-                <li>
-                    <Bird interactive={false} class={`specimen is-pinned ${mood.cls}`} />
-                    <span>{mood.label}</span>
-                    <span class="note">{mood.note}</span>
-                </li>
-            ))
-        }
-        <li>
-            <Bird404 class="specimen" />
+            <div class="stage">
+                <Bird404 class="specimen" dizzy />
+            </div>
             <span>Dazed</span>
             <span class="note">You found a 404</span>
         </li>
@@ -41,30 +296,65 @@ const pinned = [
 </CaseFigure>
 
 <style>
-    .moods {
+    .robin-moves {
         display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 2rem 1rem;
         text-align: center;
     }
-    @media (min-width: 40rem) {
-        .moods {
-            grid-template-columns: repeat(5, minmax(0, 1fr));
-        }
+    @media (min-width: 30rem) {
+        .robin-moves { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (min-width: 48rem) {
+        .robin-moves { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     }
     li {
         display: grid;
         justify-items: center;
         font: var(--text-xs) / 1.5 var(--font-mono);
     }
-    li :global(.specimen) {
+    /* Room above the robin for a jump, the marks and the heart. */
+    .stage {
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        block-size: 6.5rem;
+        margin-block-end: 1rem;
+    }
+    .stage :global(.specimen) {
+        display: block;
         block-size: 4.5rem;
         inline-size: auto;
-        margin-block-end: 1rem;
         color: var(--color-ink);
     }
-    li :global(.is-pinned) {
-        pointer-events: none;
+    /* The wrappers nest so nothing fights over `transform`: travel and lift
+       (where), face (which way), pose (sink, peck, jump). */
+    .bird-box { position: relative; display: block; line-height: 0; }
+    .travel, .lift, .face, .pose { display: block; }
+    .face, .pose { transform-origin: 50% 100%; }
+    /* The hops need room to go somewhere; the crumb lies in front of the beak. */
+    [data-move="hop"] .bird-box { padding-inline-end: 44px; }
+    [data-move="eat"] .bird-box { padding-inline-end: 22px; }
+    /* It pecks over its front toes, 89.3 of the robin's 139 units. */
+    [data-move="eat"] .pose { transform-origin: 64.2% 100%; }
+    .ground-crumb {
+        position: absolute;
+        inset-block-end: 0;
+        inset-inline-start: 74px;
+        inline-size: 7px;
+        block-size: 5px;
+        border-radius: 60% 40% 55% 45% / 55% 60% 40% 45%;
+        background: var(--color-ink);
+        opacity: 0;
+    }
+    .pointer {
+        position: absolute;
+        inset: 0 auto auto 0;
+        inline-size: 1rem;
+        block-size: 1rem;
+        color: var(--color-ink);
+        opacity: 1;
+        transform-origin: 0 0;
     }
     .note {
         color: var(--color-ink-muted);

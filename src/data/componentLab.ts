@@ -38,7 +38,7 @@ export const componentNotes: Record<string, { description: string; href?: string
     FeaturedProjects: { description: "My main projects as a grid, on /projects and /work.", href: "/projects" },
     CaseFigure: { description: "A figure in a case study that shows live components instead of a picture of them.", note: "A wrapper: the figures below bring the content. Used from MDX write-ups." },
     PaperStocksFigure: { description: "Every paper stock as a sheet, with its name and hex.", note: "Shown in the iamrob.in case study, a draft for now." },
-    RobinFigure: { description: "The robin in five moods; the first one is the live logo.", note: "Shown in the iamrob.in case study, a draft for now." },
+    RobinFigure: { description: "Everything the robin does, one looping move per tile, in plain CSS.", note: "Shown in the iamrob.in case study, a draft for now." },
     ShelfFigure: { description: "Five books from my shelf, one of them turned to its cover.", note: "Shown in the iamrob.in case study, a draft for now." },
     PostcardsFigure: { description: "The two newest postcards, laid over each other.", note: "Shown in the iamrob.in case study, a draft for now." },
     SeriesYear: { description: "One year's seasons in the shared media-log layout.", href: "/series", note: "Composes LogYear and LogRow using the series collection." },
