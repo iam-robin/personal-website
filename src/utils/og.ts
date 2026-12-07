@@ -93,6 +93,9 @@ export async function renderOgCard({
             display: "flex",
             flexDirection: "column",
             justifyContent: "space-between",
+            /* The padding inside the card's size: satori 0.64 adds it on
+               top, like CSS does. */
+            boxSizing: "border-box",
             width: WIDTH,
             height: HEIGHT,
             padding: PADDING,
