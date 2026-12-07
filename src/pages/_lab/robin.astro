@@ -1,0 +1,893 @@
+---
+/**
+ * Robin: the bird in my hero, made to move. Today every mood is its own
+ * drawing and they swap in a cut, and between moods it doesn't move at all.
+ * Here it's one robin with joints (BirdRig) that blinks, watches the
+ * pointer, changes moods behind a blink, and now and then cocks its head or
+ * flicks its tail. Played in the real hero, next to today's.
+ *
+ * Decided (baked in, switches gone): blinks and watches, startles or looks
+ * depending on the pointer's speed, both extras, an instant turn, and calm
+ * hops with weight: few, low and short in the air, landing in a crouch, no
+ * squash (a new scale redraws the wobble filter and the edges flicker), a
+ * stop halfway on a longer way. Still open: how it eats. Last round's pecks
+ * tipped 22° and never reached the crumb; now it tips over its toes until
+ * the beak is on the crumb, picks it up and swallows it.
+ *
+ * The header and footer robins only blink. Switches are radio groups the
+ * script reads when it acts; Slow ×4 stretches every duration, the crumbs'
+ * fall included (--slow).
+ */
+import LabLayout from "../../layouts/LabLayout.astro";
+import HomeHero from "../../components/home/HomeHero.astro";
+import BirdRig from "../../components/BirdRig.astro";
+import Nav from "../../components/ui/Nav.astro";
+
+const MAX_CRUMBS = 8;
+const TILT = [-14, 7, 22, -5, 13, -21, 3, 17];
+
+/* The first option of each is where it starts. */
+const questions = [
+    {
+        name: "robin",
+        label: "Robin",
+        note: "Today is the live hero, untouched, to compare. The other switches only change the new one.",
+        options: [["new", "New"], ["today", "Today"]],
+    },
+    {
+        name: "eat",
+        label: "Eating",
+        note: "Picks it up: a look, a first peck that doesn't quite get there, then down over its toes until the beak is on the crumb. It comes up with the crumb in its beak and swallows. Last round's pecks never reached the crumb; it just faded.",
+        options: [["pick", "Picks it up"], ["last", "Last round"]],
+    },
+    {
+        name: "speed",
+        label: "Speed",
+        note: "Slow motion for the new robin, to see the in-betweens.",
+        options: [["normal", "Normal"], ["slow", "Slow ×4"]],
+    },
+] as const;
+
+const always = [
+    ["Blinks and watches", "A blink every few seconds, and its pupil follows the pointer anywhere on the page. No blinking while it's on the move."],
+    ["Startles or looks", "Rush at it and it hops up startled, once. Come slowly and it tips its head up and looks at you."],
+    ["Now and then", "While nothing else happens, it cocks its head or flicks its tail."],
+    ["Moods change in a blink", "Cross on a click, happy after a crumb: the eye swaps while it's shut, so the change never shows."],
+    ["Calm hops with weight", "Few and low, short in the air; it lands in a crouch and pushes off from there. On a longer way it stops halfway to look at the crumb."],
+    ["Eyes on the crumb", "While it heads over, it looks at what it's after. It turns on the spot, like today."],
+];
+---
+
+<LabLayout
+    current="robin"
+    title="Robin"
+    description="The robin in my hero is there to play with: hover it, click it, drop it a crumb. Today every mood is a cut and it never moves in between. This one has joints, blinks, and moves from one mood to the next."
+    meta="The switches are under the hero. Slow ×4 shows the in-betweens."
+>
+    <div class="robin-lab">
+        <div class="stage" data-stage="new">
+            <div class="stage-page @container">
+                <section class="mt-20 grid gap-8 md:mt-24 md:grid-cols-12 md:gap-y-12" aria-label="Hero with the new robin">
+                    <div class="min-w-0 md:col-span-full">
+                        <div class="feeder h-20 w-full text-ink" data-rig-feeder>
+                            <div class="feeder-field" data-field aria-hidden="true">
+                                {Array.from({ length: MAX_CRUMBS }, (_, i) => (
+                                    <span class="crumb" data-crumb data-variant={i % 3} style={`--rot: ${TILT[i]}deg`} />
+                                ))}
+                            </div>
+                            <div class="travel" data-travel>
+                                <div class="face" data-face>
+                                    <button type="button" class="pose" data-pose aria-label="Robin">
+                                        <BirdRig />
+                                    </button>
+                                </div>
+                            </div>
+                            <span class="cursor-crumb" data-cursor-crumb aria-hidden="true"></span>
+                        </div>
+                    </div>
+                    <div class="min-w-0 md:col-span-11">
+                        <p class="max-w-[24ch] text-3xl font-bold">
+                            Hey I am Robin&nbsp;Spielmann.<br />
+                            A <a href="/work" class="marker whitespace-nowrap">Design Engineer</a> who enjoys
+                            working at the intersection of code, design and&nbsp;art.
+                        </p>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <div class="stage" data-stage="today">
+            <div class="stage-page @container">
+                <HomeHero />
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="questions">
+                {questions.map((question) => (
+                    <div class="control">
+                        <span class="control-label" id={`${question.name}-label`}>{question.label}</span>
+                        <div class="toggle" role="radiogroup" aria-labelledby={`${question.name}-label`}>
+                            {question.options.map(([value, label], index) => (
+                                <label>
+                                    <input type="radio" name={question.name} value={value} checked={index === 0} />
+                                    <span>{label}</span>
+                                </label>
+                            ))}
+                        </div>
+                        <p class="control-note">{question.note}</p>
+                    </div>
+                ))}
+            </div>
+            <div class="always">
+                <h2 class="control-label">Always on</h2>
+                <dl>
+                    {always.map(([term, detail]) => (
+                        <div class="decision"><dt>{term}</dt><dd>{detail}</dd></div>
+                    ))}
+                </dl>
+            </div>
+        </div>
+
+        <section class="elsewhere" aria-labelledby="elsewhere-title">
+            <h2 id="elsewhere-title">Blinking elsewhere</h2>
+            <p>The robin in every subpage header and the one on my footer blink too, each on its own clock. That's all they do: they're not there to play with.</p>
+            <div class="strip">
+                <header class="header-strip">
+                    <span class="blinker logo" data-rig-blinker><BirdRig /></span>
+                    <Nav />
+                </header>
+            </div>
+            <div class="strip">
+                <div class="footer-strip">
+                    <span class="blinker footer-robin" data-rig-blinker><BirdRig /></span>
+                    <p class="footer-line">© 2022–{new Date().getFullYear()} Robin Spielmann</p>
+                </div>
+            </div>
+        </section>
+    </div>
+</LabLayout>
+
+<style>
+    .robin-lab { --slow: 1; }
+    .robin-lab:has(input[name="speed"][value="slow"]:checked) { --slow: 4; }
+    .robin-lab:has(input[name="robin"][value="today"]:checked) [data-stage="new"],
+    .robin-lab:has(input[name="robin"][value="new"]:checked) [data-stage="today"] { display: none; }
+
+    /* The hero at its real width, on the home page's paper. `isolate`: the
+       marker under "Design Engineer" sits at z-index -1 and would fall
+       behind the fill. */
+    .stage { isolation: isolate; padding-block: 0 3.5rem; border-radius: .75rem; background: var(--color-paper); outline: 1px solid var(--color-inset); overflow: hidden; }
+    .stage-page { max-inline-size: var(--container-shell); margin-inline: auto; padding-inline: var(--spacing-gutter); }
+
+    /* The panel sits under the hero, so the robin and its switches share one screen. */
+    .panel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 18rem); gap: 2rem 3rem; margin-block-start: 1.5rem; }
+    .control-label { display: block; font-size: .875rem; font-weight: 700; line-height: 1.5; }
+    .questions { display: grid; align-content: start; gap: 1.25rem; }
+    .control { display: grid; grid-template-columns: 7rem minmax(0, 1fr); align-items: center; gap: .375rem 1rem; }
+    .control-note { grid-column: 2; max-inline-size: 62ch; font-size: .8125rem; line-height: 1.55; color: var(--color-ink-muted); text-wrap: pretty; }
+    .toggle { display: inline-flex; flex-wrap: wrap; justify-self: start; gap: .25rem; padding: .25rem; border: 1px solid var(--color-inset); border-radius: .5rem; }
+    .toggle label { position: relative; display: inline-flex; align-items: center; min-block-size: 2.75rem; padding-inline: 1rem; border-radius: .375rem; cursor: pointer; font: .8125rem/1 var(--font-mono); white-space: nowrap; }
+    .toggle input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+    .toggle label:has(input:checked) { background: var(--color-inset); font-weight: 700; }
+    .toggle label:has(input:focus-visible) { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+    .always dl { display: grid; margin-block-start: .5rem; border-block-end: 1px dotted var(--color-rule); }
+    .decision { display: grid; gap: .125rem; padding-block: .75rem; border-block-start: 1px dotted var(--color-rule); }
+    .decision dt { font-weight: 700; line-height: 1.3; }
+    .decision dd { font-size: .875rem; line-height: 1.55; color: var(--color-ink-muted); text-wrap: pretty; }
+    @media (max-width: 60rem) { .panel { grid-template-columns: minmax(0, 1fr); } }
+    @media (max-width: 34rem) {
+        .control { grid-template-columns: minmax(0, 1fr); }
+        .control-note { grid-column: 1; }
+    }
+
+    .elsewhere { margin-block-start: 3rem; padding-block-start: 2rem; border-block-start: 1px solid var(--color-inset); }
+    .elsewhere h2 { font-size: 1.5rem; font-weight: 700; line-height: 1.3; }
+    .elsewhere > p { margin-block: .5rem 1.5rem; max-inline-size: 65ch; font-size: .9375rem; line-height: 1.65; color: var(--color-ink-muted); text-wrap: pretty; }
+    .strip { margin-block-start: 1rem; padding: 2rem var(--spacing-gutter); border-radius: .75rem; background: var(--color-paper); outline: 1px solid var(--color-inset); }
+    .header-strip { display: flex; align-items: center; gap: 3rem; }
+    .blinker { display: block; color: var(--color-ink); }
+    .logo { block-size: 2rem; }
+    .footer-strip { padding-block-start: 2rem; font: .8125rem/1.5 var(--font-mono); }
+    /* As on the live footer: mirrored, inset from the right, feet on the rule. */
+    .footer-robin { block-size: 2.75rem; inline-size: fit-content; margin-inline: auto 6%; margin-block-end: -1px; scale: -1 1; }
+    .footer-line { padding-block-start: .75rem; border-block-start: 1px dotted var(--color-rule); }
+
+    /* The feeder, as BirdFeeder has it, with three nested wrappers so
+       nothing fights over `transform`: travel (where), face (which way),
+       pose (sink, peck, startle). The robin's parts move inside the SVG. */
+    .feeder { position: relative; overflow: visible; }
+    .feeder-field { position: absolute; inset: 0; cursor: default; }
+    .travel { position: absolute; bottom: 0; left: 0; height: 100%; will-change: transform; }
+    .face { height: 100%; transform-origin: 50% 100%; }
+    .pose { display: block; height: 100%; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; line-height: 0; transform-origin: 50% 100%; -webkit-tap-highlight-color: transparent; }
+    .pose:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 4px; border-radius: .25rem; }
+
+    .cursor-crumb { position: absolute; top: 0; left: 0; width: 7px; height: 5px; background: currentColor; border-radius: 60% 40% 55% 45% / 55% 60% 40% 45%; opacity: 0; pointer-events: none; will-change: transform; }
+    .cursor-crumb.is-carried { opacity: 1; }
+    @media (hover: none), (pointer: coarse) { .cursor-crumb { display: none; } }
+    .crumb { position: absolute; bottom: 0; left: var(--x, 0); width: 7px; height: 5px; margin-left: -3.5px; background: currentColor; opacity: 0; pointer-events: none; transform: rotate(var(--rot)); }
+    .crumb[data-variant="0"] { border-radius: 60% 40% 55% 45% / 55% 60% 40% 45%; }
+    .crumb[data-variant="1"] { width: 5px; height: 4px; margin-left: -2.5px; border-radius: 45% 55% 40% 60% / 60% 45% 55% 40%; }
+    .crumb[data-variant="2"] { width: 6px; height: 6px; margin-left: -3px; border-radius: 50% 60% 45% 55% / 45% 50% 60% 55%; }
+    .crumb.is-out { opacity: 1; }
+    .crumb.is-eaten { opacity: 0; transform: rotate(var(--rot)) scale(.4); }
+    /* Picked up: it's in the beak now. */
+    .crumb.is-taken { opacity: 0; animation: none; transition: none; }
+    @media (prefers-reduced-motion: no-preference) {
+        .crumb.is-out { animation: crumb-fall calc(420ms * var(--slow)) both; }
+        .crumb.is-eaten { transition: opacity calc(140ms * var(--slow)) ease-out, transform calc(140ms * var(--slow)) ease-out; }
+        @keyframes crumb-fall {
+            0% { transform: translateY(calc(-1 * var(--drop))) rotate(var(--rot)); animation-timing-function: cubic-bezier(.5, 0, 1, 1); }
+            55% { transform: translateY(0) rotate(var(--rot)); animation-timing-function: cubic-bezier(0, 0, .4, 1); }
+            72% { transform: translateY(calc(-.18 * var(--drop))) rotate(var(--rot)); animation-timing-function: cubic-bezier(.5, 0, 1, 1); }
+            86% { transform: translateY(0) rotate(var(--rot)); animation-timing-function: cubic-bezier(0, 0, .4, 1); }
+            93% { transform: translateY(calc(-.06 * var(--drop))) rotate(var(--rot)); animation-timing-function: cubic-bezier(.5, 0, 1, 1); }
+            100% { transform: translateY(0) rotate(var(--rot)); }
+        }
+    }
+</style>
+
+<script>
+    /* ---------- Switches and time ---------- */
+
+    const checked = (name: string) =>
+        document.querySelector<HTMLInputElement>(`input[name="${name}"]:checked`)?.value ?? "";
+    const slow = () => (checked("speed") === "slow" ? 4 : 1);
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+    const still = () => reduce.matches;
+    const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms * slow()));
+    const rand = (lo: number, hi: number) => lo + Math.random() * (hi - lo);
+    // Math.random on purpose: identical repeats are the failure mode here.
+    const vary = (base: number, amount: number) => base * (1 + (Math.random() * 2 - 1) * amount);
+    const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), hi);
+
+    type Styled = Element & ElementCSSInlineStyle;
+    const META = new Set(["offset", "easing", "composite"]);
+
+    // `finished` stalls in background tabs, so it races the clock.
+    function done(animation: Animation, ms: number) {
+        return Promise.race([
+            animation.finished.then(() => {}, () => {}),
+            new Promise<void>((resolve) => setTimeout(resolve, ms + 150)),
+        ]);
+    }
+
+    /** Plays the frames and leaves the element on the last one, inline, so nothing needs `fill`. */
+    function tween(el: Styled, frames: Keyframe[], ms: number, easing = "ease-in-out", delay = 0) {
+        for (const [key, value] of Object.entries(frames[frames.length - 1])) {
+            if (!META.has(key)) el.style.setProperty(key, String(value));
+        }
+        const duration = ms * slow();
+        const wait = delay * slow();
+        return done(el.animate(frames, { duration, easing, delay: wait, fill: wait ? "backwards" : "auto" }), duration + wait);
+    }
+
+    /** From wherever it is now, mid-animation included. */
+    function tweenTo(el: Styled, to: Record<string, string>, ms: number, easing = "ease-in-out") {
+        const now = getComputedStyle(el);
+        const from = Object.fromEntries(Object.keys(to).map((key) => [key, now.getPropertyValue(key)]));
+        return tween(el, [from, to], ms, easing);
+    }
+
+    /** The pose wrapper's transform, always in the same shape so frames interpolate. */
+    const P = (y = 0, sx = 1, sy = 1, r = 0) => `translateY(${y}px) rotate(${r}deg) scale(${sx}, ${sy})`;
+
+    /* ---------- The robin with joints ---------- */
+
+    const EYE_OPEN = "translateY(-37px)";
+    const EYE_SHUT = "translateY(-3px)";
+    const LID_UP = "translateY(-26px)";
+
+    class Rig {
+        readonly tail; readonly legs; readonly head; readonly eye; readonly gaze; readonly pupil;
+        readonly happyEye; readonly lid; readonly angryLid; readonly anger; readonly heart; readonly marks; readonly crumb;
+        mood: "calm" | "startled" | "angry" | "happy" = "calm";
+        eyeBusy = false;
+        /** Bumped by interrupt(), so a sequence that's been cut short stops. */
+        gen = 0;
+        angryUntil = 0;
+
+        constructor(readonly svg: SVGSVGElement) {
+            const part = (name: string) => svg.querySelector<SVGGraphicsElement>(`[data-r="${name}"]`)!;
+            this.tail = part("tail"); this.legs = part("legs"); this.head = part("head");
+            this.eye = part("eye"); this.gaze = part("gaze"); this.pupil = part("pupil");
+            this.happyEye = part("happy"); this.lid = part("lid"); this.angryLid = part("angry-lid");
+            this.anger = part("anger"); this.heart = part("heart");
+            this.marks = [...svg.querySelectorAll<SVGGraphicsElement>('[data-r="mark"]')];
+            this.crumb = part("crumb");
+        }
+
+        get parts(): Styled[] {
+            return [this.tail, this.legs, this.head, this.eye, this.pupil, this.happyEye, this.lid, this.angryLid, this.anger, this.heart, this.crumb, ...this.marks];
+        }
+
+        /** Back to calm on the spot: an angry click cuts a startle short. */
+        interrupt(pose: Styled) {
+            this.gen++;
+            for (const el of [pose, ...this.parts]) for (const a of el.getAnimations()) a.cancel();
+            pose.style.transform = P();
+            for (const el of [this.tail, this.head]) el.style.transform = "rotate(0deg)";
+            this.legs.style.transform = "scaleY(1)";
+            for (const el of [this.eye, this.pupil]) el.style.transform = "scale(1)";
+            this.pupil.style.opacity = "1";
+            this.happyEye.style.opacity = "0";
+            this.lid.style.transform = EYE_OPEN;
+            this.angryLid.style.transform = LID_UP;
+            for (const el of [this.anger, this.heart, this.crumb, ...this.marks]) el.style.opacity = "0";
+            this.mood = "calm";
+            this.eyeBusy = false;
+        }
+
+        shut(ms = 70) {
+            return tween(this.lid, [{ transform: EYE_OPEN }, { transform: EYE_SHUT }], ms, "ease-in");
+        }
+        open(ms = 120) {
+            return tween(this.lid, [{ transform: EYE_SHUT }, { transform: EYE_OPEN }], ms, "ease-out");
+        }
+
+        async blink(twice = false) {
+            if (this.eyeBusy || this.mood !== "calm" || still()) return;
+            this.eyeBusy = true;
+            await this.shut();
+            await this.open();
+            if (twice) {
+                await sleep(60);
+                await this.shut();
+                await this.open();
+            }
+            this.eyeBusy = false;
+        }
+
+        /** A new expression goes in while the eye is shut, so the swap never shows. */
+        async behindBlink(swap: () => void) {
+            if (still()) return swap();
+            while (this.eyeBusy) await sleep(20);
+            this.eyeBusy = true;
+            await this.shut(60);
+            swap();
+            await this.open(150);
+            this.eyeBusy = false;
+        }
+
+        /** The pupil's offset in the robin's own units; the eye has room for about 6.5. */
+        look(x: number, y: number) {
+            this.gaze.style.transform = `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px)`;
+        }
+
+        async startle(pose: Styled) {
+            const gen = ++this.gen;
+            const live = () => gen === this.gen;
+            this.mood = "startled";
+            if (still()) {
+                for (const mark of this.marks) mark.style.opacity = "1";
+                await sleep(500);
+                for (const mark of this.marks) mark.style.opacity = "0";
+                if (live()) this.mood = "calm";
+                return;
+            }
+            // Crouch, then up: the marks spring out one after another.
+            await tween(pose, [{ transform: P() }, { transform: P(0, 1.06, 0.86) }], 70, "ease-out");
+            if (!live()) return;
+            this.marks.forEach((mark, i) =>
+                tween(mark, [{ opacity: 0, transform: "scale(0.2)" }, { opacity: 1, transform: "scale(1)" }], 170, "cubic-bezier(.3, 1.7, .5, 1)", 30 + i * 40),
+            );
+            tween(this.tail, [{ transform: "rotate(0deg)" }, { transform: "rotate(62deg)" }], 150, "cubic-bezier(.3, 1.5, .5, 1)");
+            tween(this.eye, [{ transform: "scale(1)" }, { transform: "scale(1.14)" }], 120, "ease-out");
+            tween(this.pupil, [{ transform: "scale(1)" }, { transform: "scale(0.7)" }], 120, "ease-out");
+            tween(this.legs, [{ transform: "scaleY(1)" }, { transform: "scaleY(0.6)" }], 110, "ease-out");
+            await tween(pose, [{ transform: P(0, 1.06, 0.86) }, { transform: P(-13, 0.95, 1.08), offset: 0.55 }, { transform: P(-16) }], 190, "ease-out");
+            if (!live()) return;
+            await sleep(70);
+            if (!live()) return;
+            // Gravity on the way down, then the landing.
+            tween(this.legs, [{ transform: "scaleY(0.6)" }, { transform: "scaleY(1)" }], 140, "ease-in");
+            await tween(pose, [{ transform: P(-16) }, { transform: P(0, 0.97, 1.04) }], 150, "cubic-bezier(.55, 0, 1, .45)");
+            if (!live()) return;
+            await tween(pose, [{ transform: P(0, 0.97, 1.04) }, { transform: P(0, 1.07, 0.9), offset: 0.3 }, { transform: P(0, 0.99, 1.02), offset: 0.65 }, { transform: P() }], 240, "ease-out");
+            if (!live()) return;
+            for (const mark of this.marks) tween(mark, [{ opacity: 1, transform: "scale(1)" }, { opacity: 0, transform: "scale(1.15)" }], 260, "ease-in");
+            tween(this.eye, [{ transform: "scale(1.14)" }, { transform: "scale(1)" }], 280);
+            tween(this.pupil, [{ transform: "scale(0.7)" }, { transform: "scale(1)" }], 280);
+            await tween(this.tail, [{ transform: "rotate(62deg)" }, { transform: "rotate(-8deg)", offset: 0.6 }, { transform: "rotate(0deg)" }], 360);
+            if (live()) this.mood = "calm";
+        }
+
+        async angry(pose: Styled) {
+            this.angryUntil = performance.now() + 900 * slow();
+            if (this.mood === "angry") return; // another click: it just stays cross longer
+            if (this.mood !== "calm") this.interrupt(pose);
+            const gen = this.gen;
+            this.mood = "angry";
+            if (still()) {
+                this.angryLid.style.transform = "translateY(0px)";
+                this.anger.style.opacity = "1";
+            } else {
+                tween(this.angryLid, [{ transform: LID_UP }, { transform: "translateY(0px)" }], 90, "ease-out");
+                tween(this.pupil, [{ transform: "scale(1)" }, { transform: "scale(0.78)" }], 90, "ease-out");
+                tween(this.anger, [{ opacity: 0, transform: "scale(0)" }, { opacity: 1, transform: "scale(1.3)", offset: 0.55 }, { opacity: 1, transform: "scale(1)" }], 260, "ease-out", 40);
+                tween(pose, [{ transform: P() }, { transform: P(0, 1.05, 1.05, -5), offset: 0.2 }, { transform: P(0, 1.05, 1.05, 4), offset: 0.45 }, { transform: P(0, 1.04, 1.04, -3), offset: 0.7 }, { transform: P() }], 320);
+            }
+            while (performance.now() < this.angryUntil) {
+                await new Promise((resolve) => setTimeout(resolve, this.angryUntil - performance.now()));
+            }
+            if (gen !== this.gen) return;
+            if (still()) {
+                this.angryLid.style.transform = LID_UP;
+                this.anger.style.opacity = "0";
+            } else {
+                tween(this.angryLid, [{ transform: "translateY(0px)" }, { transform: LID_UP }], 180);
+                tween(this.pupil, [{ transform: "scale(0.78)" }, { transform: "scale(1)" }], 180);
+                await tween(this.anger, [{ opacity: 1, transform: "scale(1)" }, { opacity: 0, transform: "scale(0.6)" }], 200, "ease-in");
+            }
+            if (gen === this.gen) this.mood = "calm";
+        }
+
+        async happy() {
+            this.mood = "happy";
+            await this.behindBlink(() => {
+                this.pupil.style.opacity = "0";
+                this.happyEye.style.opacity = "1";
+            });
+            if (still()) {
+                this.heart.style.opacity = "1";
+            } else {
+                tween(this.tail, [{ transform: "rotate(0deg)" }, { transform: "rotate(58deg)", offset: 0.55 }, { transform: "rotate(50deg)" }], 280, "ease-out");
+                tween(this.heart, [
+                    { opacity: 0, transform: "translate(0px, 6px) scale(0.2)" },
+                    { opacity: 1, transform: "translate(0px, -4px) scale(1.15)", offset: 0.16 },
+                    { opacity: 1, transform: "translate(-5px, -26px) scale(1)", offset: 0.5 },
+                    { opacity: 0, transform: "translate(5px, -56px) scale(0.9)" },
+                ], 1000, "ease-out");
+            }
+            await sleep(480);
+            this.heart.style.opacity = "0";
+            await this.behindBlink(() => {
+                this.pupil.style.opacity = "1";
+                this.happyEye.style.opacity = "0";
+            });
+            if (!still()) await tween(this.tail, [{ transform: "rotate(50deg)" }, { transform: "rotate(-6deg)", offset: 0.7 }, { transform: "rotate(0deg)" }], 300);
+            this.mood = "calm";
+        }
+
+        async cock() {
+            const deg = Math.random() < 0.5 ? 7 : -6;
+            await tween(this.head, [{ transform: "rotate(0deg)" }, { transform: `rotate(${deg}deg)` }], 170, "cubic-bezier(.3, 1.3, .5, 1)");
+            await sleep(rand(500, 1000));
+            await tween(this.head, [{ transform: `rotate(${deg}deg)` }, { transform: "rotate(0deg)" }], 230);
+        }
+
+        flick() {
+            return tween(this.tail, [
+                { transform: "rotate(0deg)" },
+                { transform: "rotate(24deg)", offset: 0.25 },
+                { transform: "rotate(3deg)", offset: 0.5 },
+                { transform: "rotate(16deg)", offset: 0.72 },
+                { transform: "rotate(0deg)" },
+            ], 440);
+        }
+    }
+
+    /** Runs only while it's on screen and the tab is in front. */
+    function onScreen(el: Element) {
+        const state = { visible: true };
+        new IntersectionObserver(([entry]) => (state.visible = entry.isIntersecting)).observe(el);
+        return () => state.visible && !document.hidden;
+    }
+
+    /* ---------- The hero: crumbs, the way there, hover, clicks ---------- */
+
+    // Calm hops with weight: short in the air, landing in a crouch. Nominal
+    // values; every hop is scattered by `vary`. No squash: a new scale
+    // redraws the wobble filter, and its edges flicker.
+    const HOP = { len: 64, ms: 200, lift: 12, beat: 110, vary: 0.06 };
+    const LEG = 25.74; // the legs' length, in the robin's units
+    const SINK = 7; // how far it sinks into its legs, in the robin's units
+    const BENT = `scaleY(${((LEG - SINK) / LEG).toFixed(3)})`;
+    const PECK_MS = 300; // last round's pecks
+    const LOOK_AFTER = 200; // px: a longer way gets a stop halfway, to look at the crumb
+    const HOP_LOOK = 0.15;
+    const FALL_MS = 420; // the crumb-fall duration in the styles above
+    const MIN_DROP = 10;
+    // Last round's: where the crumb lands, as a fraction of the bird's width,
+    // under the beak of a 22° peck. The beak was still well above it.
+    const REACH = 1.255;
+
+    // Picking it up: it tips over its front toes, the head dips further, and
+    // the legs bend by SINK. These angles put the beak tip on the crumb.
+    const TOES = "64.2% 100%"; // the front foot: 89.3 of 139
+    const NECK = [84, 74]; // the head's pivot, as in BirdRig
+    const BEAK = [139, 53.4]; // the tip of the beak
+    const TEST = { body: 26, head: 26 }; // a first peck that doesn't quite get there
+    const PICK = { body: 46, head: 40 };
+    const turnBy = ([x, y]: number[], deg: number) => {
+        const r = (deg * Math.PI) / 180;
+        return [x * Math.cos(r) - y * Math.sin(r), x * Math.sin(r) + y * Math.cos(r)];
+    };
+    /** Where the beak tip ends up at the bottom of the pick, as a fraction of the bird's width. */
+    const REACH_PICK = (() => {
+        const [hx, hy] = turnBy([BEAK[0] - NECK[0], BEAK[1] - NECK[1]], PICK.head);
+        const [bx] = turnBy([NECK[0] - 89.3 + hx, NECK[1] - 162 + hy], PICK.body);
+        return (89.3 + bx) / 139;
+    })();
+    const STARTLE_SPEED = 0.9; // px per ms: faster than this and it startles
+    const CARRY_DX = -6;
+    const CARRY_DY = -5;
+    const CARRY_TILT = -14;
+
+    const tx = (px: number) => `translate3d(${px}px,0,0)`;
+    const easeTrip = (t: number) => 0.75 * t + 0.25 * (t * t * (3 - 2 * t));
+    const ARC_STEPS = 12;
+    const arc = (a: number, b: number, lift: number) =>
+        Array.from({ length: ARC_STEPS + 1 }, (_, k) => {
+            const t = k / ARC_STEPS;
+            return { transform: `translate3d(${a + (b - a) * t}px,${-lift * 4 * t * (1 - t)}px,0)`, easing: "linear" };
+        });
+
+    function attachFeeder(root: HTMLElement) {
+        const field = root.querySelector<HTMLElement>("[data-field]")!;
+        const travel = root.querySelector<HTMLElement>("[data-travel]")!;
+        const face = root.querySelector<HTMLElement>("[data-face]")!;
+        const pose = root.querySelector<HTMLButtonElement>("[data-pose]")!;
+        const rig = new Rig(root.querySelector<SVGSVGElement>("[data-rig]")!);
+        const pool = [...root.querySelectorAll<HTMLElement>("[data-crumb]")];
+        const carry = root.querySelector<HTMLElement>("[data-cursor-crumb]");
+        const awake = onScreen(root);
+
+        const queue: HTMLElement[] = [];
+        let cursor = 0;
+        let x = 0;
+        let dir = 1;
+        let feeding = false;
+        let acting = false;
+        let looking = false;
+        let calmAfter = 0;
+        face.style.transform = "scaleX(1)";
+        pose.style.transform = P();
+
+        const birdW = () => pose.offsetWidth;
+        // The body sinks by as much as the legs bend, so the feet stay on the ground.
+        const sinkPx = () => (SINK * rig.svg.getBoundingClientRect().height) / 162;
+        const center = () => x + birdW() / 2;
+        const crumbX = (el: HTMLElement) => (parseFloat(el.style.getPropertyValue("--x")) / 100) * field.clientWidth;
+
+        function takeCrumb() {
+            for (let i = 0; i < pool.length; i++) {
+                const el = pool[(cursor + i) % pool.length];
+                if (el.dataset.active) continue;
+                cursor = (cursor + i + 1) % pool.length;
+                return el;
+            }
+            return null;
+        }
+
+        /* The way there */
+
+        /** Halfway on a longer way: it stops and looks down at the crumb. */
+        async function peer() {
+            await tween(rig.head, [{ transform: "rotate(0deg)" }, { transform: "rotate(9deg)" }], 200, "ease-out");
+            await sleep(rand(380, 620));
+            await tween(rig.head, [{ transform: "rotate(9deg)" }, { transform: "rotate(0deg)" }], 220);
+        }
+
+        async function hops(to: number, stop: boolean) {
+            const from = x;
+            const dist = to - from;
+            const steps = Math.max(1, Math.ceil(Math.abs(dist) / HOP.len));
+            // Interior landings are nudged so no two hops match.
+            const marks: number[] = [];
+            for (let i = 0; i <= steps; i++) {
+                const settled = easeTrip(i / steps);
+                marks.push(from + dist * (i === 0 || i === steps ? settled : settled + ((Math.random() * 2 - 1) * HOP.vary) / steps));
+            }
+            const pauseAt = stop && steps > 2 ? Math.round(steps * rand(0.45, 0.6)) : -1;
+            const sink = sinkPx();
+            const bend = (ms: number) => Promise.all([
+                tween(rig.legs, [{ transform: "scaleY(1)" }, { transform: BENT }], ms, "ease-out"),
+                tween(pose, [{ transform: P() }, { transform: P(sink) }], ms, "ease-out"),
+            ]);
+            const stand = (ms: number) => Promise.all([
+                tween(rig.legs, [{ transform: BENT }, { transform: "scaleY(1)" }], ms),
+                tween(pose, [{ transform: P(sink) }, { transform: P() }], ms),
+            ]);
+
+            await bend(90);
+            for (let i = 1; i <= steps; i++) {
+                const a = marks[i - 1];
+                const b = marks[i];
+                const reach = Math.min(Math.abs(b - a) / HOP.len, 1.3);
+                const ms = vary(HOP.ms, HOP.vary);
+                // Pushes off: it rises out of the crouch as it leaves the ground.
+                tween(rig.legs, [{ transform: BENT, easing: "ease-out" }, { transform: "scaleY(1)", offset: 0.22 }, { transform: "scaleY(1)" }], ms, "linear");
+                tween(pose, [{ transform: P(sink), easing: "ease-out" }, { transform: P(), offset: 0.22 }, { transform: P() }], ms, "linear");
+                travel.style.transform = tx(b);
+                await done(travel.animate(arc(a, b, vary(HOP.lift * (0.8 + 0.2 * reach), HOP.vary)), { duration: ms * slow() }), ms * slow());
+                x = b;
+                await bend(70); // lands into its legs
+                if (i === pauseAt) {
+                    await stand(170);
+                    await peer();
+                    await bend(90);
+                } else if (i < steps) {
+                    await sleep(Math.random() < HOP_LOOK ? vary(HOP.beat * 1.35, 0.2) : vary(HOP.beat, 0.2));
+                }
+            }
+            await stand(180);
+        }
+
+        async function walkTo(to: number, stop = true) {
+            const from = x;
+            const dist = to - from;
+            if (Math.abs(dist) < 1) return void (x = to);
+            if (still()) {
+                const ms = Math.min(600, 260 + Math.abs(dist));
+                travel.style.transform = tx(to);
+                await done(travel.animate([{ transform: tx(from) }, { transform: tx(to) }], { duration: ms, easing: "linear" }), ms);
+                return void (x = to);
+            }
+            await hops(to, stop && Math.abs(dist) > LOOK_AFTER);
+            x = to;
+        }
+
+        // Turns on the spot, a mirror like today's.
+        function turn(to: number) {
+            dir = to;
+            face.style.transform = `scaleX(${to})`;
+        }
+
+        /* Eating */
+
+        // Last round's: two 22° tips, and the crumb fades below the beak.
+        function peck() {
+            return tween(pose, [{ transform: P() }, { transform: P(0, 1, 1, -3), offset: 0.15 }, { transform: P(0, 1, 1, 22), offset: 0.55 }, { transform: P() }], PECK_MS);
+        }
+
+        function clear(el: HTMLElement, after: number) {
+            setTimeout(() => {
+                el.classList.remove("is-out", "is-eaten", "is-taken");
+                delete el.dataset.active;
+            }, after * slow());
+        }
+
+        async function pecks(el: HTMLElement) {
+            await peck();
+            const second = peck();
+            await sleep(PECK_MS / 2); // the crumb goes at the bottom of the second peck
+            el.classList.add("is-eaten");
+            clear(el, 180);
+            await second;
+        }
+
+        /** Tips over its toes until the beak is on the crumb, picks it up, swallows. */
+        async function pick(el: HTMLElement) {
+            const sink = sinkPx();
+            const down = "cubic-bezier(.5, 0, .9, .6)"; // a peck speeds up towards the ground
+            pose.style.transformOrigin = TOES;
+            // A look first.
+            await tween(rig.head, [{ transform: "rotate(0deg)" }, { transform: "rotate(12deg)" }], 150, "ease-out");
+            // A first peck that doesn't quite get there.
+            tween(rig.tail, [{ transform: "rotate(0deg)" }, { transform: "rotate(16deg)", offset: 0.35 }, { transform: "rotate(0deg)" }], 340);
+            tween(rig.head, [{ transform: "rotate(12deg)", easing: down }, { transform: `rotate(${TEST.head}deg)`, offset: 0.35, easing: "ease-out" }, { transform: "rotate(12deg)" }], 340, "linear");
+            await tween(pose, [{ transform: P(), easing: down }, { transform: P(0, 1, 1, TEST.body), offset: 0.35, easing: "ease-out" }, { transform: P() }], 340, "linear");
+            await sleep(rand(110, 190));
+            // The real one: legs bent, over its toes, tail up as a counterweight.
+            tween(rig.legs, [{ transform: "scaleY(1)" }, { transform: BENT }], 120, "ease-in");
+            tween(rig.tail, [{ transform: "rotate(0deg)" }, { transform: "rotate(26deg)" }], 120, "ease-in");
+            tween(rig.head, [{ transform: "rotate(12deg)" }, { transform: `rotate(${PICK.head}deg)` }], 120, down);
+            await tween(pose, [{ transform: P() }, { transform: P(sink, 1, 1, PICK.body) }], 120, down);
+            // The beak is on it: it's in the beak now, not on the ground.
+            el.classList.add("is-taken");
+            clear(el, 60);
+            rig.crumb.style.opacity = "1";
+            await sleep(80);
+            // Up with it, a little past upright.
+            tween(rig.legs, [{ transform: BENT }, { transform: "scaleY(1)" }], 240);
+            tween(rig.tail, [{ transform: "rotate(26deg)" }, { transform: "rotate(-4deg)", offset: 0.7 }, { transform: "rotate(0deg)" }], 300);
+            tween(rig.head, [{ transform: `rotate(${PICK.head}deg)` }, { transform: "rotate(-6deg)" }], 240, "ease-out");
+            await tween(pose, [{ transform: P(sink, 1, 1, PICK.body) }, { transform: P(0, 1, 1, -3) }], 240, "ease-out");
+            // Gulp: beak up, and it's gone.
+            rig.look(4, -2);
+            await tween(rig.head, [{ transform: "rotate(-6deg)" }, { transform: "rotate(-20deg)" }], 120, "ease-out");
+            tween(rig.crumb, [{ opacity: 1, transform: "scale(1)" }, { opacity: 0, transform: "scale(0.3)" }], 110, "ease-in");
+            await sleep(110);
+            tween(pose, [{ transform: P(0, 1, 1, -3) }, { transform: P() }], 240);
+            await tween(rig.head, [{ transform: "rotate(-20deg)" }, { transform: "rotate(4deg)", offset: 0.6 }, { transform: "rotate(0deg)" }], 280);
+            pose.style.transformOrigin = "";
+        }
+
+        async function peckAndEat(el: HTMLElement) {
+            await new Promise((resolve) => setTimeout(resolve, Math.max(0, Number(el.dataset.landAt ?? 0) - performance.now())));
+            if (still()) {
+                el.classList.add("is-eaten");
+                clear(el, 0);
+            } else if (checked("eat") === "last") {
+                await pecks(el);
+            } else {
+                await pick(el);
+            }
+            rig.look(0, 0);
+            await rig.happy();
+        }
+
+        async function run() {
+            if (feeding) return;
+            feeding = true;
+            if (rig.mood !== "calm") rig.interrupt(pose);
+            if (looking) lookAway();
+            try {
+                while (queue.length) {
+                    queue.sort((a, b) => Math.abs(crumbX(a) - center()) - Math.abs(crumbX(b) - center()));
+                    const el = queue.shift()!;
+                    const cx = crumbX(el);
+                    const to = cx >= center() ? 1 : -1;
+                    turn(to);
+                    rig.look(5, 3.5); // eyes on the crumb, ahead and down
+                    const reach = checked("eat") === "last" ? REACH : REACH_PICK;
+                    const anchor = to === 1 ? reach : 1 - reach;
+                    await walkTo(clamp(cx - anchor * birdW(), 0, Math.max(field.clientWidth - birdW(), 0)));
+                    await peckAndEat(el);
+                }
+                if (x > 0) turn(-1); // turn around rather than moonwalk
+                rig.look(3, 0);
+                await walkTo(0, false);
+                turn(1);
+            } catch {
+                // An animation was cancelled mid-flight; leave the bird where it stands.
+            } finally {
+                feeding = false;
+                aim();
+            }
+        }
+
+        /* Pointer: where it is, how fast it moves */
+
+        let pointer: { x: number; y: number } | null = null;
+        const samples: { x: number; y: number; t: number }[] = [];
+        const speed = () => {
+            const first = samples[0];
+            const last = samples[samples.length - 1];
+            return first && last && last.t > first.t ? Math.hypot(last.x - first.x, last.y - first.y) / (last.t - first.t) : 0;
+        };
+
+        /** The pupil towards the pointer, in the robin's own (maybe mirrored) units. */
+        function aim() {
+            if (feeding) return; // eyes stay on the crumb
+            if (!pointer || still() || rig.mood !== "calm") return rig.look(0, 0);
+            const box = rig.svg.getBoundingClientRect();
+            const unit = box.height / 162;
+            const eyeX = dir === 1 ? box.left + 96.23 * unit : box.right - 96.23 * unit;
+            const eyeY = box.top + 47.15 * unit;
+            const dx = pointer.x - eyeX;
+            const dy = pointer.y - eyeY;
+            const dist = Math.hypot(dx, dy) || 1;
+            const reach = Math.min(dist / 140, 1) * 6.5;
+            rig.look((dx / dist) * reach * dir, (dy / dist) * reach);
+        }
+
+        addEventListener("pointermove", (event) => {
+            if (event.pointerType !== "mouse") return;
+            pointer = { x: event.clientX, y: event.clientY };
+            samples.push({ ...pointer, t: event.timeStamp });
+            if (samples.length > 6) samples.shift();
+            aim();
+        }, { passive: true });
+        document.documentElement.addEventListener("pointerleave", () => {
+            pointer = null;
+            aim();
+        });
+
+        /* Hover and click: rush at it and it startles, come slowly and it looks */
+
+        async function startle() {
+            if (acting || feeding || rig.mood !== "calm" || performance.now() < calmAfter) return;
+            acting = true;
+            if (looking) lookAway();
+            rig.look(0, 0);
+            await rig.startle(pose);
+            calmAfter = performance.now() + 900 * slow();
+            acting = false;
+            aim();
+        }
+
+        function lookUp() {
+            if (acting || feeding || rig.mood !== "calm") return;
+            looking = true;
+            tweenTo(rig.head, { transform: "rotate(-8deg)" }, 240, "cubic-bezier(.3, 1.4, .5, 1)");
+            aim();
+        }
+
+        function lookAway() {
+            looking = false;
+            tweenTo(rig.head, { transform: "rotate(0deg)" }, 260);
+            aim();
+        }
+
+        pose.addEventListener("pointerenter", (event) => {
+            if (event.pointerType !== "mouse" || feeding) return;
+            if (speed() > STARTLE_SPEED) startle();
+            else lookUp();
+        });
+        pose.addEventListener("pointerleave", () => {
+            if (looking) lookAway();
+        });
+
+        pose.addEventListener("click", async () => {
+            if (feeding) return;
+            if (looking) lookAway();
+            rig.look(0, 0);
+            await rig.angry(pose);
+            aim();
+        });
+
+        /* Crumbs */
+
+        if (carry) {
+            const follow = (event: PointerEvent) => {
+                if (event.pointerType !== "mouse") return;
+                const rect = field.getBoundingClientRect();
+                carry.style.transform = `translate3d(${event.clientX - rect.left + CARRY_DX}px,${event.clientY - rect.top + CARRY_DY}px,0) rotate(${CARRY_TILT}deg)`;
+                carry.classList.add("is-carried");
+            };
+            field.addEventListener("pointerenter", follow);
+            field.addEventListener("pointermove", follow);
+            field.addEventListener("pointerleave", () => carry.classList.remove("is-carried"));
+        }
+
+        field.addEventListener("click", (event) => {
+            const el = takeCrumb();
+            if (!el) return;
+            carry?.classList.remove("is-carried");
+            const rect = field.getBoundingClientRect();
+            if (!rect.width) return;
+            const px = clamp(event.clientX - rect.left, 4, rect.width - 4);
+            const py = clamp(event.clientY - rect.top, 0, rect.height);
+            el.style.setProperty("--x", `${(px / rect.width) * 100}%`);
+            el.style.setProperty("--drop", `${Math.max(rect.height - py, MIN_DROP)}px`);
+            el.dataset.active = "true";
+            el.dataset.landAt = String(performance.now() + (still() ? 0 : FALL_MS * slow()));
+            el.classList.remove("is-out", "is-eaten");
+            void el.offsetWidth;
+            el.classList.add("is-out");
+            queue.push(el);
+            run();
+        });
+
+        /* Idle: blinks, never on the move; a head cock or a tail flick now and then */
+
+        const idle = () => awake() && !still() && !feeding && !acting && !looking && rig.mood === "calm";
+
+        (function blinks() {
+            setTimeout(async () => {
+                if (awake() && !feeding) await rig.blink(Math.random() < 0.2);
+                blinks();
+            }, rand(2200, 5800) * slow());
+        })();
+
+        (function extras() {
+            setTimeout(async () => {
+                if (idle()) {
+                    acting = true;
+                    await (Math.random() < 0.5 ? rig.cock() : rig.flick());
+                    acting = false;
+                }
+                extras();
+            }, rand(4500, 9500) * slow());
+        })();
+    }
+
+    /* ---------- The header and footer robins: they only blink ---------- */
+
+    function attachBlinker(root: HTMLElement) {
+        const rig = new Rig(root.querySelector<SVGSVGElement>("[data-rig]")!);
+        const awake = onScreen(root);
+        (function blinks() {
+            setTimeout(async () => {
+                if (awake()) await rig.blink(Math.random() < 0.2);
+                blinks();
+            }, rand(2500, 6500) * slow());
+        })();
+    }
+
+    for (const root of document.querySelectorAll<HTMLElement>("[data-rig-feeder]")) attachFeeder(root);
+    for (const root of document.querySelectorAll<HTMLElement>("[data-rig-blinker]")) attachBlinker(root);
+</script>
