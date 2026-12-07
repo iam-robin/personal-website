@@ -109,8 +109,10 @@ const structuredData = graphSchema([
 
             {/* @container here, so the type scale follows the reading column. min-w-0
                 keeps wide code or tables from prising the track open. The top padding
-                below `lg` clears the X in the sheet's corner. */}
-            <div class="@container min-w-0 px-5 pt-17 pb-16 lg:pt-18 lg:pr-16 lg:pb-20 lg:pl-12">
+                below `lg` clears the X in the sheet's corner. data-slider-bleed: a
+                slider runs out to this column's edges (the margin's rule), not over
+                the margin. */}
+            <div class="@container min-w-0 px-5 pt-17 pb-16 lg:pt-18 lg:pr-16 lg:pb-20 lg:pl-12" data-slider-bleed>
                 <div class="max-w-reading">
                     <header>
                         <h1 class="text-balance text-2xl font-bold">{post.data.title}</h1>

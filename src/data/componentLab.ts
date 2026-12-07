@@ -57,6 +57,7 @@ export const componentNotes: Record<string, { description: string; href?: string
     Rating: { description: "A five-asterisk rating that also shows half steps.", href: "/movies" },
     RssDropdown: { description: "Feed links and copy-URL actions.", href: "/blog" },
     PopoverPanel: { description: "A native dropdown panel, positioned beside its trigger.", href: "/", note: "Nav and RssDropdown supply the trigger and its CSS anchor." },
+    Slider: { description: "Pictures in a row with captions: native scroll, mouse dragging, arrows and a count.", note: "For posts and case studies. Shown in the iamrob.in case study, a draft for now." },
     SectionRail: { description: "Article contents as a disclosure or a side rail.", href: "/work" },
     Sheet: { description: "A page that lies on another page: a post, a case study or a note, with the X in its corner.", href: "/blog", note: "Needs a page around it: use it inside SubpageLayout with the sheet prop." },
     SheetPager: { description: "Previous and next at the foot of a post or a case study.", href: "/projects" },

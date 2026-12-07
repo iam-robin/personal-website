@@ -16,6 +16,11 @@ import PaperStocksFigure from "../../components/projects/figures/PaperStocksFigu
 import RobinFigure from "../../components/projects/figures/RobinFigure.astro";
 import ShelfFigure from "../../components/projects/figures/ShelfFigure.astro";
 import PostcardsFigure from "../../components/projects/figures/PostcardsFigure.astro";
+import Slider from "../../components/ui/Slider.astro";
+import v1 from "../../assets/projects/personal-website/versions/v1-mock.webp";
+import v2 from "../../assets/projects/personal-website/versions/v2-mock.webp";
+import v3 from "../../assets/projects/personal-website/versions/v3-mock.webp";
+import v4 from "../../assets/projects/personal-website/cover.png";
 
 {/* DRAFT, second pass, written from Robin's answers. The figures are the
     site's own components, live. Still open: screenshots of v1 to v3 for the
@@ -30,7 +35,16 @@ Every few years I tear my website down and build it again. Nothing is broken whe
 - **v3, 2024.** Rebuilt on Astro. Over time it got a digital garden straight from my Obsidian vault, a blog, a photo a day for a year, and postcards from visitors.
 - **v4, 2026.** This one. It's made of paper.
 
-*Robin: screenshots of v1 to v3 go here.*
+{/* v1 to v3 are mocks until the real screenshots are in. */}
+<Slider
+    label="My website, version by version"
+    items={[
+        { image: v1, alt: "Mock of version 1: a dark page with a command bar in the middle.", label: "v1 · 2022", caption: "Next.js and Notion. A command bar to get around." },
+        { image: v2, alt: "Mock of version 2: a blue page with the navigation in a sidebar.", label: "v2 · 2023", caption: "The navigation moves into a sidebar. Blue or grey, you pick." },
+        { image: v3, alt: "Mock of version 3: a light page with colourful note cards.", label: "v3 · 2024", caption: "Astro, a digital garden, a blog, a photo a day, postcards." },
+        { image: v4, alt: "The homepage of version 4: a small black robin above the headline Hey I am Robin Spielmann.", label: "v4 · 2026", caption: "This one. It's made of paper." },
+    ]}
+/>
 
 ### Paper and pen
 
