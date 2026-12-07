@@ -6,35 +6,28 @@
  * stay where they are on every page, and this is what lies between them.
  *
  * How it lies is the same for all three: edge to edge on a phone, as wide
- * as the shell otherwise, a corner lifting off the page, a Letterhead with
- * the X at its end, and one view transition (SheetTransitions).
+ * as the shell otherwise, a corner lifting off the page, the X in its top
+ * right corner, and one view transition (SheetTransitions).
  *
  * What it is differs. A post and a case study are neutral paper, so
  * pictures and graphics keep their colours; wells and cards inside are
  * mixed from that paper, like everywhere else on the site. A note paints
- * its own card and asks for a bare sheet; it puts the Letterhead in the
- * card itself.
+ * its own card and asks for a bare sheet.
  *
  * Use it inside <SubpageLayout sheet>.
  */
 import CloseButton from "./CloseButton.astro";
-import Letterhead from "./Letterhead.astro";
 import { sheetPaper } from "../../utils/paper";
 
 interface Props {
     /** Where the X leads when there is nothing to step back to. */
     closeHref: string;
-    /** The top line: what it is, in three parts (see Letterhead). */
-    letterhead?: [string, string, string];
-    /** A dotted rule under the letterhead (a post's, where its margin starts). */
-    letterheadRule?: boolean;
-    /** The sheet brings its own paper: a note's card. It renders its own
-        Letterhead, inside the card. */
+    /** The sheet brings its own paper: a note's card. */
     bare?: boolean;
     class?: string;
     [key: string]: unknown;
 }
-const { closeHref, letterhead, letterheadRule = false, bare = false, class: className, ...rest } = Astro.props;
+const { closeHref, bare = false, class: className, ...rest } = Astro.props;
 
 /* Set where they're used: var()s resolve where a property is declared. */
 const tokens = `--color-paper:${sheetPaper.hex};--color-surface:${sheetPaper.surface};--color-inset:${sheetPaper.inset}`;
@@ -50,7 +43,6 @@ const tokens = `--color-paper:${sheetPaper.hex};--color-surface:${sheetPaper.sur
         ) : (
             <div class="sheet-paper analog-grain" style={tokens}>
                 <CloseButton href={closeHref} />
-                {letterhead && <Letterhead parts={letterhead} ruled={letterheadRule} />}
                 <slot />
             </div>
         )

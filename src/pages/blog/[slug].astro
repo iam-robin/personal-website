@@ -7,8 +7,7 @@ import SheetPager from "../../components/ui/SheetPager.astro";
 import SectionRail from "../../components/ui/SectionRail.astro";
 import AiDisclosure from "../../components/blog/AiDisclosure.astro";
 import MastodonComments from "../../components/blog/MastodonComments.astro";
-import { categoryLabel, getBlogPosts, getTocHeadings } from "../../utils/blog";
-import { letterheadDate, readingTime } from "../../utils/sheets";
+import { categoryLabel, getBlogPosts, getTocHeadings, readingTime } from "../../utils/blog";
 import { getMastodonThread } from "../../utils/mastodon";
 import {
     blogPostingSchema,
@@ -47,13 +46,8 @@ const likes = favourites
     ? `${favourites} ${favourites === 1 ? "like" : "likes"}`
     : null;
 
-const meta = [formattedDate, category, likes].filter(Boolean).join(" · ");
-
-const letterhead: [string, string, string] = [
-    readingTime(post.body),
-    category ?? "Post",
-    letterheadDate(post.data.date),
-];
+const minutes = readingTime(post.body);
+const meta = [formattedDate, category, minutes, likes].filter(Boolean).join(" · ");
 
 const sections = getTocHeadings(headings).map((heading) => ({
     id: heading.slug,
@@ -94,10 +88,10 @@ const structuredData = graphSchema([
     structuredData={structuredData}
     sheet
 >
-    <Sheet closeHref="/blog" letterhead={letterhead} letterheadRule>
+    <Sheet closeHref="/blog">
         <div class="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
             <aside
-                class="hidden border-r border-dotted border-rule pt-14 pr-6 pb-12 pl-10 lg:block"
+                class="hidden border-r border-dotted border-rule pt-18 pr-6 pb-12 pl-10 lg:block"
                 aria-label="About this post"
             >
                 {/* The date shares a baseline with the first line of the title. */}
@@ -106,6 +100,7 @@ const structuredData = graphSchema([
                     <div class="font-mono text-xs text-ink-muted">
                         <p>{formattedDate}</p>
                         {category && <p class="mt-1">{category}</p>}
+                        <p class="mt-1">{minutes}</p>
                         {likes && <p class="mt-1">{likes}</p>}
                     </div>
                     {hasContents && <SectionRail sections={sections} variant="rail" />}
@@ -113,8 +108,9 @@ const structuredData = graphSchema([
             </aside>
 
             {/* @container here, so the type scale follows the reading column. min-w-0
-                keeps wide code or tables from prising the track open. */}
-            <div class="@container min-w-0 px-5 pt-10 pb-16 lg:pt-14 lg:pr-16 lg:pb-20 lg:pl-12">
+                keeps wide code or tables from prising the track open. The top padding
+                below `lg` clears the X in the sheet's corner. */}
+            <div class="@container min-w-0 px-5 pt-17 pb-16 lg:pt-18 lg:pr-16 lg:pb-20 lg:pl-12">
                 <div class="max-w-reading">
                     <header>
                         <h1 class="text-balance text-2xl font-bold">{post.data.title}</h1>
