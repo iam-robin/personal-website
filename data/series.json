@@ -1,74 +1,13 @@
 {
-  "lastUpdated": "2026-11-30T08:50:48.366Z",
+  "lastUpdated": "2026-12-08T04:36:24.836Z",
   "count": 67,
-  "aktiv": [
-    {
-      "title": "The Patient",
-      "season": 1,
-      "rating": null,
-      "cover": "series-covers/the-patient-1.jpg",
-      "finished": null,
-      "added": "2026-11-29 20:52",
-      "favorite": false,
-      "status": [
-        "Aktiv"
-      ]
-    }
-  ],
+  "aktiv": [],
   "merkliste": [
     {
-      "title": "The Last Kingdom",
+      "title": "Frieren - Nach dem Ende der Reise",
       "season": 1,
       "rating": null,
-      "cover": "series-covers/the-last-kingdom-1.jpg",
-      "finished": null,
-      "added": "2026-01-18 00:00",
-      "favorite": false,
-      "status": [
-        "Merkliste"
-      ]
-    },
-    {
-      "title": "The Bear",
-      "season": 4,
-      "rating": null,
-      "cover": "series-covers/the-bear-4.jpg",
-      "finished": null,
-      "added": "2026-01-18 00:00",
-      "favorite": false,
-      "status": [
-        "Merkliste"
-      ]
-    },
-    {
-      "title": "The Bear",
-      "season": 3,
-      "rating": null,
-      "cover": "series-covers/the-bear-3.jpg",
-      "finished": null,
-      "added": "2026-01-10 00:00",
-      "favorite": false,
-      "status": [
-        "Merkliste"
-      ]
-    },
-    {
-      "title": "Shōgun",
-      "season": 1,
-      "rating": null,
-      "cover": "series-covers/shogun-1.jpg",
-      "finished": null,
-      "added": "2026-01-18 00:00",
-      "favorite": false,
-      "status": [
-        "Merkliste"
-      ]
-    },
-    {
-      "title": "Pluto",
-      "season": 1,
-      "rating": null,
-      "cover": "series-covers/pluto-1.jpg",
+      "cover": "series-covers/frieren-nach-dem-ende-der-reise-1.jpg",
       "finished": null,
       "added": "2026-11-03 09:47",
       "favorite": false,
@@ -89,12 +28,60 @@
       ]
     },
     {
-      "title": "Frieren - Nach dem Ende der Reise",
+      "title": "Pluto",
       "season": 1,
       "rating": null,
-      "cover": "series-covers/frieren-nach-dem-ende-der-reise-1.jpg",
+      "cover": "series-covers/pluto-1.jpg",
       "finished": null,
       "added": "2026-11-03 09:47",
+      "favorite": false,
+      "status": [
+        "Merkliste"
+      ]
+    },
+    {
+      "title": "Shōgun",
+      "season": 1,
+      "rating": null,
+      "cover": "series-covers/shogun-1.jpg",
+      "finished": null,
+      "added": "2026-01-18 00:00",
+      "favorite": false,
+      "status": [
+        "Merkliste"
+      ]
+    },
+    {
+      "title": "The Bear",
+      "season": 3,
+      "rating": null,
+      "cover": "series-covers/the-bear-3.jpg",
+      "finished": null,
+      "added": "2026-01-10 00:00",
+      "favorite": false,
+      "status": [
+        "Merkliste"
+      ]
+    },
+    {
+      "title": "The Bear",
+      "season": 4,
+      "rating": null,
+      "cover": "series-covers/the-bear-4.jpg",
+      "finished": null,
+      "added": "2026-01-18 00:00",
+      "favorite": false,
+      "status": [
+        "Merkliste"
+      ]
+    },
+    {
+      "title": "The Last Kingdom",
+      "season": 1,
+      "rating": null,
+      "cover": "series-covers/the-last-kingdom-1.jpg",
+      "finished": null,
+      "added": "2026-01-18 00:00",
       "favorite": false,
       "status": [
         "Merkliste"
@@ -103,24 +90,24 @@
   ],
   "pausiert": [
     {
-      "title": "Halt and catch fire",
-      "season": 1,
-      "rating": null,
-      "cover": "series-covers/halt-and-catch-fire-1.jpg",
-      "finished": null,
-      "added": "2026-01-10 00:00",
-      "favorite": false,
-      "status": [
-        "Pausiert"
-      ]
-    },
-    {
       "title": "Blue Eye Samurai",
       "season": 1,
       "rating": null,
       "cover": "series-covers/blue-eye-samurai-1.jpg",
       "finished": null,
       "added": "2026-02-03 00:00",
+      "favorite": false,
+      "status": [
+        "Pausiert"
+      ]
+    },
+    {
+      "title": "Halt and catch fire",
+      "season": 1,
+      "rating": null,
+      "cover": "series-covers/halt-and-catch-fire-1.jpg",
+      "finished": null,
+      "added": "2026-01-10 00:00",
       "favorite": false,
       "status": [
         "Pausiert"
@@ -376,10 +363,10 @@
         ]
       },
       {
-        "title": "Ozark",
-        "season": 3,
+        "title": "Die Neue Zeit",
+        "season": 1,
         "rating": null,
-        "cover": "series-covers/ozark-3.jpg",
+        "cover": "series-covers/die-neue-zeit-1.jpg",
         "finished": "2021-01-03T00:00:00.000Z",
         "added": "2026-01-19 00:00",
         "favorite": false,
@@ -388,10 +375,10 @@
         ]
       },
       {
-        "title": "Die Neue Zeit",
-        "season": 1,
+        "title": "Ozark",
+        "season": 3,
         "rating": null,
-        "cover": "series-covers/die-neue-zeit-1.jpg",
+        "cover": "series-covers/ozark-3.jpg",
         "finished": "2021-01-03T00:00:00.000Z",
         "added": "2026-01-19 00:00",
         "favorite": false,
@@ -768,40 +755,28 @@
         "status": [
           "Abgeschlossen"
         ]
+      },
+      {
+        "title": "The Patient",
+        "season": 1,
+        "rating": 4,
+        "cover": "series-covers/the-patient-1.jpg",
+        "finished": "2026-12-07T00:00:00.000Z",
+        "added": "2026-11-29 20:52",
+        "favorite": false,
+        "status": [
+          "Abgeschlossen"
+        ]
       }
     ],
     "unknown": [
       {
-        "title": "The End of the F***ing World",
+        "title": "Better Call Saul",
         "season": 1,
         "rating": null,
-        "cover": "series-covers/the-end-of-the-f-ing-world-1.jpg",
+        "cover": "series-covers/better-call-saul-1.jpg",
         "finished": null,
         "added": "2026-01-18 00:00",
-        "favorite": false,
-        "status": [
-          "Abgeschlossen"
-        ]
-      },
-      {
-        "title": "Mr. Robot",
-        "season": 3,
-        "rating": null,
-        "cover": "series-covers/mr-robot-3.jpg",
-        "finished": null,
-        "added": "2026-01-19 00:00",
-        "favorite": false,
-        "status": [
-          "Abgeschlossen"
-        ]
-      },
-      {
-        "title": "Mr. Robot",
-        "season": 2,
-        "rating": null,
-        "cover": "series-covers/mr-robot-2.jpg",
-        "finished": null,
-        "added": "2026-01-19 00:00",
         "favorite": false,
         "status": [
           "Abgeschlossen"
@@ -820,10 +795,34 @@
         ]
       },
       {
-        "title": "Better Call Saul",
+        "title": "Mr. Robot",
+        "season": 2,
+        "rating": null,
+        "cover": "series-covers/mr-robot-2.jpg",
+        "finished": null,
+        "added": "2026-01-19 00:00",
+        "favorite": false,
+        "status": [
+          "Abgeschlossen"
+        ]
+      },
+      {
+        "title": "Mr. Robot",
+        "season": 3,
+        "rating": null,
+        "cover": "series-covers/mr-robot-3.jpg",
+        "finished": null,
+        "added": "2026-01-19 00:00",
+        "favorite": false,
+        "status": [
+          "Abgeschlossen"
+        ]
+      },
+      {
+        "title": "The End of the F***ing World",
         "season": 1,
         "rating": null,
-        "cover": "series-covers/better-call-saul-1.jpg",
+        "cover": "series-covers/the-end-of-the-f-ing-world-1.jpg",
         "finished": null,
         "added": "2026-01-18 00:00",
         "favorite": false,

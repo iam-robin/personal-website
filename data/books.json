@@ -1,37 +1,7 @@
 {
-  "lastUpdated": "2026-11-27T14:23:12.873Z",
+  "lastUpdated": "2026-12-08T04:36:24.765Z",
   "count": 107,
   "aktiv": [
-    {
-      "title": "On Photography",
-      "author": [
-        "Susan Sontag"
-      ],
-      "pages": 167,
-      "cover": "book-covers/on-photography-susan-sontag.jpg",
-      "finished": null,
-      "rating": null,
-      "spineRecipe": "condensed",
-      "status": [
-        "Aktiv"
-      ],
-      "spineColor": "#f8f8f8"
-    },
-    {
-      "title": "Moonbound",
-      "author": [
-        "Robin Sloan"
-      ],
-      "pages": 434,
-      "cover": "book-covers/moonbound-robin-sloan.jpg",
-      "finished": "",
-      "rating": "",
-      "added": "2026-09-22 00:00",
-      "status": [
-        "Aktiv"
-      ],
-      "spineColor": "#f8f8e8"
-    },
     {
       "title": "Der Name des Windes",
       "author": [
@@ -49,234 +19,51 @@
       ]
     },
     {
-      "title": "Color of the End, Vol. 3",
+      "title": "Moonbound",
       "author": [
-        "Haruo Iwamune"
+        "Robin Sloan"
       ],
-      "pages": 216,
-      "cover": "book-covers/color-of-the-end-vol-3-haruo-iwamune.jpg",
+      "pages": 434,
+      "cover": "book-covers/moonbound-robin-sloan.jpg",
       "finished": "",
       "rating": "",
-      "added": "2026-11-06 12:59",
+      "added": "2026-09-22 00:00",
       "status": [
         "Aktiv"
       ],
-      "spineColor": "#281818"
+      "spineColor": "#f8f8e8"
+    },
+    {
+      "title": "On Photography",
+      "author": [
+        "Susan Sontag"
+      ],
+      "pages": 167,
+      "cover": "book-covers/on-photography-susan-sontag.jpg",
+      "finished": null,
+      "rating": null,
+      "spineRecipe": "condensed",
+      "status": [
+        "Aktiv"
+      ],
+      "spineColor": "#f8f8f8"
     }
   ],
   "merkliste": [
     {
-      "title": "Watchmen",
+      "title": "Bullshit Jobs: A Theory",
       "author": [
-        "Alan             Moore",
-        "Dave Gibbons",
-        "John    Higgins"
+        "David Graeber"
       ],
-      "pages": 416,
-      "cover": "book-covers/watchmen-alan-moore.jpg",
-      "finished": null,
-      "rating": null,
-      "added": "2025-11-11 00:00",
-      "status": [
-        "Merkliste"
-      ],
-      "spineColor": "#f8f818"
-    },
-    {
-      "title": "Verlorene Schäfchen",
-      "author": [
-        "Madeline Cash"
-      ],
-      "pages": 320,
-      "cover": "book-covers/verlorene-sch-fchen-madeline-cash.jpg",
+      "pages": 368,
+      "cover": "book-covers/bullshit-jobs-a-theory-david-graeber.jpg",
       "finished": "",
       "rating": "",
-      "added": "2026-09-14 11:15",
+      "added": "2026-02-24 12:00",
       "status": [
         "Merkliste"
       ],
-      "spineColor": "#f8e808"
-    },
-    {
-      "title": "Time to Burn",
-      "author": [
-        "Ellery Lloyd"
-      ],
-      "pages": 320,
-      "cover": "book-covers/time-to-burn-ellery-lloyd.jpg",
-      "finished": "",
-      "rating": "",
-      "added": "2026-08-23 10:40",
-      "spineColor": "#5A5F63",
-      "textColor": "#FF7A18",
-      "status": [
-        "Merkliste"
-      ]
-    },
-    {
-      "title": "The Will of the Many",
-      "author": [
-        "James Islington"
-      ],
-      "pages": 720,
-      "cover": "book-covers/the-will-of-the-many-james-islington.jpg",
-      "finished": "",
-      "rating": "",
-      "added": "2026-03-10 00:00",
-      "status": [
-        "Merkliste"
-      ],
-      "spineColor": "#382828"
-    },
-    {
-      "title": "The Secret History",
-      "author": [
-        "Donna Tartt"
-      ],
-      "pages": 546,
-      "cover": "book-covers/the-secret-history-donna-tartt.jpg",
-      "finished": "",
-      "rating": "",
-      "added": "2026-04-20 16:53",
-      "status": [
-        "Merkliste"
-      ],
-      "spineColor": "#080808"
-    },
-    {
-      "title": "The People in the Trees",
-      "author": [
-        "Hanya Yanagihara"
-      ],
-      "pages": 369,
-      "cover": "book-covers/the-people-in-the-trees-hanya-yanagihara.jpg",
-      "finished": null,
-      "rating": null,
-      "added": "2025-11-12 00:00",
-      "status": [
-        "Merkliste"
-      ],
-      "spineColor": "#f8e8d8"
-    },
-    {
-      "title": "The Little Friend",
-      "author": [
-        "Donna Tartt"
-      ],
-      "pages": 1024,
-      "cover": "book-covers/the-little-friend-donna-tartt.jpg",
-      "finished": "",
-      "rating": "",
-      "added": "2026-04-20 16:53",
-      "status": [
-        "Merkliste"
-      ],
-      "spineColor": "#180808"
-    },
-    {
-      "title": "The Goldfinch",
-      "author": [
-        "Donna Tartt"
-      ],
-      "pages": 935,
-      "cover": "book-covers/the-goldfinch-donna-tartt.jpg",
-      "finished": "",
-      "rating": "",
-      "added": "2026-04-20 16:53",
-      "status": [
-        "Merkliste"
-      ],
-      "spineColor": "#c8b8b8"
-    },
-    {
-      "title": "Red Rising",
-      "author": [
-        "Pierce Brown"
-      ],
-      "pages": 382,
-      "cover": "book-covers/red-rising-pierce-brown.jpg",
-      "finished": "",
-      "rating": "",
-      "added": "2026-09-29 11:57",
-      "status": [
-        "Merkliste"
-      ],
-      "spineColor": "#080808"
-    },
-    {
-      "title": "Piranesi",
-      "author": [
-        "Susanna Clarke"
-      ],
-      "pages": 245,
-      "cover": "book-covers/piranesi-susanna-clarke.jpg",
-      "finished": "",
-      "rating": "",
-      "added": "2026-09-29 11:57",
-      "status": [
-        "Merkliste"
-      ],
-      "spineColor": "#080808"
-    },
-    {
-      "title": "On Love",
-      "author": [
-        "Alain de Botton"
-      ],
-      "pages": 240,
-      "cover": "book-covers/on-love-alain-de-botton.jpg",
-      "finished": "",
-      "rating": "",
-      "added": "2026-09-29 11:57",
-      "status": [
-        "Merkliste"
-      ],
-      "spineColor": "#d81828"
-    },
-    {
-      "title": "Middlemarch",
-      "author": [
-        "George Eliot"
-      ],
-      "pages": 912,
-      "cover": "book-covers/middlemarch-george-eliot.jpg",
-      "finished": "",
-      "rating": "",
-      "added": "2026-09-29 11:57",
-      "status": [
-        "Merkliste"
-      ],
-      "spineColor": "#f8f8f8"
-    },
-    {
-      "title": "Im Jahr Null",
-      "author": [
-        "Moritz Aisslinger"
-      ],
-      "pages": 400,
-      "cover": "book-covers/im-jahr-null-moritz-aisslinger.jpg",
-      "finished": "",
-      "rating": "",
-      "added": "2026-09-14 11:15",
-      "status": [
-        "Merkliste"
-      ],
-      "spineColor": "#b88878"
-    },
-    {
-      "title": "Empire of AI: Dreams and Nightmares in Sam Altman's OpenAI",
-      "author": [
-        "Karen Hao"
-      ],
-      "pages": 496,
-      "cover": "book-covers/empire-of-ai-dreams-and-nightmares-in-sam-altman-s-openai-karen-hao.jpg",
-      "finished": "",
-      "rating": "",
-      "added": "2026-02-11 12:00",
-      "status": [
-        "Merkliste"
-      ],
-      "spineColor": "#080808"
+      "spineColor": "#2898d8"
     },
     {
       "title": "Die Säulen der Erde - Der Traum von einer Kathedrale",
@@ -295,19 +82,217 @@
       "spineColor": "#d8d8d8"
     },
     {
-      "title": "Bullshit Jobs: A Theory",
+      "title": "Empire of AI: Dreams and Nightmares in Sam Altman's OpenAI",
       "author": [
-        "David Graeber"
+        "Karen Hao"
       ],
-      "pages": 368,
-      "cover": "book-covers/bullshit-jobs-a-theory-david-graeber.jpg",
+      "pages": 496,
+      "cover": "book-covers/empire-of-ai-dreams-and-nightmares-in-sam-altman-s-openai-karen-hao.jpg",
       "finished": "",
       "rating": "",
-      "added": "2026-02-24 12:00",
+      "added": "2026-02-11 12:00",
       "status": [
         "Merkliste"
       ],
-      "spineColor": "#2898d8"
+      "spineColor": "#080808"
+    },
+    {
+      "title": "Im Jahr Null",
+      "author": [
+        "Moritz Aisslinger"
+      ],
+      "pages": 400,
+      "cover": "book-covers/im-jahr-null-moritz-aisslinger.jpg",
+      "finished": "",
+      "rating": "",
+      "added": "2026-09-14 11:15",
+      "status": [
+        "Merkliste"
+      ],
+      "spineColor": "#b88878"
+    },
+    {
+      "title": "Middlemarch",
+      "author": [
+        "George Eliot"
+      ],
+      "pages": 912,
+      "cover": "book-covers/middlemarch-george-eliot.jpg",
+      "finished": "",
+      "rating": "",
+      "added": "2026-09-29 11:57",
+      "status": [
+        "Merkliste"
+      ],
+      "spineColor": "#f8f8f8"
+    },
+    {
+      "title": "On Love",
+      "author": [
+        "Alain de Botton"
+      ],
+      "pages": 240,
+      "cover": "book-covers/on-love-alain-de-botton.jpg",
+      "finished": "",
+      "rating": "",
+      "added": "2026-09-29 11:57",
+      "status": [
+        "Merkliste"
+      ],
+      "spineColor": "#d81828"
+    },
+    {
+      "title": "Piranesi",
+      "author": [
+        "Susanna Clarke"
+      ],
+      "pages": 245,
+      "cover": "book-covers/piranesi-susanna-clarke.jpg",
+      "finished": "",
+      "rating": "",
+      "added": "2026-09-29 11:57",
+      "status": [
+        "Merkliste"
+      ],
+      "spineColor": "#080808"
+    },
+    {
+      "title": "Red Rising",
+      "author": [
+        "Pierce Brown"
+      ],
+      "pages": 382,
+      "cover": "book-covers/red-rising-pierce-brown.jpg",
+      "finished": "",
+      "rating": "",
+      "added": "2026-09-29 11:57",
+      "status": [
+        "Merkliste"
+      ],
+      "spineColor": "#080808"
+    },
+    {
+      "title": "The Goldfinch",
+      "author": [
+        "Donna Tartt"
+      ],
+      "pages": 935,
+      "cover": "book-covers/the-goldfinch-donna-tartt.jpg",
+      "finished": "",
+      "rating": "",
+      "added": "2026-04-20 16:53",
+      "status": [
+        "Merkliste"
+      ],
+      "spineColor": "#c8b8b8"
+    },
+    {
+      "title": "The Little Friend",
+      "author": [
+        "Donna Tartt"
+      ],
+      "pages": 1024,
+      "cover": "book-covers/the-little-friend-donna-tartt.jpg",
+      "finished": "",
+      "rating": "",
+      "added": "2026-04-20 16:53",
+      "status": [
+        "Merkliste"
+      ],
+      "spineColor": "#180808"
+    },
+    {
+      "title": "The People in the Trees",
+      "author": [
+        "Hanya Yanagihara"
+      ],
+      "pages": 369,
+      "cover": "book-covers/the-people-in-the-trees-hanya-yanagihara.jpg",
+      "finished": null,
+      "rating": null,
+      "added": "2025-11-12 00:00",
+      "status": [
+        "Merkliste"
+      ],
+      "spineColor": "#f8e8d8"
+    },
+    {
+      "title": "The Secret History",
+      "author": [
+        "Donna Tartt"
+      ],
+      "pages": 546,
+      "cover": "book-covers/the-secret-history-donna-tartt.jpg",
+      "finished": "",
+      "rating": "",
+      "added": "2026-04-20 16:53",
+      "status": [
+        "Merkliste"
+      ],
+      "spineColor": "#080808"
+    },
+    {
+      "title": "The Will of the Many",
+      "author": [
+        "James Islington"
+      ],
+      "pages": 720,
+      "cover": "book-covers/the-will-of-the-many-james-islington.jpg",
+      "finished": "",
+      "rating": "",
+      "added": "2026-03-10 00:00",
+      "status": [
+        "Merkliste"
+      ],
+      "spineColor": "#382828"
+    },
+    {
+      "title": "Time to Burn",
+      "author": [
+        "Ellery Lloyd"
+      ],
+      "pages": 320,
+      "cover": "book-covers/time-to-burn-ellery-lloyd.jpg",
+      "finished": "",
+      "rating": "",
+      "added": "2026-08-23 10:40",
+      "spineColor": "#5A5F63",
+      "textColor": "#FF7A18",
+      "status": [
+        "Merkliste"
+      ]
+    },
+    {
+      "title": "Verlorene Schäfchen",
+      "author": [
+        "Madeline Cash"
+      ],
+      "pages": 320,
+      "cover": "book-covers/verlorene-sch-fchen-madeline-cash.jpg",
+      "finished": "",
+      "rating": "",
+      "added": "2026-09-14 11:15",
+      "status": [
+        "Merkliste"
+      ],
+      "spineColor": "#f8e808"
+    },
+    {
+      "title": "Watchmen",
+      "author": [
+        "Alan             Moore",
+        "Dave Gibbons",
+        "John    Higgins"
+      ],
+      "pages": 416,
+      "cover": "book-covers/watchmen-alan-moore.jpg",
+      "finished": null,
+      "rating": null,
+      "added": "2025-11-11 00:00",
+      "status": [
+        "Merkliste"
+      ],
+      "spineColor": "#f8f818"
     }
   ],
   "pausiert": [
@@ -673,97 +658,17 @@
     ],
     "2021": [
       {
-        "title": "Untenrum frei",
+        "title": "Dark Matter",
         "author": [
-          "Margarete Stokowski"
+          "Blake Crouch"
         ],
-        "pages": 256,
-        "cover": "book-covers/untenrum-frei-margarete-stokowski.jpg",
+        "pages": 352,
+        "cover": "book-covers/dark-matter-blake-crouch.jpg",
         "finished": "2021-01-01T00:00:00.000Z",
         "rating": null,
         "added": "2025-11-11 00:00",
-        "spineColor": "#CCC",
-        "textColor": "#EC5F09",
-        "status": [
-          "Abgeschlossen"
-        ]
-      },
-      {
-        "title": "The Midnight Library",
-        "author": [
-          "Matt Haig"
-        ],
-        "pages": 304,
-        "cover": "book-covers/the-midnight-library-matt-haig.jpg",
-        "finished": "2021-01-01T00:00:00.000Z",
-        "rating": null,
-        "added": "2025-11-11 00:00",
-        "spineColor": "#1F2D5A",
-        "textColor": "#FEF262",
-        "status": [
-          "Abgeschlossen"
-        ]
-      },
-      {
-        "title": "Sophie Passmann über Frank Ocean",
-        "author": [
-          "Sophie Passmann"
-        ],
-        "pages": 96,
-        "cover": "book-covers/sophie-passmann-ber-frank-ocean-sophie-passmann.jpg",
-        "finished": "2021-01-01T00:00:00.000Z",
-        "rating": null,
-        "added": "2025-11-11 00:00",
-        "spineColor": "#B7DECF",
-        "textColor": "#982086",
-        "status": [
-          "Abgeschlossen"
-        ]
-      },
-      {
-        "title": "Sei kein Mann: Warum Männlichkeit ein Albtraum für Jungs ist",
-        "author": [
-          "JJ Bola"
-        ],
-        "pages": 0,
-        "cover": "book-covers/sei-kein-mann-warum-m-nnlichkeit-ein-albtraum-f-r-jungs-ist-jj-bola.jpg",
-        "finished": "2021-01-01T00:00:00.000Z",
-        "rating": null,
-        "added": "2025-11-11 00:00",
-        "spineColor": "#E4418F",
-        "textColor": "#FDFDFF",
-        "status": [
-          "Abgeschlossen"
-        ]
-      },
-      {
-        "title": "Land in Sicht",
-        "author": [
-          "Ilona Hartmann"
-        ],
-        "pages": 160,
-        "cover": "book-covers/land-in-sicht-ilona-hartmann.jpg",
-        "finished": "2021-01-01T00:00:00.000Z",
-        "rating": null,
-        "added": "2025-11-11 00:00",
-        "spineColor": "#353373",
-        "textColor": "#E8DCCB",
-        "status": [
-          "Abgeschlossen"
-        ]
-      },
-      {
-        "title": "Jacob träumt nicht mehr",
-        "author": [
-          "Clemens Bruno Gatzmaga"
-        ],
-        "pages": 0,
-        "cover": "book-covers/jacob-tr-umt-nicht-mehr-clemens-bruno-gatzmaga.jpg",
-        "finished": "2021-01-01T00:00:00.000Z",
-        "rating": null,
-        "added": "2025-11-11 00:00",
-        "spineColor": "#F1100B",
-        "textColor": "#090306",
+        "spineColor": "#FF3B41",
+        "textColor": "#201C1D",
         "status": [
           "Abgeschlossen"
         ]
@@ -785,17 +690,97 @@
         ]
       },
       {
-        "title": "Dark Matter",
+        "title": "Jacob träumt nicht mehr",
         "author": [
-          "Blake Crouch"
+          "Clemens Bruno Gatzmaga"
         ],
-        "pages": 352,
-        "cover": "book-covers/dark-matter-blake-crouch.jpg",
+        "pages": 0,
+        "cover": "book-covers/jacob-tr-umt-nicht-mehr-clemens-bruno-gatzmaga.jpg",
         "finished": "2021-01-01T00:00:00.000Z",
         "rating": null,
         "added": "2025-11-11 00:00",
-        "spineColor": "#FF3B41",
-        "textColor": "#201C1D",
+        "spineColor": "#F1100B",
+        "textColor": "#090306",
+        "status": [
+          "Abgeschlossen"
+        ]
+      },
+      {
+        "title": "Land in Sicht",
+        "author": [
+          "Ilona Hartmann"
+        ],
+        "pages": 160,
+        "cover": "book-covers/land-in-sicht-ilona-hartmann.jpg",
+        "finished": "2021-01-01T00:00:00.000Z",
+        "rating": null,
+        "added": "2025-11-11 00:00",
+        "spineColor": "#353373",
+        "textColor": "#E8DCCB",
+        "status": [
+          "Abgeschlossen"
+        ]
+      },
+      {
+        "title": "Sei kein Mann: Warum Männlichkeit ein Albtraum für Jungs ist",
+        "author": [
+          "JJ Bola"
+        ],
+        "pages": 0,
+        "cover": "book-covers/sei-kein-mann-warum-m-nnlichkeit-ein-albtraum-f-r-jungs-ist-jj-bola.jpg",
+        "finished": "2021-01-01T00:00:00.000Z",
+        "rating": null,
+        "added": "2025-11-11 00:00",
+        "spineColor": "#E4418F",
+        "textColor": "#FDFDFF",
+        "status": [
+          "Abgeschlossen"
+        ]
+      },
+      {
+        "title": "Sophie Passmann über Frank Ocean",
+        "author": [
+          "Sophie Passmann"
+        ],
+        "pages": 96,
+        "cover": "book-covers/sophie-passmann-ber-frank-ocean-sophie-passmann.jpg",
+        "finished": "2021-01-01T00:00:00.000Z",
+        "rating": null,
+        "added": "2025-11-11 00:00",
+        "spineColor": "#B7DECF",
+        "textColor": "#982086",
+        "status": [
+          "Abgeschlossen"
+        ]
+      },
+      {
+        "title": "The Midnight Library",
+        "author": [
+          "Matt Haig"
+        ],
+        "pages": 304,
+        "cover": "book-covers/the-midnight-library-matt-haig.jpg",
+        "finished": "2021-01-01T00:00:00.000Z",
+        "rating": null,
+        "added": "2025-11-11 00:00",
+        "spineColor": "#1F2D5A",
+        "textColor": "#FEF262",
+        "status": [
+          "Abgeschlossen"
+        ]
+      },
+      {
+        "title": "Untenrum frei",
+        "author": [
+          "Margarete Stokowski"
+        ],
+        "pages": 256,
+        "cover": "book-covers/untenrum-frei-margarete-stokowski.jpg",
+        "finished": "2021-01-01T00:00:00.000Z",
+        "rating": null,
+        "added": "2025-11-11 00:00",
+        "spineColor": "#CCC",
+        "textColor": "#EC5F09",
         "status": [
           "Abgeschlossen"
         ]
@@ -851,65 +836,65 @@
         ]
       },
       {
-        "title": "Wool",
+        "title": "Convenience Store Woman",
         "author": [
-          "Hugh Howey"
+          "Sayaka Murata"
         ],
-        "pages": 592,
-        "cover": "book-covers/wool-hugh-howey.jpg",
+        "pages": 176,
+        "cover": "book-covers/convenience-store-woman-sayaka-murata.jpg",
         "finished": "2022-01-01T00:00:00.000Z",
         "rating": null,
         "added": "2025-11-11 00:00",
-        "spineColor": "#BD1D22",
-        "textColor": "#F9B23D",
+        "spineColor": "#CC8CDB",
+        "textColor": "#FFF",
         "status": [
           "Abgeschlossen"
         ]
       },
       {
-        "title": "The Girl with the Dragon Tattoo",
+        "title": "Dschinns: Roman",
         "author": [
-          "Stieg Larsson"
+          "Fatma Aydemir"
         ],
-        "pages": 480,
-        "cover": "book-covers/the-girl-with-the-dragon-tattoo-stieg-larsson.jpg",
+        "pages": 368,
+        "cover": "book-covers/dschinns-roman-fatma-aydemir.jpg",
         "finished": "2022-01-01T00:00:00.000Z",
         "rating": null,
         "added": "2025-11-11 00:00",
-        "spineColor": "#FFF45D",
-        "textColor": "#242421",
+        "spineColor": "#474C97",
+        "textColor": "#E75452",
         "status": [
           "Abgeschlossen"
         ]
       },
       {
-        "title": "The Comfort Book",
+        "title": "Ghostwritten",
         "author": [
-          "Matt Haig"
+          "David Mitchell"
         ],
-        "pages": 272,
-        "cover": "book-covers/the-comfort-book-matt-haig.jpg",
+        "pages": 300,
+        "cover": "book-covers/ghostwritten-david-mitchell.jpg",
         "finished": "2022-01-01T00:00:00.000Z",
         "rating": null,
         "added": "2025-11-11 00:00",
-        "spineColor": "#51B293",
-        "textColor": "#F2F8F5",
+        "spineColor": "#AC2326",
+        "textColor": "#D7EEFE",
         "status": [
           "Abgeschlossen"
         ]
       },
       {
-        "title": "Show Your Work!: 10 Ways to Share Your Creativity and Get Discovered",
+        "title": "Maybe You Should Talk to Someone: A Therapist, Her Therapist, and Our Lives Revealed",
         "author": [
-          "Austin Kleon"
+          "Lori Gottlieb"
         ],
-        "pages": 224,
-        "cover": "book-covers/show-your-work-10-ways-to-share-your-creativity-and-get-discovered-austin-kleon.jpg",
+        "pages": 415,
+        "cover": "book-covers/maybe-you-should-talk-to-someone-a-therapist-her-therapist-and-our-lives-revealed-lori-gottlieb.jpg",
         "finished": "2022-01-01T00:00:00.000Z",
         "rating": null,
         "added": "2025-11-11 00:00",
-        "spineColor": "#FED318",
-        "textColor": "#040505",
+        "spineColor": "#49C9F2",
+        "textColor": "#2E2A2C",
         "status": [
           "Abgeschlossen"
         ]
@@ -932,65 +917,65 @@
         ]
       },
       {
-        "title": "Maybe You Should Talk to Someone: A Therapist, Her Therapist, and Our Lives Revealed",
+        "title": "Show Your Work!: 10 Ways to Share Your Creativity and Get Discovered",
         "author": [
-          "Lori Gottlieb"
+          "Austin Kleon"
         ],
-        "pages": 415,
-        "cover": "book-covers/maybe-you-should-talk-to-someone-a-therapist-her-therapist-and-our-lives-revealed-lori-gottlieb.jpg",
+        "pages": 224,
+        "cover": "book-covers/show-your-work-10-ways-to-share-your-creativity-and-get-discovered-austin-kleon.jpg",
         "finished": "2022-01-01T00:00:00.000Z",
         "rating": null,
         "added": "2025-11-11 00:00",
-        "spineColor": "#49C9F2",
-        "textColor": "#2E2A2C",
+        "spineColor": "#FED318",
+        "textColor": "#040505",
         "status": [
           "Abgeschlossen"
         ]
       },
       {
-        "title": "Ghostwritten",
+        "title": "The Comfort Book",
         "author": [
-          "David Mitchell"
+          "Matt Haig"
         ],
-        "pages": 300,
-        "cover": "book-covers/ghostwritten-david-mitchell.jpg",
+        "pages": 272,
+        "cover": "book-covers/the-comfort-book-matt-haig.jpg",
         "finished": "2022-01-01T00:00:00.000Z",
         "rating": null,
         "added": "2025-11-11 00:00",
-        "spineColor": "#AC2326",
-        "textColor": "#D7EEFE",
+        "spineColor": "#51B293",
+        "textColor": "#F2F8F5",
         "status": [
           "Abgeschlossen"
         ]
       },
       {
-        "title": "Dschinns: Roman",
+        "title": "The Girl with the Dragon Tattoo",
         "author": [
-          "Fatma Aydemir"
+          "Stieg Larsson"
         ],
-        "pages": 368,
-        "cover": "book-covers/dschinns-roman-fatma-aydemir.jpg",
+        "pages": 480,
+        "cover": "book-covers/the-girl-with-the-dragon-tattoo-stieg-larsson.jpg",
         "finished": "2022-01-01T00:00:00.000Z",
         "rating": null,
         "added": "2025-11-11 00:00",
-        "spineColor": "#474C97",
-        "textColor": "#E75452",
+        "spineColor": "#FFF45D",
+        "textColor": "#242421",
         "status": [
           "Abgeschlossen"
         ]
       },
       {
-        "title": "Convenience Store Woman",
+        "title": "Wool",
         "author": [
-          "Sayaka Murata"
+          "Hugh Howey"
         ],
-        "pages": 176,
-        "cover": "book-covers/convenience-store-woman-sayaka-murata.jpg",
+        "pages": 592,
+        "cover": "book-covers/wool-hugh-howey.jpg",
         "finished": "2022-01-01T00:00:00.000Z",
         "rating": null,
         "added": "2025-11-11 00:00",
-        "spineColor": "#CC8CDB",
-        "textColor": "#FFF",
+        "spineColor": "#BD1D22",
+        "textColor": "#F9B23D",
         "status": [
           "Abgeschlossen"
         ]
@@ -1672,6 +1657,21 @@
         "status": [
           "Abgeschlossen"
         ]
+      },
+      {
+        "title": "Color of the End, Vol. 3",
+        "author": [
+          "Haruo Iwamune"
+        ],
+        "pages": 216,
+        "cover": "book-covers/color-of-the-end-vol-3-haruo-iwamune.jpg",
+        "finished": "2026-12-05T00:00:00.000Z",
+        "rating": 4,
+        "added": "2026-11-06 12:59",
+        "status": [
+          "Abgeschlossen"
+        ],
+        "spineColor": "#281818"
       },
       {
         "title": "Hexenkunst",
