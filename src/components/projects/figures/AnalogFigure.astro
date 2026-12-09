@@ -1,0 +1,276 @@
+---
+/* Hallmark · component: analog figure · genre: editorial · theme: site tokens
+ * states: default · hover · focus · active (drag) · no script
+ *
+ * What makes the digital parts look analog, as a before/after slider on a
+ * flat strip of paper as wide as the text: left of the handle every
+ * filter, right of it none. Ink bleed
+ * on my wordmark and the ratings (.analog-ink), the felt-tip edge of the
+ * marker (.marker), frayed handwriting (.analog-soft) and the paper's grain
+ * (.analog-grain). The live classes, not pictures of them.
+ *
+ * The card is drawn twice, one copy over the other; the filtered one is
+ * clipped at the handle. A static line down the middle read as the spine of
+ * an open book; a handle you can drag reads as a comparison. The handle is
+ * a ring with two carets on the card's bottom edge, and it sways once when
+ * the card first scrolls into view, so it's clear it moves.
+ *
+ * The control is a native range input stretched over the card, so mouse,
+ * touch, keyboard and screen readers all work; the script only passes its
+ * value on to --pos. Without JavaScript the card stays cut in the middle.
+ *
+ * Laid out small and scaled up to the column's width, so the filters are
+ * enlarged with it: at 1× they only show when you lean in.
+ */
+import { Icon } from "astro-icon/components";
+import CaseFigure from "./CaseFigure.astro";
+import { papers } from "../../../utils/paper";
+
+/* Blank, the neutral stock: a shade darker than the sheet it lies on. */
+const card = papers.home.hex;
+---
+
+<CaseFigure label="My wordmark, a highlight, handwriting and a rating on a strip of paper, with a slider between their analog filters and none">
+    <div class="frame">
+        <div class="inner" style={`--card: ${card}`} data-compare>
+            <p class="legend" aria-hidden="true"><span>With</span><span>Without</span></p>
+            <div class="stage">
+                <div class="zoom">
+                    {
+                        [false, true].map((on) => (
+                            <div class:list={["card", on ? "on analog-grain" : "off"]} aria-hidden="true">
+                                <span class:list={["wordmark", on && "analog-ink"]}>iamrobin</span>
+                                <span class="highlight"><span class="marker">Design Engineer</span></span>
+                                <span class:list={["hand font-decorative", on && "analog-soft"]}>Namaste from Bengaluru!</span>
+                                <span class:list={["stars", on && "analog-ink"]}>✱✱✱✱✱</span>
+                            </div>
+                        ))
+                    }
+                </div>
+                <span class="handle" aria-hidden="true">
+                    <span class="knob">
+                        <Icon name="ph:caret-left-bold" size={12} />
+                        <Icon name="ph:caret-right-bold" size={12} />
+                    </span>
+                </span>
+                <input
+                    class="range"
+                    type="range"
+                    min="0"
+                    max="100"
+                    value="50"
+                    aria-label="How much of the strip shows the analog filters"
+                    aria-valuetext="Half with filters, half without"
+                    data-compare-range
+                />
+            </div>
+        </div>
+    </div>
+</CaseFigure>
+
+<style>
+    /* As wide as the text. The strip is laid out at 1/zoom of the column
+       and scaled back up, so it always fills it and the filters grow with
+       it: 1.5× in the full column, real size on a phone. */
+    .frame {
+        container-type: inline-size;
+    }
+    .inner {
+        --h: 8.75rem;
+        --zoom: 1;
+        --pos: 50%;
+        /* Room for the half of the knob that hangs below the strip. */
+        padding-block-end: 1.125rem;
+    }
+    @container (min-width: 30rem) {
+        .inner {
+            --zoom: 1.25;
+        }
+    }
+    @container (min-width: 38rem) {
+        .inner {
+            --zoom: 1.5;
+        }
+    }
+
+    .legend {
+        display: flex;
+        justify-content: space-between;
+        margin-block-end: 0.5rem;
+        font: var(--text-xs) / 1.5 var(--font-mono);
+        color: var(--color-ink-muted);
+    }
+
+    .stage {
+        position: relative;
+        block-size: calc(var(--h) * var(--zoom));
+        touch-action: pan-y;
+    }
+    .zoom {
+        position: absolute;
+        inset: 0 auto auto 0;
+        inline-size: calc(100cqi / var(--zoom));
+        block-size: var(--h);
+        scale: var(--zoom);
+        transform-origin: top left;
+    }
+
+    /* Both copies on the same spot; the filtered one up to the handle. */
+    /* A flat strip, the samples one under the other in the middle, so each
+       runs across the handle and shows both at once. No shadow, only the
+       hairline the other figures have. */
+    .card {
+        position: absolute;
+        inset: 0;
+        isolation: isolate;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        gap: 0.35rem;
+        border-radius: calc(0.5rem / var(--zoom));
+        background-color: var(--card);
+        color: var(--color-ink);
+    }
+    .off {
+        outline: calc(1px / var(--zoom)) solid color-mix(in oklch, var(--color-ink) 10%, transparent);
+        outline-offset: calc(-1px / var(--zoom));
+    }
+    .on {
+        clip-path: inset(0 calc(100% - var(--pos)) 0 0);
+    }
+    /* The marker carries its filter everywhere; the plain copy drops it. */
+    .off .marker::before {
+        filter: none;
+    }
+
+    /* The handle: a hairline through the card and a knob with two carets
+       on its bottom edge, where it hides none of the words. */
+    .handle {
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: var(--pos);
+        border-inline-start: 1px solid color-mix(in oklch, var(--color-ink) 35%, transparent);
+        pointer-events: none;
+    }
+    .knob {
+        position: absolute;
+        inset-block-start: 100%;
+        inset-inline-start: -0.5px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.125rem;
+        inline-size: 2.75rem;
+        block-size: 2.25rem;
+        translate: -50% -50%;
+        border: 1px solid var(--color-ink);
+        border-radius: 999px;
+        background: var(--color-paper);
+        color: var(--color-ink);
+        box-shadow: 0 1px 2px color-mix(in oklch, var(--color-ink) 12%, transparent);
+        transition: scale 150ms ease-out;
+    }
+    .stage:has(.range:focus-visible) .knob {
+        outline: 2px solid var(--color-ink);
+        outline-offset: 2px;
+    }
+    .stage:has(.range:active) .knob {
+        scale: 0.94;
+    }
+    @media (hover: hover) {
+        .stage:hover .knob {
+            scale: 1.06;
+        }
+    }
+
+    /* The control itself: invisible, as big as the card and the ring below
+       it. */
+    .range {
+        position: absolute;
+        inset: 0 0 -1.125rem;
+        inline-size: 100%;
+        block-size: calc(100% + 1.125rem);
+        margin: 0;
+        opacity: 0;
+        cursor: ew-resize;
+    }
+    @media (scripting: none) {
+        .range {
+            display: none;
+        }
+        .knob {
+            display: none;
+        }
+    }
+
+    .wordmark {
+        font: 700 1rem / 1 var(--font-mono);
+    }
+    .highlight {
+        font: 700 0.875rem / 1.2 var(--font-sans);
+    }
+    .hand {
+        font-size: 0.875rem;
+        line-height: 1.2;
+        color: #262a3f;
+    }
+    .stars {
+        font: 400 0.625rem / 1 var(--font-mono);
+        letter-spacing: 0.06em;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .knob {
+            transition: none;
+        }
+    }
+</style>
+
+<script>
+    // The range's value moves the cut, and the handle sways once when the
+    // card first comes into view, so you can tell it moves.
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+
+    for (const root of document.querySelectorAll<HTMLElement>("[data-compare]")) {
+        const range = root.querySelector<HTMLInputElement>("[data-compare-range]");
+        if (!range) continue;
+        let touched = false;
+        const show = (value: number) => root.style.setProperty("--pos", `${value}%`);
+        const update = () => {
+            touched = true;
+            const value = Number(range.value);
+            show(value);
+            range.setAttribute(
+                "aria-valuetext",
+                value === 0 ? "No filters" : value === 100 ? "All filters" : `${value}% with filters`,
+            );
+        };
+        range.addEventListener("input", update);
+        show(Number(range.value));
+
+        // 50 → 35 → 65 → 50 over 1.4s, eased. Only the picture moves: the
+        // range keeps its value, and any touch stops the sway.
+        const sway = () => {
+            const start = performance.now();
+            const frame = (now: number) => {
+                if (touched) return;
+                const t = Math.min(1, (now - start) / 1400);
+                show(50 - 15 * Math.sin(t * Math.PI * 2) * (1 - t));
+                if (t < 1) requestAnimationFrame(frame);
+                else show(Number(range.value));
+            };
+            requestAnimationFrame(frame);
+        };
+        if (!reduced.matches) {
+            const seen = new IntersectionObserver(
+                (entries) => {
+                    if (!entries.some((entry) => entry.isIntersecting)) return;
+                    seen.disconnect();
+                    setTimeout(sway, 300);
+                },
+                { threshold: 0.6 },
+            );
+            seen.observe(root);
+        }
+    }
+</script>

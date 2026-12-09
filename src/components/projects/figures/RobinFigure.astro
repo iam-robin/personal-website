@@ -4,7 +4,7 @@
  * Everything the robin does, one move per tile, each on its own loop.
  *
  * Plain CSS, no script: every move is a timeline in milliseconds (the same
- * timings as /lab/robin), turned into @keyframes at build time and played on
+ * timings as BirdFeeder), turned into @keyframes at build time and played on
  * BirdRig's parts. The loops have different lengths, so the tiles drift
  * apart and never fire together. With reduced motion every tile stops on
  * the frame that tells its move best.
@@ -14,7 +14,7 @@ import CaseFigure from "./CaseFigure.astro";
 import BirdRig from "../../BirdRig.astro";
 import Bird404 from "../../Bird404.astro";
 
-/* ---------- Values, as BirdRig and /lab/robin have them ---------- */
+/* ---------- Values, as BirdRig and BirdFeeder have them ---------- */
 
 /** [time in ms, declarations, easing towards the next frame] */
 type Frame = [number, string, string?];

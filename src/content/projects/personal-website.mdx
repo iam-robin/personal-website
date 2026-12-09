@@ -1,92 +1,116 @@
 ---
 title: "iamrob.in"
-description: "This website. My digital living room, and the system that keeps it tidy."
+description: "My personal website, case-studying itself."
 tags: ["Website", "Design System"]
 year: "ongoing"
 order: 3
-featured: 1
+featured: 4
 role: "Design and build"
 stack: ["Astro", "Tailwind CSS", "Obsidian"]
-cover: ../../assets/projects/personal-website/cover.png
-coverAlt: "The homepage: a small black robin above the headline Hey I am Robin Spielmann."
-draft: true
+draft: false
 ---
 
+import Mentions from "../../components/projects/Mentions.astro";
+import DetailGrid from "../../components/projects/DetailGrid.astro";
+import Detail from "../../components/projects/Detail.astro";
 import PaperStocksFigure from "../../components/projects/figures/PaperStocksFigure.astro";
+import AnalogFigure from "../../components/projects/figures/AnalogFigure.astro";
+import SheetFigure from "../../components/projects/figures/SheetFigure.astro";
+import labOverview from "../../assets/projects/personal-website/lab-overview.webp";
+import labTransitions from "../../assets/projects/personal-website/lab-transitions.webp";
+import labSheets from "../../assets/projects/personal-website/lab-sheets.webp";
+import labDrafts from "../../assets/projects/personal-website/lab-drafts.webp";
 import RobinFigure from "../../components/projects/figures/RobinFigure.astro";
 import ShelfFigure from "../../components/projects/figures/ShelfFigure.astro";
 import PostcardsFigure from "../../components/projects/figures/PostcardsFigure.astro";
 import Slider from "../../components/ui/Slider.astro";
-import v1 from "../../assets/projects/personal-website/versions/v1-mock.webp";
-import v2 from "../../assets/projects/personal-website/versions/v2-mock.webp";
-import v3 from "../../assets/projects/personal-website/versions/v3-mock.webp";
+import before2017 from "../../assets/projects/personal-website/versions/v0-2017-09-iamrobin-de.webp";
+import before2019 from "../../assets/projects/personal-website/versions/v0-2019-07-card.webp";
+import v1 from "../../assets/projects/personal-website/versions/v1-2022-12.webp";
+import v2 from "../../assets/projects/personal-website/versions/v2-2023-08-blue.webp";
+import v3 from "../../assets/projects/personal-website/versions/v3-2026-07-final.webp";
 import v4 from "../../assets/projects/personal-website/cover.png";
 
 {/* DRAFT, second pass, written from Robin's answers. The figures are the
-    site's own components, live. Still open: screenshots of v1 to v3 for the
-    overview, and the last section, which is Robin's. */}
+    site's own components, live. */}
 
-Every few years I tear my website down and build it again. Nothing is broken when I do. It's the one project where nobody hands me a brief, so it's where I try new designs and challenge myself all over again: a new layout, a new stack, a new idea of what the site is for.
+Every few years I tear my website down and build it again. Nothing is broken when I do. It's the one project where nobody hands me a brief, so it's where I try new designs and challenge myself all over again: a new layout, a new stack, a new idea of what the site is for. The first one went online about ten years ago, on iamrobin.de and still in German. Each version since shows who I was at the time. One was barely more than a business card. Another kept growing until it got too busy.
 
-### Four versions so far
-
-- **v1, 2022.** Built on Next.js, with my reading list and photos coming from Notion. You got around with a command bar.
-- **v2, 2023.** A new layout with the navigation in a sidebar, and a theme switcher, because I couldn't decide between a blue and a grey background.
-- **v3, 2024.** Rebuilt on Astro. Over time it got a digital garden straight from my Obsidian vault, a blog, a photo a day for a year, and postcards from visitors.
-- **v4, 2026.** This one. It's made of paper.
-
-{/* v1 to v3 are mocks until the real screenshots are in. */}
 <Slider
     label="My website, version by version"
+    priority
     items={[
-        { image: v1, alt: "Mock of version 1: a dark page with a command bar in the middle.", label: "v1 · 2022", caption: "Next.js and Notion. A command bar to get around." },
-        { image: v2, alt: "Mock of version 2: a blue page with the navigation in a sidebar.", label: "v2 · 2023", caption: "The navigation moves into a sidebar. Blue or grey, you pick." },
-        { image: v3, alt: "Mock of version 3: a light page with colourful note cards.", label: "v3 · 2024", caption: "Astro, a digital garden, a blog, a photo a day, postcards." },
         { image: v4, alt: "The homepage of version 4: a small black robin above the headline Hey I am Robin Spielmann.", label: "v4 · 2026", caption: "This one. It's made of paper." },
+        { image: v3, alt: "Version 3: a pale grey page with the headline Hey, I am Robin Spielmann, a Design Engineer at the intersection of code, design and art, with colourful icons and a navigation with garden, blog, postcards and photos.", label: "v3 · 2024", caption: "Astro, a digital garden, a blog, a photo a day, postcards." },
+        { image: v2, alt: "Version 2 in blue: the navigation in a sidebar on a bright blue background, the intro and the latest projects on a white card.", label: "v2 · 2023", caption: "The navigation moves into a sidebar. Blue or grey, you pick." },
+        { image: v1, alt: "Version 1: a light page with a robin drawing, the name Robin Spielmann circled by hand, and a short intro.", label: "v1 · 2022", caption: "Next.js and Notion. A command bar to get around." },
+        { image: before2019, alt: "iamrob.in in 2019: a white page with Robin Spielmann, Frontend Developer and three links in IBM Plex Mono.", label: "2019", caption: "A business card. A name, a job, three links." },
+        { image: before2017, alt: "iamrobin.de in 2017: a dark page with a large faded R behind the words Hallo! Ich bin Robin. Designer, Coder und Macher.", label: "2017", caption: "A big R, and already a dark mode switch." },
     ]}
 />
 
-### Paper and pen
+Along the way, a few of these versions got picked up by galleries, showcases and newsletters.
 
-I love paper. Notebooks, index cards, a good pen, the feel of a page under my hand. With v4 I wanted that analog side to come through much more strongly.
+<Mentions
+    names={[
+        "minimal.gallery",
+        "navbar.gallery",
+        "bestwebsite.gallery",
+        "personalsit.es",
+        "piccalil.li",
+        "Designer Daily Report",
+        "heydesigner.com",
+        "curated.design",
+        "collected.li",
+        "internetphonebook.net",
+    ]}
+/>
 
-So every section sits on its own paper stock: sand for work, clay for projects, periwinkle for the blog, lilac for the shelf. The tinted stocks share one lightness and one chroma. Only the hue moves, so no section shouts louder than another. Cards and wells aren't separate colours either. They're mixed from whatever paper they land on, so a new section costs me exactly one hex value.
+### This time: analog, but simple
 
-<PaperStocksFigure />
+v4, the one you're on now, is about paper. I love it: notebooks, index cards, a good pen. I wanted that to come through, but quietly. So the site is made of paper, and it behaves like it.
 
-The paper has grain. Highlights look like they were made with a felt-tip, and handwriting frays a little at the edges. Notes are index cards. A blog post is a sheet of writing paper with a margin, and a case study like this one is a fact sheet. Both lie on the paper of their section, so you always know where you are.
+<DetailGrid>
+    <Detail label="Paper" caption="Every section has its own stock. One lightness, one chroma: only the hue moves.">
+        <PaperStocksFigure />
+    </Detail>
+    <Detail label="Analog" caption="Filters let the type bleed and fray like ink, and the paper has a grain. Drag to compare.">
+        <AnalogFigure />
+    </Detail>
+    <Detail label="Sheets" caption="A post, a note or a case study slides up over its page like a sheet on a desk.">
+        <SheetFigure />
+    </Detail>
+</DetailGrid>
 
-### Details that make you smile
+### Small things to find
 
-The part I enjoy most is the small stuff nobody asked for. Things that are only there so someone smiles when they find them.
+The part I enjoy most is the small stuff nobody asked for. It's only there so someone smiles when they find it.
 
-The robin is the logo, and it has moods. It blinks, and its eyes follow your pointer. Rush at it and it startles. Come closer slowly and it looks up at you. Click it and it gets cross. Drop it a crumb and it hops over, picks it up and falls in love. Here is all of it, one move at a time.
+<DetailGrid>
+    <Detail label="The robin" caption="The logo has moods. Rush at it, click it, or drop it a crumb.">
+        <RobinFigure />
+    </Detail>
+    <Detail label="Book spines" caption="Designed at build time from each book's own data. Click one and it turns.">
+        <ShelfFigure />
+    </Detail>
+    <Detail label="Postcards" caption="Every card gets a stamp, and the postmark lands a little crooked.">
+        <PostcardsFigure />
+    </Detail>
+</DetailGrid>
 
-<RobinFigure />
+### Many drafts, few keepers
 
-The books on my shelf get spines that look like real ones. Each spine is designed at build time from data I already have: title, author, page count and a colour taken from the cover. There are eight layouts, modelled on spines you'd find on an actual shelf, and a book keeps its layout from one build to the next. German titles read bottom to top and English ones top to bottom, the way they're printed. Click one and it turns to show its cover.
+This is the first version I built with AI as a prototyping tool. Not to make the site for me, but to try ideas fast: a draft now takes minutes instead of an evening, so I make lots of them and keep few. They all end up in a lab, a part of the site only my machine sees, where I compare them on the real content and decide by looking.
 
-<ShelfFigure />
-
-Visitors can send me a postcard. Each one gets a stamp, and the postmark lands a little crooked, in a different spot every time. A map shows where they were sent from. I read every card before it goes up.
-
-<PostcardsFigure />
-
-And when you open a post, a note or a case study, it slides up over the page you came from, like a sheet laid down on a desk. Close it and it drops away again.
-
-### Small loops
-
-I don't design this site in one go. I work in small loops: try something on the real content, look at it, keep what works and throw away the rest. Drafts are cheap to make these days, so I make a lot of them and keep few.
-
-The place for that is a lab, a part of the site that only runs on my machine. It lists every design token and every component, more than 60 of them, with live previews. And it holds the experiments: a few directions side by side, on the real pages with the real content, with switches to compare them.
-
-![The page transitions experiment: the homepage in a frame, next to a list of seven drafts.](../../assets/projects/personal-website/lab-transitions.webp)
-
-Page transitions are a good example. Every section has its own paper, so I thought a new page could lie down on the old one like a fresh sheet. I built seven drafts in the lab and tried three of them on the real site. It was too much. Every click pulled your eye away from the content. So it went, everywhere except the one place where it means something: a post, a note or a case study really is a sheet lying on top of a page.
-
-![The detail sheets experiment: a blog post lying on the blog's paper, next to the options and the decisions so far.](../../assets/projects/personal-website/lab-sheets.webp)
-
-Those sheets went through the same loop, one question at a time. Neutral paper or tinted? Should a post and a case study look the same? How much paper is enough before it gets kitschy? Each question got a switch, and I decided by looking. Even the close button got its own experiment, four looks in three places, until a dotted ring in the corner won.
+<Slider
+    label="My website's lab, experiment by experiment"
+    items={[
+        { image: labOverview, alt: "The lab's overview: a sidebar with references and experiments, and a list of them, from design tokens and components to analog ink and featured projects.", label: "The lab", caption: "Every token and more than 70 components, with live previews. And the experiments, side by side." },
+        { image: labTransitions, alt: "The page transitions experiment: the homepage in a frame, next to a list of seven drafts.", label: "Page transitions", caption: "Seven drafts, three tried on the real site, one kept: only sheets slide." },
+        { image: labSheets, alt: "The detail sheets experiment: a blog post lying on the blog's paper, next to the options and the decisions so far.", label: "Detail sheets", caption: "One switch per question. Neutral or tinted, how much paper, which close button." },
+        { image: labDrafts, alt: "Five drafts of the two sections above, side by side: one after another, in grey wells, in a slider, open, and between dotted rules.", label: "This page", caption: "The two sections above went through five layouts before the dotted rules won." },
+    ]}
+/>
 
 ### Under the hood
 
@@ -94,6 +118,6 @@ The site is static wherever it can be, and I only reach for client-side JavaScri
 
 Books, series, notes and blog posts come straight from the Obsidian vault I use every day. A script exports them once a day, and the site reads the result through Astro's content collections. If I finish a book on Sunday, it's on the shelf by Monday, and I never opened the website. Bookmarks come from a linkding I host myself. If it's down during a deploy, the site ships the last good copy instead of an empty page.
 
-### What I'd still change
+### What's next
 
-*Robin, this one is yours: one honest paragraph on what's unfinished, what annoys you, or what comes next.*
+Not building v5. That's the hard part. Every few years the itch comes back, and I already catch myself sketching. This time I want to stay, fix what bugs me, and let v4 grow without getting busy.

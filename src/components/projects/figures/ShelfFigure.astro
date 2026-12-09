@@ -1,8 +1,9 @@
 ---
 /* Hallmark · component: shelf figure · genre: editorial · theme: site tokens
  * states: default · hover · focus · open
- * A few books from my shelf, the real spines: four spine out and one turned
- * to its cover, as if just pulled out. The turned one is Refactoring UI, a
+ * A few books from my shelf, the real spines: a row spine out and one turned
+ * to its cover, as if just pulled out. Picked for range: thin and thick,
+ * German titles that read bottom to top next to English ones top to bottom. The turned one is Refactoring UI, a
  * design book written for developers. Click any book and it turns; the one
  * that was open turns back, like on /books.
  */
@@ -12,11 +13,15 @@ import { getShelfYears } from "../../../utils/books";
 
 const OPEN = "Refactoring UI";
 const TITLES = [
+    "Kummer aller Art",
     "Steal Like an Artist",
     "Speculative Everything",
+    "Digital Minimalism",
     OPEN,
     "Show Your Work!",
+    "Vom Ende der Einsamkeit",
     "Station Eleven",
+    "The Fellowship of the Ring",
 ];
 
 const books = (await getShelfYears()).flatMap((year) => year.books);
@@ -27,31 +32,33 @@ const row = TITLES.map((start) => books.find((book) => book.title.startsWith(sta
 
 {
     row.length > 0 && (
-        <CaseFigure label="Five books from my shelf: four spine out, and Refactoring UI turned to its cover">
-            <div class="shelf-figure">
-                <ul class="shelf">
-                    {row.map((book) => (
-                        <BookSpine book={book} open={book.title.startsWith(OPEN)} />
-                    ))}
-                </ul>
+        <CaseFigure label={`${row.length} books from my shelf: ${row.length - 1} spine out, and Refactoring UI turned to its cover`}>
+            <div class="shelf-frame">
+                <div class="shelf-figure">
+                    <ul class="shelf">
+                        {row.map((book) => (
+                            <BookSpine book={book} open={book.title.startsWith(OPEN)} />
+                        ))}
+                    </ul>
+                </div>
             </div>
         </CaseFigure>
     )
 }
 
 <style>
-    /* Every book's size is a fraction of --shelf-h (see utils/books.ts). */
-    /* Safe: on a narrow screen the row starts at the edge instead of being
-       pushed past it on both sides. */
+    /* Every book's size is a fraction of --shelf-h (see utils/books.ts).
+       The row is about 2.7 times as wide as it is high, so the shelf grows
+       up to 16rem and shrinks with the width it has: the whole row always
+       fits. Safe: if it ever doesn't, the row starts at the edge instead of
+       being pushed past it on both sides. */
+    .shelf-frame {
+        container-type: inline-size;
+    }
     .shelf-figure {
-        --shelf-h: 13rem;
+        --shelf-h: min(16rem, 100cqi / 2.75);
         display: flex;
         justify-content: safe center;
-    }
-    @media (min-width: 40rem) {
-        .shelf-figure {
-            --shelf-h: 16rem;
-        }
     }
     /* As on /books: the books stand on one line, a hair apart. The padding
        is room for the focus ring. */
