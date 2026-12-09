@@ -1,0 +1,199 @@
+---
+/* Hallmark · component: sheet figure · genre: editorial · theme: site tokens
+ * states: default · reduced motion
+ * A post, a note or a case study lies on the page it came from. A small
+ * page on the projects' paper: its list fades and the paper turns to Blank
+ * while a neutral sheet slides up over it; it rests, and drops away again
+ * as the paper comes back. The same curves as SheetTransitions: up 700ms
+ * with no overshoot, down 550ms, the colour on the sheet's curve.
+ *
+ * Plain CSS on a loop, no script. With reduced motion the sheet just lies
+ * there.
+ */
+import CaseFigure from "./CaseFigure.astro";
+import { papers, sheetPaper } from "../../../utils/paper";
+
+const style = `--ground: ${papers.projects.hex}; --blank: ${papers.home.hex}; --sheet: ${sheetPaper.hex}`;
+---
+
+<CaseFigure label="A case study sliding up over the projects page, like a sheet laid on a desk">
+    <div class="desk analog-grain" style={style} aria-hidden="true">
+        <div class="list">
+            <span class="title"></span>
+            {[0, 1, 2, 3].map(() => (
+                <span class="row"><span class="thumb"></span><span class="lines"><span></span><span></span></span></span>
+            ))}
+        </div>
+        <div class="sheet analog-grain">
+            <span class="x"></span>
+            <span class="heading"></span>
+            <span class="text"></span>
+            <span class="text"></span>
+            <span class="text"></span>
+            <span class="text short"></span>
+            <span class="gap"></span>
+            <span class="text"></span>
+            <span class="text"></span>
+            <span class="text short"></span>
+        </div>
+    </div>
+</CaseFigure>
+
+<style>
+    .desk {
+        --line: color-mix(in oklch, var(--color-ink) 14%, transparent);
+        position: relative;
+        aspect-ratio: 16 / 10;
+        overflow: hidden;
+        border-radius: 0.5rem;
+        background-color: var(--ground);
+        animation: ground 6s infinite;
+        box-shadow: 0 0 0 1px color-mix(in oklch, var(--color-ink) 9%, transparent);
+    }
+
+    /* The page underneath: a heading and four teaser rows. */
+    .list {
+        position: absolute;
+        inset: 9% 16% auto;
+        display: grid;
+        gap: 0.8rem;
+        animation: list 6s infinite;
+    }
+    .title {
+        inline-size: 30%;
+        block-size: 0.9rem;
+        margin-block-end: 0.4rem;
+        border-radius: 0.2rem;
+        background: color-mix(in oklch, var(--color-ink) 70%, transparent);
+    }
+    .row {
+        display: flex;
+        gap: 0.75rem;
+        align-items: center;
+    }
+    .thumb {
+        flex: 0 0 auto;
+        inline-size: 12%;
+        aspect-ratio: 4 / 3;
+        border-radius: 0.2rem;
+        background: var(--line);
+    }
+    .lines {
+        display: grid;
+        flex: 1;
+        gap: 0.35rem;
+    }
+    .lines span,
+    .text {
+        block-size: 0.4rem;
+        border-radius: 999px;
+        background: var(--line);
+    }
+    .lines span:last-child {
+        inline-size: 60%;
+    }
+
+    /* The sheet: neutral paper, wider than the list, the X in its corner. */
+    .sheet {
+        position: absolute;
+        inset: 6% 8% -4%;
+        display: grid;
+        align-content: start;
+        gap: 0.55rem;
+        padding: 9% 12% 0;
+        border-radius: 0.3rem 0.3rem 0 0;
+        background-color: var(--sheet);
+        box-shadow:
+            0 0 0 1px color-mix(in oklch, var(--color-ink) 9%, transparent),
+            0 0.75rem 1.5rem -0.75rem color-mix(in oklch, var(--color-ink) 30%, transparent);
+        animation: sheet 6s infinite;
+    }
+    .x {
+        position: absolute;
+        inset-block-start: 5%;
+        inset-inline-end: 3.5%;
+        inline-size: 1.1rem;
+        aspect-ratio: 1;
+        border: 1px dotted color-mix(in oklch, var(--color-ink) 40%, transparent);
+        border-radius: 50%;
+    }
+    .heading {
+        inline-size: 45%;
+        block-size: 1rem;
+        margin-block-end: 0.3rem;
+        border-radius: 0.2rem;
+        background: color-mix(in oklch, var(--color-ink) 80%, transparent);
+    }
+    /* A paragraph break. */
+    .gap {
+        block-size: 0.4rem;
+    }
+    .short {
+        inline-size: 55%;
+    }
+
+    /* 6s: up (0.7s), rest, down (0.55s), the page alone for a moment. */
+    @keyframes sheet {
+        0%,
+        8% {
+            translate: 0 105%;
+            animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        20%,
+        72% {
+            translate: 0 0;
+            animation-timing-function: cubic-bezier(0.55, 0, 0.75, 0);
+        }
+        81%,
+        100% {
+            translate: 0 105%;
+        }
+    }
+    /* The paper turns to Blank as the sheet comes up, on the sheet's curve,
+       and back as it drops. */
+    @keyframes ground {
+        0%,
+        8% {
+            background-color: var(--ground);
+            animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        20%,
+        72% {
+            background-color: var(--blank);
+            animation-timing-function: cubic-bezier(0.55, 0, 0.75, 0);
+        }
+        81%,
+        100% {
+            background-color: var(--ground);
+        }
+    }
+    /* The page fades to its bare paper under the sheet, and comes back. */
+    @keyframes list {
+        0%,
+        8% {
+            opacity: 1;
+        }
+        16%,
+        76% {
+            opacity: 0;
+        }
+        84%,
+        100% {
+            opacity: 1;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .desk,
+        .sheet,
+        .list {
+            animation: none;
+        }
+        .desk {
+            background-color: var(--blank);
+        }
+        .list {
+            opacity: 0;
+        }
+    }
+</style>

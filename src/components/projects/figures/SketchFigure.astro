@@ -1,0 +1,34 @@
+---
+/* Hallmark · component: sketch figure · genre: editorial · theme: site tokens
+ * A hand-drawn sketch in a case study's <Detail>: a static SVG, inlined so
+ * its lines take the page's ink (currentColor) and its labels my handwriting
+ * (--font-decorative). No frame, no ground: it's drawn on the sheet itself.
+ *
+ *   import split from "../../assets/projects/matchprint/rules/split.svg?raw";
+ *   <SketchFigure svg={split} label="…" />
+ */
+import CaseFigure from "./CaseFigure.astro";
+
+interface Props {
+    /** The SVG's markup, imported with `?raw`. */
+    svg: string;
+    /** What the sketch shows, for screen readers. */
+    label: string;
+}
+const { svg, label } = Astro.props;
+---
+
+<CaseFigure label={label}>
+    <div class="sketch" role="img" aria-label={label} set:html={svg} />
+</CaseFigure>
+
+<style>
+    .sketch {
+        color: var(--color-ink);
+    }
+    .sketch :global(svg) {
+        display: block;
+        inline-size: 100%;
+        block-size: auto;
+    }
+</style>

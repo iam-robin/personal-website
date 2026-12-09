@@ -1,22 +1,37 @@
 ---
 /* Hallmark · component: postcards figure · genre: editorial · theme: site tokens
- * The two newest postcards from my guestbook, laid over each other like on a
- * table, with their own stamps, postmarks and handwriting.
+ * The newest postcards from my guestbook, spread out on a table, each with
+ * its own stamp, postmark and handwriting. Small and fanned from the left:
+ * every card covers only the address half of the one before, so each
+ * message stays readable, and the newest lies on top and shows whole.
+ *
+ * Below 640px the cards switch to their tall phone layout, which doesn't
+ * fan, so there only the two newest lie on top of each other.
  */
 import CaseFigure from "./CaseFigure.astro";
 import PostcardItem from "../../postcards/PostcardItem.astro";
 import { getPublishedPostcards, toPostcardProps } from "../../../utils/postcards";
 
-const cards = (await getPublishedPostcards()).slice(0, 2);
+/* Oldest first, so the newest lands on top of the pile. */
+const cards = (await getPublishedPostcards()).slice(0, 2).reverse();
+/* Each card is this wide, and the rest of the row is shared out as steps. */
+const width = 58;
+const step = cards.length > 1 ? (100 - width) / (cards.length - 1) : 0;
+/* Lighter than the sheet they lie on, so their edges show, and not quite
+   the same as each other: a warm ivory below, a near-white on top. The
+   cards on /postcards keep their own paper. */
+const papers = ["#FFFBF1", "#FEFEFB"];
+/* A little up and down, so they don't lie in a ruled line. */
+const drops = [0, 2];
 ---
 
 {
     cards.length > 0 && (
-        <CaseFigure label="The two newest postcards visitors sent me">
-            <div class="pair">
-                {cards.map((card) => (
-                    <div class="slot">
-                        <PostcardItem {...toPostcardProps(card)} />
+        <CaseFigure label={`The ${cards.length} newest postcards visitors sent me, spread out on a table`}>
+            <div class="spread" style={`--card-w: ${width}%`}>
+                {cards.map((card, index) => (
+                    <div class="slot" style={`--x: ${(index * step).toFixed(2)}%; --drop: ${drops[index]}rem`}>
+                        <PostcardItem {...toPostcardProps(card)} paperColor={papers[index % papers.length]} />
                     </div>
                 ))}
             </div>
@@ -25,26 +40,35 @@ const cards = (await getPublishedPostcards()).slice(0, 2);
 }
 
 <style>
-    /* Stacked on a phone; side by side and overlapping once there's room. */
-    .pair {
+    /* Phone: the first two, stacked and overlapping, as the cards are tall. */
+    .spread {
         display: grid;
         grid-template-columns: repeat(12, minmax(0, 1fr));
     }
     .slot {
         grid-column: 1 / -2;
     }
-    .slot + .slot {
+    .slot:last-child {
         grid-column: 2 / -1;
         margin-block-start: -1.5rem;
     }
+    .slot:nth-last-child(n + 3) {
+        display: none;
+    }
+
+    /* From 640px: all of them in one cell, each moved along by its step. */
     @media (min-width: 40rem) {
-        .slot {
-            grid-row: 1;
-            grid-column: 1 / 9;
+        .spread {
+            grid-template-columns: minmax(0, 1fr);
         }
-        .slot + .slot {
-            grid-column: 5 / -1;
-            margin-block-start: 18%;
+        .slot,
+        .slot:last-child,
+        .slot:nth-last-child(n + 3) {
+            display: block;
+            grid-area: 1 / 1;
+            inline-size: var(--card-w);
+            margin-block-start: var(--drop);
+            margin-inline-start: var(--x);
         }
     }
 </style>

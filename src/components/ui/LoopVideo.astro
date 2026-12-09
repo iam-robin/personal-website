@@ -1,0 +1,173 @@
+---
+/* Hallmark · component: loop video · genre: editorial · theme: site tokens
+ * states: playing · paused (by hand) · paused (off screen) · reduced motion
+ *
+ * A short silent loop: for what a still can't show, like a transition or a
+ * flipbook. Used by <CaseVideo> in case studies and by <Slider> for a slide
+ * that moves. The frame around it (rounding, hairline) belongs to whoever
+ * places it; style `.loop-video-media` from there.
+ *
+ * It plays while it's on screen and stops when it leaves. One button pauses
+ * it for good (WCAG 2.2.2), and with reduced motion it waits on its poster
+ * until someone presses play. Without JavaScript the browser's own controls
+ * stay, so the poster shows and it plays on request.
+ */
+import type { ImageMetadata } from "astro";
+import { getImage } from "astro:assets";
+import { Icon } from "astro-icon/components";
+
+interface Props {
+    /** An imported .mp4 (H.264). */
+    src: string;
+    /** The frame shown before it plays and with reduced motion. */
+    poster: ImageMetadata;
+    /** What happens in the loop, for screen readers. */
+    label: string;
+    class?: string;
+}
+const { src, poster, label, class: className } = Astro.props;
+const still = await getImage({ src: poster, width: Math.min(poster.width, 1344), format: "webp" });
+---
+
+<div class:list={["loop-video", className]} data-loop-video>
+    <video
+        class="loop-video-media"
+        width={poster.width}
+        height={poster.height}
+        poster={still.src}
+        aria-label={label}
+        muted
+        loop
+        playsinline
+        preload="none"
+        controls
+    >
+        <source src={src} type="video/mp4" />
+    </video>
+    <button type="button" class="loop-video-toggle" aria-label="Pause" data-loop-video-toggle hidden>
+        <Icon name="ph:pause-fill" size={14} class="icon-pause" />
+        <Icon name="ph:play-fill" size={14} class="icon-play" />
+    </button>
+</div>
+
+<style>
+    .loop-video {
+        position: relative;
+    }
+    .loop-video-media {
+        display: block;
+        inline-size: 100%;
+        block-size: auto;
+    }
+
+    /* A small paper disc in the corner, in the close button's style. */
+    .loop-video-toggle {
+        position: absolute;
+        inset-block-end: 0.625rem;
+        inset-inline-end: 0.625rem;
+        display: grid;
+        place-items: center;
+        inline-size: 2rem;
+        block-size: 2rem;
+        border-radius: 50%;
+        background: color-mix(in oklch, var(--paper, #fff) 88%, transparent);
+        outline: 1px solid color-mix(in oklch, var(--color-ink) 12%, transparent);
+        color: var(--color-ink);
+        cursor: pointer;
+        transition:
+            opacity 150ms ease-out,
+            scale 150ms ease-out;
+    }
+    /* The tap target is bigger than the disc. */
+    .loop-video-toggle::after {
+        content: "";
+        position: absolute;
+        inset: -0.375rem;
+    }
+    .loop-video-toggle[hidden] {
+        display: none;
+    }
+    .loop-video-toggle:focus-visible {
+        outline: 2px solid var(--color-ink);
+        outline-offset: 2px;
+    }
+    .loop-video-toggle:active {
+        scale: 0.92;
+    }
+    .loop-video-toggle .icon-play,
+    .loop-video.is-paused .loop-video-toggle .icon-pause {
+        display: none;
+    }
+    .loop-video.is-paused .loop-video-toggle .icon-play {
+        display: block;
+    }
+
+    /* While it plays, the button only shows on hover or focus. Paused, it
+       stays, so it's clear there's more to see. */
+    @media (hover: hover) and (pointer: fine) {
+        .loop-video:not(.is-paused) .loop-video-toggle:not(:focus-visible) {
+            opacity: 0;
+        }
+        .loop-video:hover .loop-video-toggle {
+            opacity: 1 !important;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .loop-video-toggle {
+            transition: none;
+        }
+        .loop-video-toggle:active {
+            scale: 1;
+        }
+    }
+</style>
+
+<script>
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+
+    for (const root of document.querySelectorAll<HTMLElement>("[data-loop-video]")) {
+        const video = root.querySelector("video");
+        const toggle = root.querySelector<HTMLButtonElement>("[data-loop-video-toggle]");
+        if (!video || !toggle) continue;
+
+        // With JavaScript, our button instead of the browser's controls.
+        video.controls = false;
+        toggle.hidden = false;
+
+        /* Paused by hand, it stays paused, wherever it scrolls. Reduced
+           motion counts as paused until someone presses play. */
+        let held = reduced.matches;
+        let visible = false;
+
+        const show = (paused: boolean) => {
+            root.classList.toggle("is-paused", paused);
+            toggle.setAttribute("aria-label", paused ? "Play" : "Pause");
+        };
+        const sync = () => {
+            if (visible && !held) {
+                video.preload = "auto";
+                video.play().catch(() => show(true));
+            } else {
+                video.pause();
+            }
+        };
+        video.addEventListener("play", () => show(false));
+        video.addEventListener("pause", () => show(true));
+        show(true);
+
+        toggle.addEventListener("click", () => {
+            held = !held;
+            sync();
+        });
+
+        // Half in view counts: in a slider, that's the slide you're on.
+        new IntersectionObserver(
+            ([entry]) => {
+                visible = entry.isIntersecting;
+                sync();
+            },
+            { threshold: 0.5 },
+        ).observe(video);
+    }
+</script>

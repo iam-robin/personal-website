@@ -2,7 +2,8 @@
 /* Hallmark · component: project list · genre: editorial
  * states: default · hover · focus · active · draft
  * Built like my blog teaser rows, so the text lists read as one family:
- * year, title, one line, and an arrow for internal or external.
+ * year, title, one line, and an arrow for internal or external. A description
+ * written in two lines (a case study's subtitle) shows its first one here.
  * A row opens the case study if the project has one, otherwise the live thing.
  * Drafts (only passed in `astro dev`) stay in the list, quieter, with a "Soon".
  */
@@ -46,7 +47,7 @@ const linkAttributes = (link: ReturnType<typeof getProjectLink>): Record<string,
                         <span class="shrink-0 whitespace-nowrap text-xs text-ink-muted sm:w-28 sm:pt-px sm:text-sm">{project.data.year}</span>
                         <span class="flex min-w-0 flex-1 flex-col gap-1 @min-[48rem]:flex-row @min-[48rem]:items-baseline @min-[48rem]:gap-4">
                             <span class:list={["ink-row-title text-base leading-snug @min-[48rem]:shrink-0", alignDescriptions && "@min-[48rem]:w-64"]}>{project.data.title}</span>
-                            <span class="text-sm leading-snug text-ink-muted">{project.data.description}</span>
+                            <span class="text-sm leading-snug text-ink-muted">{project.data.description.split("\n")[0]}</span>
                         </span>
                     </span>
                     {draft ? (

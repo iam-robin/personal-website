@@ -1,0 +1,46 @@
+---
+/* Hallmark · component: case image · genre: editorial · theme: site tokens
+ * A picture in a case study's <Detail>, as a figure: optimised by
+ * astro:assets, with the rounding and hairline every picture in a case
+ * study has. For what can't be shown live, like a project that runs
+ * somewhere else.
+ */
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import CaseFigure from "./CaseFigure.astro";
+
+interface Props {
+    src: ImageMetadata;
+    alt: string;
+    /** A cut-out object on a transparent ground (a framed picture): no
+        hairline, no rounding. */
+    bare?: boolean;
+}
+const { src, alt, bare = false } = Astro.props;
+---
+
+<CaseFigure label={alt}>
+    <Image
+        src={src}
+        alt={alt}
+        widths={[480, 768, 1344]}
+        sizes="(min-width: 44.5rem) 42rem, 100vw"
+        loading="lazy"
+        class:list={["case-image", bare && "is-bare"]}
+    />
+</CaseFigure>
+
+<style>
+    .case-image {
+        display: block;
+        inline-size: 100%;
+        block-size: auto;
+        border-radius: 0.5rem;
+        outline: 1px solid color-mix(in oklch, var(--color-ink) 10%, transparent);
+        outline-offset: -1px;
+    }
+    .case-image.is-bare {
+        border-radius: 0;
+        outline: 0;
+    }
+</style>

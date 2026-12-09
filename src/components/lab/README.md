@@ -4,7 +4,7 @@ Open `/lab` for an overview of the site's references.
 
 - `/lab/tokens`: design-token reference.
 - `/lab/components`: component inventory and previews.
-- `/lab/analog`: experiment with ink and paper effects on real components.
+- `/lab/analog`: every ink and paper effect, on the real components, switchable on and off.
 
 All lab pages use `src/layouts/LabLayout.astro` for their header, sticky
 navigation, page title, content margins and footer. Destinations and their

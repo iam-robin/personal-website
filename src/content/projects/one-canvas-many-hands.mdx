@@ -1,0 +1,103 @@
+---
+title: "one canvas, many hands"
+description: "A slow collaborative painting.\nEveryone gets one stroke a day."
+tags: ["Collaborative art", "Website"]
+year: "2026"
+order: 3
+featured: 2
+role: "Idea, design and build"
+stack: ["React", "Fastify", "SQLite"]
+cover: ../../assets/projects/one-canvas-many-hands/easel.webp
+coverAlt: "The start screen of one canvas, many hands: the current canvas, Winter wonderland, on a drawn easel, next to the button add your stroke."
+externalUrl: "https://www.onecanvasmanyhands.com/"
+draft: false
+---
+
+import Slider from "../../components/ui/Slider.astro";
+import DetailGrid from "../../components/projects/DetailGrid.astro";
+import Detail from "../../components/projects/Detail.astro";
+import CaseImage from "../../components/projects/figures/CaseImage.astro";
+import CaseVideo from "../../components/projects/figures/CaseVideo.astro";
+import arrival from "../../assets/projects/one-canvas-many-hands/motion/arrival.mp4";
+import arrivalPoster from "../../assets/projects/one-canvas-many-hands/motion/arrival-poster.webp";
+import stroke from "../../assets/projects/one-canvas-many-hands/motion/stroke.mp4";
+import strokePoster from "../../assets/projects/one-canvas-many-hands/motion/stroke-poster.webp";
+import frameCss from "../../assets/projects/one-canvas-many-hands/frame-css.webp";
+import sunset from "../../assets/projects/one-canvas-many-hands/canvases/sunset.webp";
+import autumnForest from "../../assets/projects/one-canvas-many-hands/canvases/autumn-forest.webp";
+import chessboard from "../../assets/projects/one-canvas-many-hands/canvases/chessboard.webp";
+import rainFall from "../../assets/projects/one-canvas-many-hands/canvases/rain-fall.webp";
+import starryNight from "../../assets/projects/one-canvas-many-hands/canvases/starry-night.webp";
+import waterLilies from "../../assets/projects/one-canvas-many-hands/canvases/water-lilies.webp";
+import birchForest from "../../assets/projects/one-canvas-many-hands/canvases/birch-forest.webp";
+import monaLisa from "../../assets/projects/one-canvas-many-hands/canvases/mona-lisa.webp";
+import deepOcean from "../../assets/projects/one-canvas-many-hands/canvases/deep-ocean.webp";
+import flowerField from "../../assets/projects/one-canvas-many-hands/canvases/flower-field.webp";
+
+{/* DRAFT, first pass, written from Robin's answers. Numbers from the live
+    API on 8 December 2026: 10 finished canvases with 2,952 strokes, and
+    Winter wonderland at 205 of 266. Recommended colours arrived on
+    13 October 2026 (commit "add recommended colors").
+    The two loops in "One stroke a day" were recorded on a local copy with
+    Flower Field made active again, back at its first 77 strokes
+    (about 30%). */}
+
+We keep drifting apart, and the internet makes it easier, not harder. I liked the idea of bringing people back together, and the best way I know is to make something with each other. So I built a painting that only works if lots of strangers paint it. When a canvas is full, it goes up in the gallery and a new one starts.
+
+In its first three months, people finished ten canvases, with almost 3,000 strokes between them.
+
+<Slider
+    label="The finished canvases in their frames, newest first"
+    aspect="1 / 1"
+    slideWidth="62%"
+    bare
+    items={[
+        { image: sunset, alt: "Sunset, in a light oak frame with a pale mat: bands of orange and yellow across the middle, purple above and below.", label: "Sunset · 352 strokes", caption: "November 2026. Six suggested colours, and a strong pull from the neighbours." },
+        { image: autumnForest, alt: "Autumn Forest, in a wide antique gold frame: a dense field of orange, ochre, brown and green strokes.", label: "Autumn Forest · 324 strokes", caption: "October to November 2026." },
+        { image: chessboard, alt: "Chessboard, small, in a thin black frame with a wide white mat: dark squares in black, light ones in every colour imaginable.", label: "Chessboard · 64 strokes", caption: "Done in two days. Some people played along, some didn't." },
+        { image: rainFall, alt: "Rain Fall, in a pine frame: blue and grey strokes slanting down across the canvas.", label: "Rain Fall · 256 strokes", caption: "The first canvas with suggested colours." },
+        { image: starryNight, alt: "Starry Night, in a satin gold frame with a mat: deep blue strokes with yellow ones scattered through them.", label: "Starry Night · 576 strokes", caption: "The biggest one, 24 by 24. Three weeks." },
+        { image: waterLilies, alt: "Water Lilies, in a dark olive frame with a mat: blues and greens with spots of pink and red.", label: "Water Lilies · 324 strokes", caption: "September 2026." },
+        { image: birchForest, alt: "Birch Forest, in a thin pine frame: a patchwork of greens, whites, reds and blues.", label: "Birch Forest · 256 strokes", caption: "Finished in a single day." },
+        { image: monaLisa, alt: "Mona Lisa, in a wide antique gold frame: a patchwork of browns, greens and pastel colours that doesn't quite add up to a face.", label: "Mona Lisa · 400 strokes", caption: "Everyone painted their own Mona Lisa." },
+        { image: deepOcean, alt: "Deep Ocean, small, in a black frame with a mat: turquoise and teal strokes with patches of yellow, pink and purple.", label: "Deep Ocean · 144 strokes", caption: "September 2026." },
+        { image: flowerField, alt: "Flower Field, in a satin gold frame with a narrow mat: bright strokes in every colour on a blue-green ground.", label: "Flower Field · 256 strokes", caption: "The first canvas, September 2026." },
+    ]}
+/>
+
+### One stroke a day
+
+There's no account and nothing to install. You pick an empty spot, choose a colour, and place your stroke. Then it's done until tomorrow. Once placed, a stroke can't be moved.
+
+<DetailGrid>
+    <Detail label="Arriving" caption="Every visit starts with the painting painting itself, one hand at a time, before it steps onto its easel.">
+        <CaseVideo src={arrival} poster={arrivalPoster} label="Flower Field fills with strokes while a counter runs up to 77 hands, then it turns onto a drawn easel next to its title." />
+    </Detail>
+    <Detail label="One stroke" caption="The easel turns to face you, the painting becomes a grid of free and taken spots, and your stroke goes in.">
+        <CaseVideo src={stroke} poster={strokePoster} label="Add your stroke: the easel turns flat, Flower Field becomes a grid of free and taken spots, one is picked, a suggested mint green chosen, and the stroke placed. The painting returns with: Your stroke is in." />
+    </Detail>
+</DetailGrid>
+
+### How much to help
+
+This was the part I found most interesting. The more freedom people get, the more it's their painting, and the less it looks like anything. The more I guide them, the better the result, and the less it belongs to them.
+
+The first six canvases had no help at all. You got a theme and a colour picker. People painted what they liked, and the theme was more of a mood than a picture. A month in, I added colours that fit the theme, picked for each canvas, and suggestions taken from the strokes around your spot. Nobody has to use them. But it changed what the canvases look like.
+
+The strokes themselves help too, without anyone noticing. Each canvas has a flow field that bends every stroke in one direction: in rings, swirls, or horizontal bands for the sunset. So a finished canvas has a composition of its own, without me telling anyone where to paint. And the paint is wet: a new stroke picks up a little of its neighbours' colour, so the pieces grow into each other instead of sitting side by side.
+
+### A frame for every canvas
+
+A finished canvas doesn't just go into an archive. It gets hung. Each one gets a frame of its own, picked to suit it: wide antique gold for the Mona Lisa, a thin black frame on a big white mat for the chessboard, dark olive for the water lilies.
+
+I make the frames in a small tool I built for it, Frame CSS. Wood, gilt, mats and shadows, all in plain HTML and CSS, no images. The same frame hangs in the gallery and goes out with the Mastodon bot when a canvas is done.
+
+<DetailGrid>
+    <Detail label="Frame CSS" caption="Presets to start from, then every part of the frame on its own: profile, wood, mat, shadow.">
+        <CaseImage src={frameCss} alt="Frame CSS: frame settings with presets like natural oak, fine gilt and white gallery on the left, a framed sample picture on a wall on the right." />
+    </Detail>
+</DetailGrid>
+
+### Under the hood
+
+The site is React on the front and Fastify on a small server, with every stroke stored as a single row in SQLite: where it is, which colour, and when. Its shape is drawn fresh from the canvas's settings each time, by a bristle brush I wrote for it. Strokes arrive live over a WebSocket, so you see other people paint while you watch. A Mastodon bot posts the canvas once a day.

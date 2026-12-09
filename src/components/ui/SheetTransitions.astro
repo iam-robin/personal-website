@@ -22,8 +22,22 @@
  * script below then skips every transition that doesn't involve a sheet, so
  * the rest of the site keeps plain page loads. It has to be inline in <head>:
  * `pagereveal` fires before the first frame, before any module script runs.
+ *
+ * On a sheet page the first frame waits for the whole sheet. A browser may
+ * paint a page before its HTML is all read, and the new side of a view
+ * transition is live: the sheet would set off half built, a title and a few
+ * facts, and grow while it rises. `<link rel="expect" blocking="render">`
+ * holds rendering until <Sheet>'s end marker is parsed. Browsers without
+ * it ignore it.
  */
+interface Props {
+    /** This page is a sheet: wait for all of it before the first frame. */
+    sheet?: boolean;
+}
+const { sheet = false } = Astro.props;
 ---
+
+{sheet && <link rel="expect" href="#sheet-end" blocking="render" />}
 
 <script is:inline>
     (() => {
@@ -53,7 +67,18 @@
                 from === "sheet" ||
                 to === "sheet" ||
                 (from === "notes" && to === "notes");
-            if (keep) return;
+            if (keep) {
+                // Open and close get their own curves for the ground (see
+                // below); sheet → sheet and notes → notes keep the default.
+                const type =
+                    from !== "sheet" && to === "sheet"
+                        ? "sheet-open"
+                        : from === "sheet" && to !== "sheet"
+                          ? "sheet-close"
+                          : null;
+                if (type) event.viewTransition.types?.add(type);
+                return;
+            }
             // Skipping rejects `ready`; nobody waits on it, so it would surface
             // as an unhandled rejection.
             event.viewTransition.ready.catch(() => {});
@@ -115,8 +140,23 @@
     ::view-transition-old(sheet):only-child {
         animation: vt-slide-down 550ms cubic-bezier(0.55, 0, 0.75, 0) both;
     }
+
     html:not(:has([data-vt-sheet]))::view-transition-new(root) {
         animation-delay: 150ms;
+    }
+
+    /* A sheet lies on Blank and its index on the section's paper, so the
+       page under the sheet changes colour. It does so on the sheet's own
+       curve: going up, the ground turns to Blank while the sheet rises and
+       both land together; going down, the section's paper comes back as
+       the sheet drops. Faster, the colour had turned before the sheet
+       arrived. The types come from the script above; a browser without them
+       keeps the plain 400ms fade. */
+    html:active-view-transition-type(sheet-open)::view-transition-new(root) {
+        animation: vt-fade-in 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    html:active-view-transition-type(sheet-close)::view-transition-new(root) {
+        animation: vt-fade-in 550ms cubic-bezier(0.55, 0, 0.75, 0) both;
     }
 
     /* Sheet → sheet (previous/next): a short crossfade, no travel. */

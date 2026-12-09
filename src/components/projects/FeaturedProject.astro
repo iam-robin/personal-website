@@ -5,13 +5,16 @@
  * year · role. It opens the case study if there is one, otherwise the live
  * thing (getFeaturedProjects only passes projects that lead somewhere).
  *
- * The thumbnail is a placeholder for now: a quiet well with the project
- * mark. The real one is still being worked out in /lab/featured-projects;
- * when it's picked, it replaces the `.thumbnail` span and nothing else.
+ * The thumbnail is the project's mark, printed in ink on the page's paper
+ * at build time (utils/projectMarks.ts): a mask over --color-ink, so the
+ * paper shows through and the ink follows the theme. A project without a
+ * mark keeps the quiet well with the cube. Other looks are still being tried
+ * in /lab/featured-projects.
  */
 import type { CollectionEntry } from "astro:content";
 import { Icon } from "astro-icon/components";
 import { getProjectLink } from "../../utils/projects";
+import { getProjectPrint } from "../../utils/projectMarks";
 
 interface Props {
     project: CollectionEntry<"projects">;
@@ -21,6 +24,7 @@ const { title, description, year, role } = project.data;
 const link = getProjectLink(project);
 const external = Boolean(link?.external);
 const meta = [year, role].filter(Boolean).join(" · ");
+const print = await getProjectPrint(project);
 ---
 
 <a
@@ -28,9 +32,17 @@ const meta = [year, role].filter(Boolean).join(" · ");
     class="featured-project group grid content-start gap-4 text-ink"
     {...external && { target: "_blank", rel: "noopener noreferrer" }}
 >
-    <span class="thumbnail grid aspect-4/3 place-items-center rounded-lg border border-dotted border-rule bg-inset text-ink-muted" aria-hidden="true">
-        <Icon name="ph:cube-bold" size={28} class="opacity-50" />
-    </span>
+    {
+        print ? (
+            <span class="thumbnail print" aria-hidden="true">
+                <span class="print-ink" style={`--mask:url(${print.mask})`} />
+            </span>
+        ) : (
+            <span class="thumbnail well grid place-items-center rounded-lg border border-dotted border-rule bg-inset text-ink-muted" aria-hidden="true">
+                <Icon name="ph:cube-bold" size={28} class="opacity-50" />
+            </span>
+        )
+    }
     <span class="grid gap-1">
         <span class="text-md font-bold leading-snug">
             <span class="marker-hover-flow">{title}</span><span class="arrow font-normal text-ink-muted" aria-hidden="true">&nbsp;{external ? "↗" : "→"}</span>
@@ -44,14 +56,27 @@ const meta = [year, role].filter(Boolean).join(" · ");
 <style>
     .featured-project { transition: scale 150ms ease-out; }
     .featured-project:active { scale: 0.995; }
-    .thumbnail { transition: border-color 150ms ease-out; }
-    .featured-project:focus-visible .thumbnail { border-style: solid; border-color: var(--color-ink-muted); }
+    .featured-project:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 0.5rem; border-radius: 0.25rem; }
     .featured-project:focus-visible .arrow { color: var(--color-ink); }
+
+    /* The print's own size (printTreatments: 880 × 587), so the mask isn't stretched. */
+    .thumbnail { display: block; aspect-ratio: 880 / 587; }
+    .print { position: relative; }
+    .print-ink {
+        position: absolute;
+        inset: 0;
+        background: var(--color-ink);
+        mask: var(--mask) center / 100% 100% no-repeat;
+        -webkit-mask: var(--mask) center / 100% 100% no-repeat;
+    }
+
+    .well { transition: border-color 150ms ease-out; }
+    .featured-project:focus-visible .well { border-style: solid; border-color: var(--color-ink-muted); }
     @media (hover: hover) {
-        .featured-project:hover .thumbnail { border-style: solid; border-color: var(--color-ink-muted); }
+        .featured-project:hover .well { border-style: solid; border-color: var(--color-ink-muted); }
         .featured-project:hover .arrow { color: var(--color-ink); }
     }
     @media (prefers-reduced-motion: reduce) {
-        .featured-project, .thumbnail { transition: none; }
+        .featured-project, .well { transition: none; }
     }
 </style>

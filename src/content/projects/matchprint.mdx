@@ -1,0 +1,105 @@
+---
+title: "Matchprint"
+description: "A poster for every World Cup 2026 match."
+tags: ["Data Visualization", "Poster", "Website"]
+year: "2026"
+order: 1
+featured: 3
+role: "Idea, design and build"
+stack: ["Astro", "TypeScript", "SVG"]
+cover: ../../assets/projects/matchprint/cover.webp
+coverAlt: "The Matchprint gallery: the title and intro on the left, the first posters of Group A on the right, Mexico 2, South Africa 0 and South Korea 2, Czechia 1."
+externalUrl: "https://matchprint.info"
+draft: false
+---
+
+import Slider from "../../components/ui/Slider.astro";
+import DetailGrid from "../../components/projects/DetailGrid.astro";
+import Detail from "../../components/projects/Detail.astro";
+import CaseImage from "../../components/projects/figures/CaseImage.astro";
+import final from "../../assets/projects/matchprint/posters/final.webp";
+import uruCpv from "../../assets/projects/matchprint/posters/uru-cpv.webp";
+import jorAlg from "../../assets/projects/matchprint/posters/jor-alg.webp";
+import nzlEgy from "../../assets/projects/matchprint/posters/nzl-egy.webp";
+import civEcu from "../../assets/projects/matchprint/posters/civ-ecu.webp";
+import SketchFigure from "../../components/projects/figures/SketchFigure.astro";
+import ruleSplit from "../../assets/projects/matchprint/rules/split.svg?raw";
+import ruleTilt from "../../assets/projects/matchprint/rules/tilt.svg?raw";
+import ruleStripes from "../../assets/projects/matchprint/rules/stripes.svg?raw";
+import ruleSteps from "../../assets/projects/matchprint/rules/steps.svg?raw";
+import koR16 from "../../assets/projects/matchprint/posters/ko-r16-can-mar.webp";
+import koQf from "../../assets/projects/matchprint/posters/ko-qf-fra-mar.webp";
+import koSf from "../../assets/projects/matchprint/posters/ko-sf-eng-arg.webp";
+import explain from "../../assets/projects/matchprint/explain.webp";
+
+{/* DRAFT, written from Robin's answers. The four group posters are Robin's
+    favourites; the final is from matchprint.info (8 December 2026). The
+    explain view and the knockout posters come from the Matchprint repo at
+    its 16 July 2026 snapshot (semi-finals played). The cover is that local
+    gallery in the order it had until 16 July (groups first, Group A next to
+    the intro), restored in the browser for the screenshot. The four rule
+    sketches are static SVGs drawn with rough.js (from the Matchprint repo)
+    by a one-off script; the numbers in them are the matches' real ones. */}
+
+I love data visualisation, design and football, and most of all the big tournaments. For the 2026 World Cup I wanted something that kept me close to every game and to how the tournament unfolded, and that brought the things I enjoy together. So every one of the 104 matches became a poster. I wrote the rules once, and the match data drew the rest. A new poster appeared after every final whistle.
+
+<Slider
+    label="Four of my favourite posters from the group stage"
+    aspect="2 / 3"
+    slideWidth="46%"
+    items={[
+        { image: uruCpv, alt: "Uruguay 2, Cape Verde 2: a flag in light and dark blue, four wide stripes, tilted toward Uruguay.", label: "URU 2–2 CPV", caption: "A draw, but the flag leans toward Uruguay." },
+        { image: jorAlg, alt: "Jordan 1, Algeria 2: a red and green flag, mostly green, with six stripes and two steps.", label: "JOR 1–2 ALG", caption: "Algeria had the ball almost three quarters of the time." },
+        { image: nzlEgy, alt: "New Zealand 1, Egypt 3: a dark blue and red flag with six stripes and three steps in the red.", label: "NZL 1–3 EGY", caption: "Egypt by two, and it shows." },
+        { image: civEcu, alt: "Ivory Coast 1, Ecuador 0: an orange and blue flag with only a few wide stripes.", label: "CIV 1–0 ECU", caption: "A quiet game, so a quiet flag." },
+    ]}
+/>
+
+### Reading a poster
+
+I took the idea of a flag, stripes and all, which felt right for a World Cup in the United States. The hard part was the balance between design, art and data. Every poster should look good on a wall, but you should still be able to read the game from it. None of the shapes are decoration: each one stands for a real number from the match.
+
+Broken down, each rule does one thing:
+
+<DetailGrid>
+    <Detail label="The split" caption="Possession decides where the flag splits. Jordan had the ball 28% of the time, Algeria 72%." span="half">
+        <SketchFigure svg={ruleSplit} label="A sketch of four striped bars, each split far to the left: a narrow hatched part marked 28%, a wide open part marked 72%." />
+    </Detail>
+    <Detail label="The tilt" caption="Better chances (xG) tilt the dividing line. Uruguay drew 2–2 with Cape Verde, but had 2.3 xG to 0.9, so it leans their way." span="half">
+        <SketchFigure svg={ruleTilt} label="A sketch of four striped bars split near the middle, the dividing line slanting so the hatched side is wider at the top, marked xG 2.3 : 0.9." />
+    </Detail>
+    <Detail label="The stripes" caption="Shots on target decide how many stripes there are. A quiet game gets six, a wild one up to fourteen." span="half">
+        <SketchFigure svg={ruleStripes} label="A sketch of two small flags: one with three wide stripes, marked few shots, and one with seven thin stripes, marked many shots." />
+    </Detail>
+    <Detail label="The steps" caption="The winner's side steps down once for every goal of difference. Egypt beat New Zealand 3–1: two steps." span="half">
+        <SketchFigure svg={ruleSteps} label="A sketch of a flag whose right side is broken into three columns, each a step lower than the one before, marked +2." />
+    </Detail>
+</DetailGrid>
+
+Not everyone wants to decode a poster on their own, so each one can explain itself. Switch on the notes and it gets annotated by hand: which team is which, where the possession splits, why the flag leans.
+
+<DetailGrid>
+    <Detail label="Explain" caption="Hand-drawn notes over the poster, drawn by the same rules that drew the poster.">
+        <CaseImage bare src={explain} alt="The New Zealand–Egypt poster with handwritten notes: possession 44% and 56%, the more intense the game the more stripes there are, better chances tilt the flag toward Egypt, goal difference +2 for Egypt." />
+    </Detail>
+</DetailGrid>
+
+### The knockouts get louder
+
+The further the tournament went, the more each game mattered, so the posters change too. From the round of 16 the background takes the winner's colour. From the semi-finals the posters get a holographic shine and tilt toward your pointer, like a card you'd want to keep.
+
+<Slider
+    label="One poster from each knockout round, from the round of 16 to the final"
+    aspect="2 / 3"
+    slideWidth="46%"
+    items={[
+        { image: koR16, alt: "Canada 0, Morocco 3: a green background, Morocco's colour, behind a red and green flag whose green side steps down three times.", label: "Round of 16 · CAN 0–3 MAR", caption: "From here on, the winner's colour fills the background. Morocco won 3–0, though Canada had slightly better chances." },
+        { image: koQf, alt: "France 2, Morocco 0: a blue background behind a red and blue flag tilted as far as it goes toward France.", label: "Quarter-final · FRA 2–0 MAR", caption: "France had 3.7 xG to Morocco's 0.1. The flag tilts as far as it goes." },
+        { image: koSf, alt: "England 1, Argentina 2: a light blue background with a soft pearly shine behind a blue and light blue flag.", label: "Semi-final · ENG 1–2 ARG", caption: "From the semi-finals on, a holographic shine." },
+        { image: final, alt: "Spain 1, Argentina 0: a red background with a pearly shine behind a red and light-blue flag, tilted hard toward Spain.", label: "Final · ESP 1–0 ARG", caption: "Possession 65–35, xG 1.9 to 0.2, shots 20 to 2." },
+    ]}
+/>
+
+### Under the hood
+
+The match data came from API-Football. During the tournament a job fetched the finished games every six hours and committed them, and every commit started a new deploy. There's no randomness: the same numbers always give the same poster. The site is static Astro, and every poster is a plain SVG you can download, or as a PNG.

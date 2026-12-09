@@ -4,7 +4,8 @@
  *
  * Pictures in a row, one after the other: a slider for posts and case
  * studies. Each slide is a picture with an optional label and caption; the
- * next one peeks in from the right.
+ * next one peeks in from the right. A slide that moves is a <LoopVideo>,
+ * with its picture as the poster: it plays while it's the slide in view.
  *
  * The row runs out to the edges of the sheet it's on (or of the nearest
  * `data-slider-bleed` box), but starts and snaps on the text column's left
@@ -23,11 +24,14 @@
 import { Image } from "astro:assets";
 import type { ImageMetadata } from "astro";
 import { Icon } from "astro-icon/components";
+import LoopVideo from "./LoopVideo.astro";
 import "@blossom-carousel/core/style.css";
 
 export interface SliderItem {
-    /** An imported image, or a URL. */
+    /** An imported image, or a URL. With `video`, the poster. */
     image: ImageMetadata | string;
+    /** An imported .mp4: the slide moves, `image` is its first frame. */
+    video?: string;
     alt: string;
     /** Short, in mono capitals above the caption: "v1 · 2022". */
     label?: string;
@@ -42,16 +46,24 @@ interface Props {
     aspect?: string;
     /** How much of the row one slide takes, so the next can peek in. */
     slideWidth?: string;
+    /** Cut-out objects on a transparent ground (a framed picture): no
+        hairline, no rounding, nothing cropped. */
+    bare?: boolean;
+    /** The slider is in the first view of its page: the first two pictures
+        load right away instead of lazily, so they're there when a sheet
+        slides in. */
+    priority?: boolean;
     class?: string;
 }
 
-const { label, items, aspect = "16 / 10", slideWidth = "85%", class: className } = Astro.props;
+const { label, items, aspect = "16 / 10", slideWidth = "85%", bare = false, priority = false, class: className } = Astro.props;
+const eager = (index: number) => priority && index < 2;
 const total = items.length;
 const pad = (n: number) => String(n).padStart(2, "0");
 ---
 
 <figure
-    class:list={["slider not-prose", className]}
+    class:list={["slider not-prose", bare && "is-bare", className]}
     role="region"
     aria-roledescription="carousel"
     aria-label={label}
@@ -62,8 +74,10 @@ const pad = (n: number) => String(n).padStart(2, "0");
         {
             items.map((item, index) => (
                 <li class="slide" role="group" aria-roledescription="slide" aria-label={`${index + 1} of ${total}`}>
-                    {typeof item.image === "string" ? (
-                        <img class="slide-image" src={item.image} alt={item.alt} loading="lazy" decoding="async" />
+                    {item.video && typeof item.image !== "string" ? (
+                        <LoopVideo src={item.video} poster={item.image} label={item.alt} class="slide-video" />
+                    ) : typeof item.image === "string" ? (
+                        <img class="slide-image" src={item.image} alt={item.alt} loading={eager(index) ? "eager" : "lazy"} decoding="async" />
                     ) : (
                         <Image
                             class="slide-image"
@@ -71,7 +85,8 @@ const pad = (n: number) => String(n).padStart(2, "0");
                             alt={item.alt}
                             widths={[480, 800, 1200, 1600]}
                             sizes="(min-width: 48rem) 36rem, 85vw"
-                            loading="lazy"
+                            loading={eager(index) ? "eager" : "lazy"}
+                            fetchpriority={priority && index === 0 ? "high" : undefined}
                         />
                     )}
                     {(item.label || item.caption) && (
@@ -156,6 +171,37 @@ const pad = (n: number) => String(n).padStart(2, "0");
         border-radius: 0.5rem;
         outline: 1px solid color-mix(in oklab, var(--color-ink) 10%, transparent);
         outline-offset: -1px;
+    }
+    /* Cut-out objects keep their own shape inside the slide's: one that's
+       less tall than the others sits in the middle, not at the top. */
+    .is-bare .slide-image {
+        object-fit: contain;
+        object-position: center;
+        border-radius: 0;
+        outline: 0;
+    }
+    /* A moving slide takes the same shape as a still one. */
+    .slide :global(.slide-video .loop-video-media) {
+        aspect-ratio: var(--slide-aspect);
+        object-fit: cover;
+        object-position: top;
+        border-radius: 0.5rem;
+        outline: 1px solid color-mix(in oklab, var(--color-ink) 10%, transparent);
+        outline-offset: -1px;
+    }
+    .is-bare :global(.slide-video .loop-video-media) {
+        object-fit: contain;
+        object-position: center;
+        border-radius: 0;
+        outline: 0;
+    }
+    /* A cut-out object sits centred in its slide, so its caption does too.
+       The object stands on the picture's bottom edge (its shadow brings the
+       air), so the caption comes a little closer. */
+    .is-bare .slide-caption {
+        justify-items: center;
+        margin-block-start: 0.5rem;
+        text-align: center;
     }
 
     .slide-caption {
@@ -326,6 +372,10 @@ const pad = (n: number) => String(n).padStart(2, "0");
     if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
         import("@blossom-carousel/core").then(({ Blossom }) => {
             for (const track of document.querySelectorAll<HTMLElement>("[data-slider-track]")) {
+                // Dragged past either end, Blossom rubber-bands the whole track
+                // with a transform, which pulls the bled-out row off the sheet.
+                // It asks first with a cancelable "overscroll" event: say no.
+                track.addEventListener("overscroll", (event) => event.preventDefault());
                 Blossom(track, {}).init();
             }
         });
