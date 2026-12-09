@@ -4,9 +4,9 @@
  * decides the ink: the mask goes into CSS `mask-image` over a fill of
  * --color-ink, and the paper shows through.
  *
- * Used by the featured projects' thumbnails (utils/projectMarks.ts) and by
- * the lab (featured-projects, and featured-hover, which builds its own
- * frames from loadTones and encode). Results are kept in memory, so
+ * Used by the featured projects' thumbnails (utils/projectMarks.ts), which
+ * also take the dither's boil frames (makeBoil), and by
+ * src/pages/_lab/featured-projects.astro. Results are kept in memory, so
  * `astro dev` renders each print once per server start.
  */
 import sharp from "sharp";
@@ -30,12 +30,12 @@ export interface Print {
 }
 
 /* 2x the width a featured item shows at, so dots stay crisp on retina. */
-export const W = 880;
-export const H = 587;
+const W = 880;
+const H = 587;
 
 const clamp = (value: number, min = 0, max = 1) => Math.min(max, Math.max(min, value));
 
-export interface Tones {
+interface Tones {
     /** 0 white, 1 full ink, contrast-stretched. */
     dark: Float32Array;
 }
@@ -63,6 +63,7 @@ const withFloor = (tones: Tones, floor: number): Tones => {
 
 const toneCache = new Map<string, Promise<Tones>>();
 const printCache = new Map<string, Promise<Print>>();
+const boilCache = new Map<string, Promise<Print[]>>();
 
 /** The source on a W × H sheet; for an isolated object, also where it lies. */
 async function frame({ path, fit = "cover", position = "centre", scale }: PrintSource): Promise<{ data: Buffer; object?: { x: number; y: number; w: number; h: number } }> {
@@ -85,7 +86,7 @@ async function frame({ path, fit = "cover", position = "centre", scale }: PrintS
     return { data, object: { x, y, w: info.width, h: info.height } };
 }
 
-export function loadTones(source: PrintSource): Promise<Tones> {
+function loadTones(source: PrintSource): Promise<Tones> {
     const key = JSON.stringify(source);
     if (!toneCache.has(key)) {
         toneCache.set(
@@ -153,7 +154,7 @@ const sample = (field: Float32Array, x: number, y: number) => {
     return field[Math.floor(y) * W + Math.floor(x)];
 };
 
-export async function encode(alpha: Uint8Array): Promise<string> {
+async function encode(alpha: Uint8Array): Promise<string> {
     const rgba = Buffer.alloc(W * H * 4);
     for (let i = 0; i < alpha.length; i++) rgba[i * 4 + 3] = alpha[i];
     const png = await sharp(rgba, { raw: { width: W, height: H, channels: 4 } })
@@ -213,16 +214,65 @@ function copy({ dark }: Tones, seed: string): Uint8Array {
     return out;
 }
 
-/** 1-bit Atkinson dither at half resolution, like an early Mac. */
-function dither({ dark }: Tones): Uint8Array {
+/* The boil: FeaturedProject's hover redraws the dither a few times a second,
+   like the line boil of a hand-drawn cartoon. Each take is the same print
+   dithered again, its tones nudged and its edges pushed about by a smooth
+   noise field. Solid marks (the robin, the computer) have no grey to
+   re-roll, so the wobble is what moves them. Picked in the lab: "subtle". */
+const TAKE_TONE = 0.14;
+/** How far the edges wander, in dither bits (2px each). */
+const TAKE_WOBBLE = 1.2;
+/** How often the wobble changes direction, in bits. */
+const TAKE_CELL = 9;
+
+const smooth = (t: number) => t * t * (3 - 2 * t);
+
+/** `field` (w × h) pushed about by smooth seeded noise. Reads the nearest bit,
+    not a blend: blending would grey thin paper lines, and they'd fill in. */
+function wobble(field: Float32Array, w: number, h: number, seed: string): Float32Array {
+    const random = createSeededRandom(seed);
+    const gw = Math.ceil(w / TAKE_CELL) + 2;
+    const gh = Math.ceil(h / TAKE_CELL) + 2;
+    const offsets = [0, 1].map(() => Float32Array.from({ length: gw * gh }, () => (random() * 2 - 1) * TAKE_WOBBLE));
+    const noise = (grid: Float32Array, x: number, y: number) => {
+        const gx = x / TAKE_CELL;
+        const gy = y / TAKE_CELL;
+        const x0 = Math.floor(gx);
+        const y0 = Math.floor(gy);
+        const fx = smooth(gx - x0);
+        const fy = smooth(gy - y0);
+        const top = grid[y0 * gw + x0] * (1 - fx) + grid[y0 * gw + x0 + 1] * fx;
+        const bottom = grid[(y0 + 1) * gw + x0] * (1 - fx) + grid[(y0 + 1) * gw + x0 + 1] * fx;
+        return top * (1 - fy) + bottom * fy;
+    };
+    const out = new Float32Array(w * h);
+    for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+            const nx = Math.round(x + noise(offsets[0], x, y));
+            const ny = Math.round(y + noise(offsets[1], x, y));
+            out[y * w + x] = nx < 0 || ny < 0 || nx >= w || ny >= h ? 0 : field[ny * w + nx];
+        }
+    }
+    return out;
+}
+
+/** 1-bit Atkinson dither at half resolution, like an early Mac. With a
+    `take` seed, one of the boil's takes instead of the print itself. */
+function dither({ dark }: Tones, take?: string): Uint8Array {
     const w = W / 2;
     const h = Math.floor(H / 2);
-    const work = new Float32Array(w * h);
+    let work: Float32Array = new Float32Array(w * h);
     for (let y = 0; y < h; y++) {
         for (let x = 0; x < w; x++) {
             const i = y * 2 * W + x * 2;
             work[y * w + x] = (dark[i] + dark[i + 1] + dark[i + W] + dark[i + W + 1]) / 4;
         }
+    }
+    if (take) {
+        work = wobble(work, w, h, `${take}-wobble`);
+        const random = createSeededRandom(take);
+        // Blank paper stays blank: noise there would print stray dots.
+        for (let i = 0; i < work.length; i++) if (work[i] > 0.02) work[i] += (random() - 0.5) * 2 * TAKE_TONE;
     }
     const bits = new Uint8Array(w * h);
     const spread = [[1, 0], [2, 0], [-1, 1], [0, 1], [1, 1], [0, 2]];
@@ -302,4 +352,20 @@ export function makePrint(source: PrintSource, treatment: Treatment): Promise<Pr
         );
     }
     return printCache.get(key)!;
+}
+
+/** The dither's two boil takes (see TAKE_WOBBLE), to show after the print
+    itself. `seed` keeps them the same from build to build. */
+export function makeBoil(source: PrintSource, seed: string): Promise<Print[]> {
+    const key = `${JSON.stringify(source)}|boil|${seed}`;
+    if (!boilCache.has(key)) {
+        boilCache.set(
+            key,
+            (async () => {
+                const tones = await loadTones(source);
+                return Promise.all([1, 2].map(async (take) => ({ mask: await encode(dither(tones, `${seed}-boil-${take}`)) })));
+            })(),
+        );
+    }
+    return boilCache.get(key)!;
 }

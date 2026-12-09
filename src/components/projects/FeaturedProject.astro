@@ -7,9 +7,11 @@
  *
  * The thumbnail is the project's mark, printed in ink on the page's paper
  * at build time (utils/projectMarks.ts): a mask over --color-ink, so the
- * paper shows through and the ink follows the theme. A project without a
- * mark keeps the quiet well with the cube. Other looks are still being tried
- * in /lab/featured-projects.
+ * paper shows through and the ink follows the theme. On hover the mark
+ * boils: the print and two more takes of it, about seven frames a second,
+ * like the line boil of a hand-drawn cartoon. A project without a mark
+ * keeps the quiet well with the cube. Other looks are still being tried in
+ * /lab/featured-projects.
  */
 import type { CollectionEntry } from "astro:content";
 import { Icon } from "astro-icon/components";
@@ -36,6 +38,9 @@ const print = await getProjectPrint(project);
         print ? (
             <span class="thumbnail print" aria-hidden="true">
                 <span class="print-ink" style={`--mask:url(${print.mask})`} />
+                {print.boil.map((take, i) => (
+                    <span class="print-ink take" style={`--mask:url(${take.mask});--take:${i + 1}`} />
+                ))}
             </span>
         ) : (
             <span class="thumbnail well grid place-items-center rounded-lg border border-dotted border-rule bg-inset text-ink-muted" aria-hidden="true">
@@ -70,13 +75,24 @@ const print = await getProjectPrint(project);
         -webkit-mask: var(--mask) center / 100% 100% no-repeat;
     }
 
+    /* The boil: three frames of 140ms each, one at a time. The takes wait
+       their turn through a negative delay: take 1 shows second, take 2 third. */
+    .take { opacity: 0; }
+    .featured-project:focus-visible .print-ink { animation: boil 420ms step-end calc((3 - var(--take, 3)) * -140ms) infinite; }
+    @keyframes boil {
+        0% { opacity: 1; }
+        33.333%, 100% { opacity: 0; }
+    }
+
     .well { transition: border-color 150ms ease-out; }
     .featured-project:focus-visible .well { border-style: solid; border-color: var(--color-ink-muted); }
     @media (hover: hover) {
         .featured-project:hover .well { border-style: solid; border-color: var(--color-ink-muted); }
         .featured-project:hover .arrow { color: var(--color-ink); }
+        .featured-project:hover .print-ink { animation: boil 420ms step-end calc((3 - var(--take, 3)) * -140ms) infinite; }
     }
     @media (prefers-reduced-motion: reduce) {
         .featured-project, .well { transition: none; }
+        .print-ink { animation: none !important; }
     }
 </style>
