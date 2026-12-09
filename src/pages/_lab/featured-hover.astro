@@ -1,0 +1,237 @@
+---
+/**
+ * Hover effects for the featured projects' dither thumbnails. Four
+ * candidates on the live marks; the live item already has its hover on the
+ * title (marker) and arrow (ink), so each candidate only adds to the
+ * thumbnail.
+ *
+ * A · Denser box: the box's dot grid doubles, at once.
+ * B · Boil: the dither re-rolls while hovered.
+ * C · Off register: a second plate slides out from under the ink.
+ * D · Dissolve: the mark turns into the site's screenshot, bit by bit.
+ *
+ * All CSS: the build draws the frames (_featured-hover-frames.ts), CSS
+ * swaps them. Every mask is defined once, as a custom property on the
+ * page, and the cards point at it.
+ *
+ * Hallmark · component: featured project · genre: editorial · theme: site tokens
+ * states: default · hover · focus · active
+ */
+import type { CollectionEntry } from "astro:content";
+import LabLayout from "../../layouts/LabLayout.astro";
+import { getAllProjects, getFeaturedProjects, getProjectLink } from "../../utils/projects";
+import { marks } from "../../utils/projectMarks";
+import { papers } from "../../utils/paper";
+import type { PrintSource } from "../../utils/printTreatments";
+import { DISSOLVE_STEPS, getHoverFrames, WOBBLES } from "./_featured-hover-frames";
+
+/* What the dissolve turns into: the top of each site. */
+const screenshots: Record<string, PrintSource> = {
+    "personal-website": { path: "src/assets/projects/personal-website/cover.png", position: "top" },
+    "one-canvas-many-hands": { path: "src/assets/projects/one-canvas-many-hands/cover.webp", position: "top" },
+    geeenerated: { path: "src/assets/projects/robrob-art/cover.webp", position: "top" },
+    matchprint: { path: "src/assets/projects/matchprint/cover.webp", position: "top" },
+};
+
+type Project = CollectionEntry<"projects">;
+const featured = getFeaturedProjects(await getAllProjects()).filter((project: Project) => marks[project.id] && screenshots[project.id]);
+const items = await Promise.all(
+    featured.map(async (project, index) => {
+        const link = getProjectLink(project);
+        const frames = await getHoverFrames(project.id, marks[project.id], screenshots[project.id]);
+        return {
+            key: `m${index}`,
+            frames,
+            title: project.data.title,
+            line: project.data.description,
+            meta: [project.data.year, project.data.role].filter(Boolean).join(" · "),
+            arrow: link?.external ? "↗" : "→",
+            attrs: link ? { href: link.href, ...(link.external && { target: "_blank", rel: "noopener noreferrer" }) } : {},
+        };
+    }),
+);
+
+/* Every mask once, on the page: --m0-base, --m0-boil-1, --m0-dissolve-3 … */
+const maskVars = items
+    .flatMap(({ key, frames }) => [
+        `--${key}-base:url(${frames.base})`,
+        `--${key}-denser:url(${frames.denser})`,
+        ...Object.entries(frames.boil).flatMap(([wobble, takes]) => takes.map((mask, i) => `--${key}-boil-${wobble}-${i + 1}:url(${mask})`)),
+        ...frames.dissolve.map((mask, i) => `--${key}-dissolve-${i + 1}:url(${mask})`),
+    ])
+    .join(";");
+const paper = papers.projects;
+const stageVars = `--color-paper:${paper.hex};--color-surface:${paper.surface};--color-inset:${paper.inset}`;
+const mask = (key: string, frame: string) => `--mask:var(--${key}-${frame})`;
+
+const variants = [
+    { id: "denser", label: "Denser box", note: "The faint dots around the mark double, all at once, like an icon you've clicked on an old Mac. Nothing moves. The quietest of the four." },
+    { id: "boil", label: "Boil", note: "While you point at it, the mark is redrawn about seven times a second, like the line boil in a hand-drawn cartoon: its grey tones re-roll and its edges wander by a pixel or two. Solid marks like the robin only move through the wobble, so it's a switch above: none, subtle or strong." },
+    { id: "register", label: "Off register", note: "A second plate slides out from under the ink by a few pixels, like a riso print that came out a little off. Analog, and still calm. The plate's colour is a switch above." },
+    { id: "dissolve", label: "Dissolve", note: `The mark dissolves into the site itself, dithered the same way, in ${DISSOLVE_STEPS} steps. The only one that shows you something new: what's behind the link.` },
+] as const;
+---
+
+<LabLayout
+    current="featured-hover"
+    title="Featured hover"
+    description="Four ways the dither thumbnail of a featured project could answer when you point at it. The title's marker and the arrow stay as they are."
+    meta="Hover a card, or switch to Hovered to see all of them at once."
+    sections={variants.map(({ id, label }) => ({ id, label }))}
+>
+    <div class="experiment" style={`${maskVars};--steps:${DISSOLVE_STEPS}`}>
+        <div class="controls">
+            <div class="control">
+                <span class="control-label" id="state-label">Show</span>
+                <div class="toggle" role="radiogroup" aria-labelledby="state-label">
+                    <label><input type="radio" name="state" value="rest" checked /><span>On hover</span></label>
+                    <label><input type="radio" name="state" value="lit" /><span>Hovered</span></label>
+                </div>
+            </div>
+            <div class="control">
+                <span class="control-label" id="wobble-label">Boil wobble</span>
+                <div class="toggle" role="radiogroup" aria-labelledby="wobble-label">
+                    <label><input type="radio" name="wobble" value="none" /><span>None</span></label>
+                    <label><input type="radio" name="wobble" value="subtle" checked /><span>Subtle</span></label>
+                    <label><input type="radio" name="wobble" value="strong" /><span>Strong</span></label>
+                </div>
+            </div>
+            <div class="control">
+                <span class="control-label" id="plate-label">Second plate</span>
+                <div class="toggle" role="radiogroup" aria-labelledby="plate-label">
+                    <label><input type="radio" name="plate" value="blue" checked /><span>Riso blue</span></label>
+                    <label><input type="radio" name="plate" value="grey" /><span>Grey</span></label>
+                </div>
+            </div>
+        </div>
+
+        {variants.map((variant, index) => (
+            <section id={variant.id} class="candidate" aria-labelledby={`${variant.id}-title`}>
+                <header class="candidate-header">
+                    <p class="candidate-number">{String.fromCharCode(65 + index)}</p>
+                    <h2 id={`${variant.id}-title`}>{variant.label}</h2>
+                    <p class="candidate-note">{variant.note}</p>
+                </header>
+
+                <div class="stage" style={stageVars}>
+                    <ul class="specimens">
+                        {items.map((item) => (
+                            <li>
+                                <a class="item" data-variant={variant.id} {...item.attrs}>
+                                    <span class="thumbnail" aria-hidden="true">
+                                        {variant.id === "register" && <span class="ink plate" style={mask(item.key, "base")} />}
+                                        <span class="ink base" style={mask(item.key, "base")} />
+                                        {variant.id === "denser" && <span class="ink denser" style={mask(item.key, "denser")} />}
+                                        {variant.id === "boil" && [1, 2].map((take) => (
+                                            <span
+                                                class="ink take"
+                                                style={[`--take:${take}`, ...Object.keys(WOBBLES).map((wobble) => `--${wobble}:var(--${item.key}-boil-${wobble}-${take})`)].join(";")}
+                                            />
+                                        ))}
+                                        {variant.id === "dissolve" && item.frames.dissolve.map((_, i) => (
+                                            <span class="step" style={`--step:${i + 1}`}><span class="ink" style={mask(item.key, `dissolve-${i + 1}`)} /></span>
+                                        ))}
+                                    </span>
+                                    <span class="caption">
+                                        <span class="title"><span class="marker-hover-flow">{item.title}</span><span class="arrow" aria-hidden="true">&nbsp;{item.arrow}</span></span>
+                                        <span class="line">{item.line}</span>
+                                        {item.meta && <span class="meta">{item.meta}</span>}
+                                    </span>
+                                </a>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            </section>
+        ))}
+    </div>
+</LabLayout>
+
+<style>
+    /* Page chrome, as in /lab/featured-projects. */
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 2rem; padding-block: .75rem; border-block-end: 1px solid var(--color-inset); }
+    .control { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; }
+    .control-label { font: .8125rem/1.5 var(--font-mono); color: var(--color-ink-muted); }
+    .toggle { display: inline-flex; flex-wrap: wrap; gap: .25rem; padding: .25rem; border: 1px solid var(--color-inset); border-radius: .5rem; }
+    .toggle label { position: relative; display: inline-flex; align-items: center; min-block-size: 2.75rem; padding-inline: 1rem; border-radius: .375rem; cursor: pointer; font: .8125rem/1 var(--font-mono); white-space: nowrap; }
+    .toggle input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+    .toggle label:has(input:checked) { background: var(--color-inset); font-weight: 700; }
+    .toggle label:has(input:focus-visible) { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+
+    .candidate { padding-block: 2.5rem; border-block-end: 1px solid var(--color-inset); scroll-margin-block-start: var(--lab-anchor-offset); }
+    .candidate-header { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 1rem; max-inline-size: 48rem; }
+    .candidate-number { font: .8125rem/2 var(--font-mono); color: var(--color-ink-muted); }
+    .candidate-header h2 { font-size: var(--text-lg); font-weight: 700; }
+    .candidate-note { grid-column: 2; margin-block-start: .5rem; max-inline-size: 65ch; font-size: .9375rem; line-height: 1.65; color: var(--color-ink-muted); text-wrap: pretty; }
+
+    /* isolate: the title's marker sits at z-index -1 and would fall behind the fill. */
+    .stage { container-type: inline-size; isolation: isolate; margin-block-start: 1.5rem; padding: clamp(1.25rem, 4vw, 3rem); border-radius: .75rem; background: var(--color-paper); outline: 1px solid var(--color-inset); }
+    .specimens { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3rem 2rem; max-inline-size: 60rem; margin-inline: auto; }
+    @container (min-width: 36rem) {
+        .specimens { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    /* The live item (components/projects/FeaturedProject.astro). */
+    .item { display: grid; align-content: start; gap: 1rem; color: var(--color-ink); transition: scale 150ms ease-out; }
+    .item:active { scale: .995; }
+    .item:focus-visible { outline: 2px solid var(--color-ink); outline-offset: .5rem; border-radius: .25rem; }
+    .caption { display: grid; gap: .25rem; }
+    .title { font-size: var(--text-md); line-height: 1.375; font-weight: 700; }
+    .line { font: var(--text-sm)/1.375 var(--font-mono); color: var(--color-ink-muted); }
+    .meta { font: var(--text-xs)/1.5 var(--font-mono); color: var(--color-ink-muted); }
+    .arrow { font-weight: 400; color: var(--color-ink-muted); }
+    .item:is(:hover, :focus-visible) .arrow { color: var(--color-ink); }
+
+    .thumbnail { position: relative; display: block; aspect-ratio: 880 / 587; }
+    .ink, .step { position: absolute; inset: 0; }
+    .ink {
+        background: var(--color-ink);
+        mask: var(--mask) center / 100% 100% no-repeat;
+        -webkit-mask: var(--mask) center / 100% 100% no-repeat;
+    }
+
+    /* Lit = hovered, focused, or the Hovered switch. Written out in every
+       rule below, since CSS has no alias for a selector. */
+
+    /* A · Denser box: the extra dots, on or off. */
+    .denser { visibility: hidden; }
+    :is(.item:hover, .item:focus-visible, .experiment:has(input[name="state"][value="lit"]:checked) .item) .denser { visibility: visible; }
+
+    /* B · Boil: three takes, one visible at a time, a third of 420ms each. */
+    .take { opacity: 0; --mask: var(--subtle); }
+    .experiment:has(input[name="wobble"][value="none"]:checked) .take { --mask: var(--none); }
+    .experiment:has(input[name="wobble"][value="strong"]:checked) .take { --mask: var(--strong); }
+    :is(.item:hover, .item:focus-visible, .experiment:has(input[name="state"][value="lit"]:checked) .item) :is(.base:has(~ .take), .take) {
+        animation: boil 420ms linear infinite;
+        /* Take 1 shows second, take 2 third. */
+        animation-delay: calc((3 - var(--take, 3)) * -140ms);
+    }
+    @keyframes boil {
+        0%, 33.33% { opacity: 1; }
+        33.34%, 100% { opacity: 0; }
+    }
+
+    /* C · Off register: the plate sits right under the ink, then slips. */
+    .experiment { --plate: #0078bf; }
+    .experiment:has(input[name="plate"][value="grey"]:checked) { --plate: color-mix(in srgb, var(--color-ink) 28%, transparent); }
+    .plate { background: var(--plate); transition: translate 180ms ease-out; }
+    :is(.item:hover, .item:focus-visible, .experiment:has(input[name="state"][value="lit"]:checked) .item) .plate { translate: 3px 2px; }
+
+    /* D · Dissolve: each step is paper with its ink, stacked; they appear one
+       after another on the way in and go in reverse on the way out. */
+    .step {
+        background: var(--color-paper);
+        visibility: hidden;
+        transition: visibility 0s linear calc((var(--steps) - var(--step)) * 45ms);
+    }
+    :is(.item:hover, .item:focus-visible, .experiment:has(input[name="state"][value="lit"]:checked) .item) .step {
+        visibility: visible;
+        transition-delay: calc(var(--step) * 45ms);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .item, .plate { transition: none; }
+        .base, .take { animation: none !important; }
+        .step { transition-delay: 0s !important; }
+    }
+</style>

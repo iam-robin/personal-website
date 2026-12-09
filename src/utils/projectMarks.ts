@@ -13,7 +13,7 @@ import { makePrint, type Print, type PrintSource, type Treatment } from "./print
 const TREATMENT: Treatment = "dither";
 
 /** By project id. `scale` is the share of the frame the mark fills. */
-const marks: Record<string, PrintSource> = {
+export const marks: Record<string, PrintSource> = {
     "one-canvas-many-hands": { path: "src/assets/projects/one-canvas-many-hands/marks/stroke.png", scale: 0.4 },
     geeenerated: { path: "src/assets/projects/robrob-art/logo.png", scale: 0.4 },
     matchprint: { path: "src/assets/projects/matchprint/object-flag.png", scale: 0.42 },

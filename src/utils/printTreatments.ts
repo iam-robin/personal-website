@@ -5,7 +5,8 @@
  * --color-ink, and the paper shows through.
  *
  * Used by the featured projects' thumbnails (utils/projectMarks.ts) and by
- * src/pages/_lab/featured-projects.astro. Results are kept in memory, so
+ * the lab (featured-projects, and featured-hover, which builds its own
+ * frames from loadTones and encode). Results are kept in memory, so
  * `astro dev` renders each print once per server start.
  */
 import sharp from "sharp";
@@ -29,12 +30,12 @@ export interface Print {
 }
 
 /* 2x the width a featured item shows at, so dots stay crisp on retina. */
-const W = 880;
-const H = 587;
+export const W = 880;
+export const H = 587;
 
 const clamp = (value: number, min = 0, max = 1) => Math.min(max, Math.max(min, value));
 
-interface Tones {
+export interface Tones {
     /** 0 white, 1 full ink, contrast-stretched. */
     dark: Float32Array;
 }
@@ -84,7 +85,7 @@ async function frame({ path, fit = "cover", position = "centre", scale }: PrintS
     return { data, object: { x, y, w: info.width, h: info.height } };
 }
 
-function loadTones(source: PrintSource): Promise<Tones> {
+export function loadTones(source: PrintSource): Promise<Tones> {
     const key = JSON.stringify(source);
     if (!toneCache.has(key)) {
         toneCache.set(
@@ -152,7 +153,7 @@ const sample = (field: Float32Array, x: number, y: number) => {
     return field[Math.floor(y) * W + Math.floor(x)];
 };
 
-async function encode(alpha: Uint8Array): Promise<string> {
+export async function encode(alpha: Uint8Array): Promise<string> {
     const rgba = Buffer.alloc(W * H * 4);
     for (let i = 0; i < alpha.length; i++) rgba[i * 4 + 3] = alpha[i];
     const png = await sharp(rgba, { raw: { width: W, height: H, channels: 4 } })
