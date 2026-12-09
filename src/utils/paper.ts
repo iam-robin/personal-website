@@ -174,8 +174,8 @@ const SECTIONS: Record<string, PaperKey> = {
     legal: "meta",
 };
 
-/** A post or a case study is written on neutral paper; only the index is
-    tinted. The page it lies on keeps the tint, see getGroundKey. */
+/** A post or a case study is written on neutral paper and lies on Blank;
+    only the index is tinted. */
 const ARTICLE_SECTIONS = new Set(["blog", "projects"]);
 
 /** Filtered index pages keep the section's stock. */
@@ -210,10 +210,11 @@ export function getPaper(pathname: string): ResolvedPaper {
 
 /**
  * The paper a page lies on, which is what <body> shows. A post or a case
- * study is a sheet on its section's paper, so here they keep the tint.
+ * study lies on Blank, like a note: the section's tint stays on its index,
+ * and the ground turns as the sheet comes up (see SheetTransitions).
  */
 export function getGroundKey(pathname: string): PaperKey {
-    return SECTIONS[segmentsOf(pathname)[0]] ?? "home";
+    return getPaperKey(pathname);
 }
 
 /**

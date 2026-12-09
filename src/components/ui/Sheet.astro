@@ -1,9 +1,9 @@
 ---
 /* Hallmark · component: sheet · genre: editorial · theme: site tokens
  * states: default
- * A page that lies on another page: a post, a case study, a note. The
- * section's paper is the ground (see getGroundKey), the header and footer
- * stay where they are on every page, and this is what lies between them.
+ * A page that lies on another page: a post, a case study, a note. It lies
+ * on Blank (see getGroundKey), the header and footer stay where they are on
+ * every page, and this is what lies between them.
  *
  * How it lies is the same for all three: edge to edge on a phone, as wide
  * as the shell otherwise, a corner lifting off the page, the X in its top
@@ -47,6 +47,8 @@ const tokens = `--color-paper:${sheetPaper.hex};--color-surface:${sheetPaper.sur
             </div>
         )
     }
+    {/* The page's first frame waits until this is parsed (SheetTransitions). */}
+    <span id="sheet-end" hidden></span>
 </article>
 
 <style>

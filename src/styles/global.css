@@ -8,8 +8,15 @@
 @import "./utilities/utilities.css";
 
 @layer base {
+    /* scrollbar-gutter: the page is as wide with a classic scrollbar as
+       without one. During a sheet's view transition the new page is drawn
+       without its scrollbar for a moment; without the gutter it was 15px
+       wider, the centred header sat 8px to the right of the old one, and
+       the crossfade showed it twice. With overlay scrollbars (the macOS
+       default) the gutter is 0 and nothing changes. */
     html {
         overscroll-behavior: none;
+        scrollbar-gutter: stable;
     }
 
     html,

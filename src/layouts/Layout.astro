@@ -16,6 +16,8 @@ interface Props {
     ogType?: "website" | "article";
     noindex?: boolean;
     structuredData?: unknown;
+    /** The page is a sheet (a post, a case study, a note): see SheetTransitions. */
+    sheet?: boolean;
 }
 
 const DEFAULT_DESCRIPTION =
@@ -29,6 +31,7 @@ const {
     ogType = "website",
     noindex = false,
     structuredData,
+    sheet = false,
 } = Astro.props;
 
 /* Built against `site`, not the request origin: on the Node adapter a preview
@@ -96,7 +99,7 @@ const serializedStructuredData = structuredData
             crossorigin
         />
         <meta name="viewport" content="width=device-width" />
-        <SheetTransitions />
+        <SheetTransitions sheet={sheet} />
         <meta name="theme-color" content={paper.hex} />
         <meta name="generator" content={Astro.generator} />
 
