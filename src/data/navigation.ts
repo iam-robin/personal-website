@@ -17,7 +17,7 @@ export type NavItem = NavLink | {
 };
 
 export const navItems: NavItem[] = [
-    { label: "Work", href: "/work" },
+    { label: "About", href: "/about" },
     { label: "Projects", href: "/projects" },
     { label: "Blog", href: "/blog" },
     { label: "Notes", href: "/notes" },

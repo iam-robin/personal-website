@@ -48,7 +48,7 @@ export function profilePageSchema(url: string, description: string) {
         "@type": "ProfilePage",
         "@id": `${url}#profile`,
         url,
-        name: "Frontend Design Engineer in Munich — Robin Spielmann",
+        name: "Design Engineer in Munich — Robin Spielmann",
         description,
         about: { "@id": PERSON_ID },
         mainEntity: { "@id": PERSON_ID },

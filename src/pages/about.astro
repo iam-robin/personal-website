@@ -1,0 +1,249 @@
+---
+/**
+ * About: the professional profile and the page I share in applications.
+ * Mission first, then what matters to me, the client work behind it (names
+ * only, no list of jobs) and the side projects that show my taste.
+ * Skills are synced by hand with cv.iamrob.in (main variant).
+ */
+import { Image } from "astro:assets";
+import { Icon } from "astro-icon/components";
+import ArticleLayout from "../layouts/ArticleLayout.astro";
+import Button from "../components/ui/Button.astro";
+import Link from "../components/ui/Link.astro";
+import RoleDiagram from "../components/work/RoleDiagram.astro";
+import FeaturedProjects from "../components/projects/FeaturedProjects.astro";
+import { contactLinks } from "../data/links";
+import { getAllProjects, getFeaturedProjects } from "../utils/projects";
+import portrait from "../assets/robin-portrait.avif";
+import {
+    graphSchema,
+    personSchema,
+    profilePageSchema,
+    websiteSchema,
+} from "../utils/schema";
+
+const headline = "A designer who codes, or a developer who designs, depending on who's asking.";
+
+const metaDescription =
+    "I'm a design engineer in Munich. I care how a product feels to use, and whether it stays consistent as it grows.";
+
+// Values, so each title answers "what matters to me?". Short on purpose:
+// the mission above already says why.
+const principles: { icon: string; title: string; body: string }[] = [
+    {
+        icon: "ph:users-bold",
+        title: "People",
+        body: "What I build should help someone get something done. That means it has to work for everyone: on a slow phone, with a screen reader, on a bad day.",
+    },
+    {
+        icon: "ph:eye-bold",
+        title: "Details",
+        body: "A transition, an empty state, the moment a product tells you something worked. People rarely notice these details, but they feel it when they're missing.",
+    },
+    {
+        icon: "ph:squares-four-bold",
+        title: "Consistency",
+        body: "With AI, every feature can be built in an afternoon, each one a little differently. Consistency is what makes them feel like one product.",
+    },
+    {
+        icon: "ph:arrows-clockwise-bold",
+        title: "Iteration",
+        body: "The first version is never the best one. AI has made trying things almost free, so I put something real in front of people early and improve it with every round.",
+    },
+];
+
+const readMore: { href: string; label: string }[] = [
+    { href: "/blog/2026_08_18-role-of-a-design-engineer", label: "My View on Design Engineering" },
+    { href: "/notes/design/taste", label: "Notes on taste" },
+    { href: "/projects/personal-website", label: "How I built this website" },
+];
+
+// Synced with the main CV, which has neither Next.js nor Claude Design.
+const details: { label: string; value: string }[] = [
+    { label: "Engineering", value: "HTML, CSS (Tailwind), TypeScript, React, Astro" },
+    { label: "Testing", value: "Jest, Playwright, GitHub Actions, Sentry" },
+    { label: "Design", value: "Figma, design tokens, Storybook, interactive prototypes" },
+    { label: "Agents", value: "Claude Code, Codex, Pi" },
+    { label: "Languages", value: "German (native), English (fluent)" },
+];
+
+// Raw SVG so the fills, rewritten to currentColor, take the page's ink.
+// Clients without a file fall back to their name.
+const logoSvgs = import.meta.glob<string>("../assets/logos/*.svg", {
+    query: "?raw",
+    import: "default",
+    eager: true,
+});
+const clients: { name: string; logo: string }[] = [
+    { name: "Union Investment", logo: "ui" },
+    { name: "Scout24", logo: "scout24" },
+    { name: "Caritas", logo: "caritas" },
+    { name: "Sto", logo: "sto" },
+    { name: "shareDnC", logo: "sharednc" },
+];
+
+const caseStudyMail = `${contactLinks.email.href}?subject=${encodeURIComponent("Case studies")}`;
+const cvHref = "https://cv.iamrob.in";
+
+const featuredProjects = getFeaturedProjects(await getAllProjects());
+
+const sectionHeading = "scroll-mt-8 text-lg font-bold";
+const row = "grid grid-cols-1 gap-1 py-3 sm:grid-cols-[9rem_1fr] sm:gap-4";
+const structuredData = graphSchema([
+    personSchema,
+    websiteSchema,
+    profilePageSchema(new URL(Astro.url.pathname, Astro.site).href, metaDescription),
+]);
+---
+
+{/* No rail: too few sections. */}
+<ArticleLayout
+    title="About"
+    documentTitle="Design Engineer in Munich — Robin Spielmann"
+    description={metaDescription}
+    structuredData={structuredData}
+>
+    <div class="mt-4 flex flex-col gap-24">
+        <section>
+            {/* 30rem + 2rem gap + the 10rem portrait fill the reading column. The portrait
+                spans both rows, so the headline sits right above its paragraph. */}
+            <header class="flex flex-col gap-10 md:grid md:grid-cols-[minmax(0,var(--container-lead))_auto] md:items-start md:gap-8">
+                <div>
+                    <p class="font-mono text-sm text-ink-muted">Robin Spielmann — Munich, and remote</p>
+                    <h1 class="mt-6 text-2xl font-bold text-balance">{headline}</h1>
+                </div>
+                {/* order-first below md, so the portrait doesn't split the statement from its
+                    paragraph. */}
+                <Image
+                    src={portrait}
+                    alt="Black-and-white portrait of Robin Spielmann in profile"
+                    widths={[160, 320]}
+                    sizes="(min-width: 768px) 160px, 40vw"
+                    loading="eager"
+                    fetchpriority="high"
+                    class="order-first w-[130px] rotate-4 mt-12 border-4 border-white sm:w-40 md:order-0 md:row-span-2"
+                />
+                <div class="flex max-w-lead flex-col gap-4 text-prose leading-relaxed">
+                    <p>
+                        For eight years I've built design systems and web applications for
+                        production, mostly in agencies and for large clients.
+                    </p>
+                    <p>
+                        I care how a product feels to use, and whether it stays consistent as it
+                        grows. Most of what I do comes back to those two things.
+                    </p>
+                </div>
+            </header>
+            <div class="mt-8 flex flex-wrap gap-3">
+                <Button href={contactLinks.email.href} variant="primary">Get in touch</Button>
+            </div>
+        </section>
+
+        <section>
+            <h2 id="mission" class={sectionHeading}>Mission</h2>
+            <p class="mt-6 text-xl font-bold text-balance">Fast is easy now. Good still isn't.</p>
+            <div class="mt-4 flex flex-col gap-4 text-prose leading-relaxed">
+                <p>
+                    Writing code stopped being the bottleneck. A feature goes from a sentence to
+                    something running in an afternoon, and each one makes sense on its own. The
+                    product still drifts: four kinds of button, or a panel that slides in on one page
+                    and fades in on the next.
+                </p>
+                <p>
+                    I think that makes the people who hold a product together more important.
+                    Someone has to care how it feels in the hand and decide which of ten
+                    acceptable versions ships.
+                </p>
+                <p>
+                    That's the work I want to do. On products that help people, built with
+                    accessibility and performance in mind from the start, in a team that cares how
+                    things feel as much as whether they work.
+                </p>
+            </div>
+            <div class="mt-10 flex flex-col gap-10 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                    <p class="font-mono text-sm text-ink-muted">Read more</p>
+                    <ul class="mt-3 flex flex-col gap-2">
+                        {readMore.map((link) => (
+                            <li><Link href={link.href} class="text-sm" arrow>{link.label}</Link></li>
+                        ))}
+                    </ul>
+                </div>
+                <RoleDiagram class="w-full max-w-[220px] text-ink" />
+            </div>
+        </section>
+
+        <section>
+            <h2 id="what-matters" class={sectionHeading}>What matters to me</h2>
+            <div class="mt-8 grid gap-x-8 gap-y-10 sm:grid-cols-2">
+                {principles.map((principle) => (
+                    <div>
+                        <h3 class="flex items-start gap-2.5 text-prose font-bold">
+                            <Icon name={principle.icon} size={20} aria-hidden="true" class="mt-[0.2em] shrink-0 opacity-60" />
+                            {principle.title}
+                        </h3>
+                        <p class="mt-2 text-prose leading-relaxed">{principle.body}</p>
+                    </div>
+                ))}
+            </div>
+        </section>
+
+        <section>
+            <h2 id="at-work" class={sectionHeading}>At work</h2>
+            <p class="mt-2 text-prose leading-relaxed">
+                Most of my career happened in agencies and consultancies: big clients, products
+                with a history, codebases nobody has read all of. Since 2023 I've led design
+                engineering on Scout24's application for energy performance certificates, from
+                the design system and the user flows down to the architecture.
+            </p>
+            <ul class="mt-8 flex flex-wrap items-center gap-x-10 gap-y-6 text-ink">
+                {clients.map((client) => {
+                    const mark = logoSvgs[`../assets/logos/${client.logo}.svg`];
+                    return (
+                        <li class="flex items-center">
+                            <span class:list={mark ? "sr-only" : "text-lg font-bold"}>{client.name}</span>
+                            {mark && <span aria-hidden="true" class="[&>svg]:h-6 [&>svg]:w-auto" set:html={mark} />}
+                        </li>
+                    );
+                })}
+            </ul>
+            <div class="mt-8 flex flex-wrap gap-3">
+                <Button href={caseStudyMail}>Ask for case studies</Button>
+                <Button href={cvHref} external>View CV</Button>
+            </div>
+        </section>
+
+        {featuredProjects.length > 0 && (
+            <section>
+                <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+                    <h2 id="side-projects" class={sectionHeading}>On my own time</h2>
+                    <Link href="/projects" arrow>All projects</Link>
+                </div>
+                <p class="mt-2 text-prose leading-relaxed">
+                    Client work comes with a brief. My side projects don't. They're where you can
+                    see what I do when every decision is mine, from the idea to the code.
+                </p>
+                <FeaturedProjects projects={featuredProjects} class="mt-8" />
+            </section>
+        )}
+
+        <section>
+            <h2 id="details" class={sectionHeading}>Details</h2>
+            <dl class="mt-6 divide-y divide-dotted divide-rule border-y border-dotted border-rule">
+                {details.map((detail) => (
+                    <div class={row}>
+                        <dt class="font-mono text-sm text-ink-muted">{detail.label}</dt>
+                        <dd class="font-mono text-sm">{detail.value}</dd>
+                    </div>
+                ))}
+            </dl>
+            <p class="mt-16 max-w-lead text-prose leading-relaxed">
+                Want to talk about a product or anything on this page? Write me.
+            </p>
+            <div class="mt-6 flex flex-wrap gap-3">
+                <Button href={contactLinks.email.href} variant="primary">Get in touch</Button>
+                <Button href={cvHref} external>View CV</Button>
+            </div>
+        </section>
+    </div>
+</ArticleLayout>
