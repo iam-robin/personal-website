@@ -27,69 +27,68 @@ import { papers } from "../../utils/paper";
 import { createSeededRandom } from "../../utils/seededRandom";
 import { makePrint, type Print, type PrintSource, type Treatment } from "../../utils/printTreatments";
 
-const FEATURED = ["personal-website", "one-canvas-many-hands", "wunderlich-studio", "matchprint"];
+const FEATURED = ["one-canvas-many-hands", "geeenerated", "matchprint", "personal-website"];
 
-/* Three sources per project: one isolated object on blank paper, a detail,
-   and the plain screenshot of the site. */
+/* Three sources per project: the project's mark on blank paper (its logo:
+   the robin, the computer; a flag for Matchprint, which has no logo; for
+   one canvas, its favicon's brush stroke until it has a logo of its own),
+   a detail, and the plain screenshot of the site. */
 const kinds = ["object", "detail", "screenshot"] as const;
 type Kind = (typeof kinds)[number];
 const sources: Record<string, Record<Kind, PrintSource>> = {
     "personal-website": {
-        object: { path: "src/assets/projects/personal-website/object.png", scale: 0.5 },
+        object: { path: "src/assets/projects/personal-website/object.png", scale: 0.34 },
         detail: { path: "src/assets/projects/personal-website/shelf.png" },
         screenshot: { path: "src/assets/projects/personal-website/cover.png", position: "top" },
     },
     "one-canvas-many-hands": {
-        object: { path: "src/assets/projects/one-canvas-many-hands/object.png", scale: 0.5 },
+        object: { path: "src/assets/projects/one-canvas-many-hands/marks/stroke.png", scale: 0.4 },
         detail: { path: "src/assets/projects/one-canvas-many-hands/detail.webp" },
         screenshot: { path: "src/assets/projects/one-canvas-many-hands/cover.webp", position: "top" },
     },
-    "wunderlich-studio": {
-        object: { path: "src/assets/projects/wunderlich-studio/object.png", scale: 0.72 },
-        detail: { path: "src/assets/projects/wunderlich-studio/detail.webp", position: "top" },
-        screenshot: { path: "src/assets/projects/wunderlich-studio/cover.webp", position: "top" },
+    geeenerated: {
+        object: { path: "src/assets/projects/robrob-art/logo.png", scale: 0.4 },
+        detail: { path: "src/assets/projects/robrob-art/process/plotting.webp" },
+        screenshot: { path: "src/assets/projects/robrob-art/cover.webp", position: "top" },
     },
     matchprint: {
-        object: { path: "src/assets/projects/matchprint/object.png", scale: 0.72 },
-        detail: { path: "src/assets/projects/matchprint/detail.webp", fit: "contain" },
+        object: { path: "src/assets/projects/matchprint/object-flag.png", scale: 0.42 },
+        detail: { path: "src/assets/projects/matchprint/detail-group.webp" },
         screenshot: { path: "src/assets/projects/matchprint/cover.webp", position: "top" },
     },
 };
 
 /* The collage's photo is the detail, in colour. */
-const images = import.meta.glob<{ default: ImageMetadata }>("../../assets/projects/*/*.{png,webp}", { eager: true });
+const images = import.meta.glob<{ default: ImageMetadata }>("../../assets/projects/**/*.{png,webp}", { eager: true });
 const photoFiles: Record<string, string> = {
     "personal-website": "personal-website/shelf.png",
     "one-canvas-many-hands": "one-canvas-many-hands/detail.webp",
-    "wunderlich-studio": "wunderlich-studio/detail.webp",
-    matchprint: "matchprint/detail.webp",
+    geeenerated: "robrob-art/process/plotting.webp",
+    matchprint: "matchprint/detail-group.webp",
 };
 const photoAlts: Record<string, string> = {
     "personal-website": "Book spines from my shelf page.",
     "one-canvas-many-hands": "A corner of the shared canvas, crayon strokes in a diagonal grid.",
-    "wunderlich-studio": "Walter's halftone portrait from the studio's homepage.",
-    matchprint: "The Matchprint poster for the final.",
+    geeenerated: "The pen plotter drawing Perlin lines over a printed red circle.",
+    matchprint: "The flag from the Uruguay–Cape Verde poster.",
 };
 
-/* Sample values: only this website has a role and stack in its frontmatter. */
-const samples: Record<string, { role: string; stack: string }> = {
-    "one-canvas-many-hands": { role: "Design and build", stack: "Astro, Canvas" },
-    "wunderlich-studio": { role: "Build", stack: "Astro, Coolify" },
-    matchprint: { role: "Design and build", stack: "Data viz, SVG" },
-};
+/* Fallbacks for a featured project without role or stack in its
+   frontmatter. All four have both now; kept for the next one. */
+const samples: Record<string, { role: string; stack: string }> = {};
 
 /* The collage's black-and-white photo is the site's screenshot. */
 const screenshotFiles: Record<string, string> = {
     "personal-website": "personal-website/cover.png",
     "one-canvas-many-hands": "one-canvas-many-hands/cover.webp",
-    "wunderlich-studio": "wunderlich-studio/cover.webp",
+    geeenerated: "robrob-art/cover.webp",
     matchprint: "matchprint/cover.webp",
 };
 /* One flat colour per project, from real riso drums. */
 const plateInks: Record<string, string> = {
     "personal-website": "#f15060",
     "one-canvas-many-hands": "#00a95c",
-    "wunderlich-studio": "#0078bf",
+    geeenerated: "#ff48b0",
     matchprint: "#ff6c2f",
 };
 /* One gesture per project, drawn with a single ink line. viewBox 0 0 100 100. */
@@ -102,7 +101,7 @@ const gestures = {
 const gestureFor: Record<string, keyof typeof gestures> = {
     "personal-website": "circle",
     "one-canvas-many-hands": "loops",
-    "wunderlich-studio": "arrow",
+    geeenerated: "arrow",
     matchprint: "asterisk",
 };
 
@@ -206,7 +205,7 @@ const mixes: Record<string, Piece[]> = {
         { kind: "label", top: 80, left: 40, w: 50, r: -1.4, z: 3 },
         { kind: "gesture", shape: "loops", top: 4, left: 6, w: 18, z: 4 },
     ],
-    "wunderlich-studio": [
+    geeenerated: [
         { kind: "plate", source: "screenshot", top: 6, left: 4, w: 60, h: 58, r: -0.5, z: 1 },
         { kind: "card", top: 60, left: 8, w: 40, h: 34, r: 0.6, z: 2 },
         { kind: "cutout", top: 18, left: 46, w: 48, h: 80, z: 3 },
@@ -223,11 +222,34 @@ const boxStyle = (box: Box) =>
     [`top:${box.top}%`, `left:${box.left}%`, `width:${box.w}%`, box.h ? `height:${box.h}%` : "", `rotate:${box.r ?? 0}deg`, `z-index:${box.z ?? 1}`]
         .filter(Boolean)
         .join(";");
-const objects = Object.fromEntries(
-    FEATURED.map((id) => [id, images[`../../assets/projects/${id}/object.png`]?.default]),
+/* The collage's cut-outs: a thing from the project, not its mark. */
+const cutoutFiles: Record<string, string> = {
+    "personal-website": "personal-website/object.png",
+    "one-canvas-many-hands": "one-canvas-many-hands/object.png",
+    geeenerated: "robrob-art/object.png",
+    matchprint: "matchprint/object-group.png",
+};
+const objects = Object.fromEntries(FEATURED.map((id) => [id, images[`../../assets/projects/${cutoutFiles[id]}`]?.default]));
+
+/* One canvas has no logo yet: four candidates for its printed object, each
+   in all five processes, to compare. The one in `sources` is what the
+   specimens above use. */
+const ocmhMarks = [
+    { id: "stroke", label: "Stroke", note: "The favicon's brush stroke. The placeholder in the rows above.", path: "src/assets/projects/one-canvas-many-hands/marks/stroke.png", scale: 0.6 },
+    { id: "easel", label: "Easel", note: "The easel from the site's landing page, its canvas empty, lines thickened for print.", path: "src/assets/projects/one-canvas-many-hands/marks/easel.png", scale: 0.66 },
+    { id: "framed", label: "Framed", note: "A finished canvas in its frame: Chessboard, from the gallery.", path: "src/assets/projects/one-canvas-many-hands/marks/framed.png", scale: 0.6 },
+    { id: "grid", label: "Grid", note: "Pick a spot: taken spots solid, free ones open, yours ringed.", path: "src/assets/projects/one-canvas-many-hands/marks/grid.png", scale: 0.58 },
+];
+const ocmhPrints = await Promise.all(
+    ocmhMarks.map(async (mark) => ({
+        ...mark,
+        prints: Object.fromEntries(
+            await Promise.all(treatments.map(async (treatment) => [treatment.id, await makePrint({ path: mark.path, scale: mark.scale }, treatment.id)])),
+        ) as Record<Treatment, Print>,
+    })),
 );
 
-const sections = [...layouts, { id: "mixed", label: "Mixed" }, ...treatments];
+const sections = [...layouts, { id: "mixed", label: "Mixed" }, ...treatments, { id: "ocmh-marks", label: "One canvas object" }];
 
 const stocks = [
     { id: "projects", label: papers.projects.name, paper: papers.projects },
@@ -331,7 +353,7 @@ const maskStyle = (mask: string) => `--mask:url(${mask})`;
             <header class="candidate-header">
                 <p class="candidate-number">D</p>
                 <h3 id="mixed-title">Mixed</h3>
-                <p class="candidate-note">One kit, a different set of pieces per project: a receipt and the robin as a stamp for this site, the canvas as a big colour plate for one canvas, Walter cut out over a blue print for Wunderlich, the poster as a photo with a ticket stub for Matchprint. Same paper, inks and rules, so they still read as one series.</p>
+                <p class="candidate-note">One kit, a different set of pieces per project: a receipt and the robin as a stamp for this site, the canvas as a big colour plate for one canvas, the poppy sheet cut out over a pink print for robrob.art, the poster as a photo with a ticket stub for Matchprint. Same paper, inks and rules, so they still read as one series.</p>
             </header>
 
             <div class="stage">
@@ -444,9 +466,33 @@ const maskStyle = (mask: string) => `--mask:url(${mask})`;
             </section>
         ))}
 
+        <section id="ocmh-marks" class="candidate" aria-labelledby="ocmh-marks-title">
+            <header class="candidate-header">
+                <p class="candidate-number">+</p>
+                <h3 id="ocmh-marks-title">One canvas object</h3>
+                <p class="candidate-note">One canvas, many hands has no logo yet. Four things from the project as its printed object, each in all five processes. The stroke is what the rows above use.</p>
+            </header>
+            <div class="stage">
+                <div class="marks-grid">
+                    <span></span>
+                    {treatments.map((treatment) => <span class="marks-head">{treatment.label}</span>)}
+                    {ocmhPrints.map((mark) => (
+                        <Fragment>
+                            <span class="marks-label"><strong>{mark.label}</strong>{mark.note}</span>
+                            {treatments.map((treatment) => (
+                                <span class="print" data-source="object" role="img" aria-label={`${mark.label}, ${treatment.label}`}>
+                                    <span class="print-layer" style={maskStyle(mark.prints[treatment.id].mask)} />
+                                </span>
+                            ))}
+                        </Fragment>
+                    ))}
+                </div>
+            </div>
+        </section>
+
         <aside class="sample-note" aria-label="About the sample data">
-            <h2>Real images, sample details</h2>
-            <p>The objects, details and screenshots are quick captures of the live sites. Role and stack are sample values for three of the four projects, and only this website has a case study yet, so the other three still open the live project.</p>
+            <h2>Real images, real details</h2>
+            <p>The objects, details and screenshots come from the four case studies: a sheet, a poster and a corner of a canvas, photos and screenshots of the live sites. Role and stack are each project's own. All four case studies are still drafts, so outside <code>astro dev</code> they open the live project.</p>
         </aside>
     </div>
 </LabLayout>
@@ -605,6 +651,13 @@ const maskStyle = (mask: string) => `--mask:url(${mask})`;
     .stamp :global(.bird) { display: block; inline-size: 50%; block-size: auto; color: var(--ink-own); }
     /* Beats Bird's own `.bird svg { height: 100% }`. */
     .stamp :global(.bird svg) { display: block; inline-size: 100%; block-size: auto; }
+
+    /* One canvas object: candidates in rows, processes in columns. */
+    .marks-grid { display: grid; grid-template-columns: minmax(9rem, 1.2fr) repeat(5, minmax(0, 1fr)); gap: 1.25rem 1rem; align-items: center; }
+    .marks-head { font: .75rem/1.4 var(--font-mono); color: var(--color-ink-muted); }
+    .marks-label { display: grid; gap: .25rem; font: .75rem/1.45 var(--font-mono); color: var(--color-ink-muted); text-wrap: pretty; }
+    .marks-label strong { color: var(--color-ink); font-weight: 700; }
+    @media (max-width: 48rem) { .marks-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } .marks-grid > span:first-child { display: none; } .marks-label { grid-column: 1 / -1; } .marks-head { font-size: .625rem; } }
 
     /* 1 · Printed: ink through a mask, straight onto the paper. */
     .print { position: relative; display: block; aspect-ratio: 880 / 587; }
