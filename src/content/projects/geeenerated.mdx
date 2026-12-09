@@ -1,0 +1,118 @@
+---
+title: "robrob.art"
+description: "Where my generative art lives."
+tags: ["Generative art", "p5.js"]
+year: "ongoing"
+order: 1
+featured: 2
+role: "Code, plots and website"
+stack: ["p5.js", "AxiDraw", "Astro"]
+cover: ../../assets/projects/robrob-art/cover.webp
+coverAlt: "The robrob.art lab: a register of algorithms, types and media on the left, a grid of hand-coloured poppies and wildflower meadows on the right."
+externalUrl: "https://robrob.art"
+draft: false
+---
+
+import Slider from "../../components/ui/Slider.astro";
+import DetailGrid from "../../components/projects/DetailGrid.astro";
+import Detail from "../../components/projects/Detail.astro";
+import CaseImage from "../../components/projects/figures/CaseImage.astro";
+import CaseVideo from "../../components/projects/figures/CaseVideo.astro";
+import scene from "../../assets/projects/robrob-art/scene.webp";
+import flowGardenStems from "../../assets/projects/robrob-art/pieces/flow-garden-stems.webp";
+import flowGardenStemsVideo from "../../assets/projects/robrob-art/pieces/flow-garden-stems.mp4";
+import wildflowerMeadow from "../../assets/projects/robrob-art/pieces/wildflower-meadow.webp";
+import flowerBeds from "../../assets/projects/robrob-art/pieces/flower-beds.webp";
+import blueFlowerGarden from "../../assets/projects/robrob-art/pieces/blue-flower-garden.webp";
+import blueFlowerGardenVideo from "../../assets/projects/robrob-art/pieces/blue-flower-garden.mp4";
+import noiseCurtains from "../../assets/projects/robrob-art/pieces/noise-curtains.webp";
+import portraitAgnesObel from "../../assets/projects/robrob-art/pieces/portrait-agnes-obel.webp";
+import solidCirclesBlue from "../../assets/projects/robrob-art/pieces/solid-circles-blue.webp";
+import overlappingSineWaves from "../../assets/projects/robrob-art/pieces/overlapping-sine-waves.webp";
+import plotting from "../../assets/projects/robrob-art/process/plotting.webp";
+import paint from "../../assets/projects/robrob-art/process/paint.webp";
+import compass from "../../assets/projects/robrob-art/process/compass.webp";
+import flipbook from "../../assets/projects/robrob-art/flipbook.mp4";
+import flipbookPoster from "../../assets/projects/robrob-art/flipbook-poster.webp";
+import flipbookSheet1 from "../../assets/projects/robrob-art/flipbook-sheet-1.webp";
+import flipbookSheet2 from "../../assets/projects/robrob-art/flipbook-sheet-2.webp";
+import workbench from "../../assets/projects/robrob-art/workbench.webp";
+
+{/* DRAFT, written without Robin's answers yet, from robrob.art and its repo
+    (handcoded.art/site) on 9 December 2026: 29 posts, the oldest from
+    May 2020, the newest from 5 December 2026. Pieces, process photos and the
+    flipbook are the site's own media. The readme scene is cut from a
+    screenshot of robrob.art/readme. */}
+
+robrob is short for robin + robot. I'm the robin. The robot is my pen plotter, and the algorithms that bring rules and randomness into a piece. What comes out is digital and analogue at once, on one sheet of paper. robrob.art is where all of it lives. By December 2026 that was 29 posts, the first from 2020.
+
+<DetailGrid>
+    <Detail label="robin + robot" caption="The keyboard, the plotter, the pens. The drawing from the site's readme.">
+        <CaseImage bare src={scene} alt="A line drawing in black: a keyboard on the left, a pen plotter drawing on a sheet in the middle, three pens on two sheets of paper on the right." />
+    </Detail>
+</DetailGrid>
+
+<Slider
+    label="Eight pieces from robrob.art, newest first"
+    aspect="3 / 4"
+    slideWidth="46%"
+    bare
+    items={[
+        { image: flowGardenStems, video: flowGardenStemsVideo, alt: "A stop-motion loop of plotted flower stems, coloured by hand, growing leaves and buds until red flowers open.", label: "Flow garden · 2026", caption: "Plotted, coloured by hand, scanned frame by frame." },
+        { image: wildflowerMeadow, alt: "A dense meadow of small dots in red, yellow, blue and green, poppies along the bottom.", label: "Wildflower meadow 0.3.0 · 2026", caption: "Digital, seed 925989698." },
+        { image: flowerBeds, alt: "Red flowers with dark centres on dark green stems, flat shapes on an off-white ground.", label: "Flower beds · 2026", caption: "One of three colourways." },
+        { image: blueFlowerGarden, video: blueFlowerGardenVideo, alt: "An animation of blue flowers and green leaves growing on a beige ground.", label: "Blue flower garden · 2026", caption: "A render that grows." },
+        { image: noiseCurtains, alt: "A curtain of fine vertical lines, plotted in black, folding where the noise pushes them.", label: "Noise curtains · 2021", caption: "Straight lines, pushed around by noise." },
+        { image: portraitAgnesObel, alt: "A portrait of Agnes Obel made of 80 by 80 plotted marks.", label: "Portraits, 80×80 · 2020", caption: "A photo turned into lines. Agnes Obel." },
+        { image: solidCirclesBlue, alt: "A printed light blue circle overlapped by a circle of plotted wavy lines.", label: "Solid circles · 2020", caption: "A lino-printed circle, plotted lines on top." },
+        { image: overlappingSineWaves, alt: "Overlapping sine waves in black, the bottom filled dense with lines.", label: "Overlapping sine waves · 2021", caption: "Where the waves cross, the lines pile up." },
+    ]}
+/>
+
+### Code, plotter, hand
+
+There's no fixed way. Most pieces start as code: a small program that turns a few rules and a random number into lines. Often the plotter then draws those lines on paper, with ordinary pens: technical pens, markers, brush pens. Sometimes a piece stays digital, and sometimes I add something by hand, like a field of colour printed from lino.
+
+<DetailGrid>
+    <Detail label="Plotting" caption="For Solid circles, in December 2020, the plotter drew Perlin lines over a printed circle. Not every piece gets a print.">
+        <CaseImage src={plotting} alt="A pen plotter on a green cutting mat, its pen drawing lines across a sheet with a red printed circle." />
+    </Detail>
+    <Detail label="Colour" caption="This time the colour came first, mixed by hand." span="half">
+        <CaseImage src={paint} alt="Light blue printing ink spread on a plate with a palette knife, a sheet with a printed blue circle behind it." />
+    </Detail>
+    <Detail label="Measuring" caption="And this time a compass, so the print and the plot would meet." span="half">
+        <CaseImage src={compass} alt="A hand holding a compass over a sheet of paper, a laptop with the sketch open next to it." />
+    </Detail>
+</DetailGrid>
+
+### A flipbook, coloured by hand
+
+In November 2026 the flow garden became a flipbook. The plotter draws poppies growing, 30 frames over two A3 sheets. I colour every frame by hand, cut the sheets into pages, and scan them into a loop. So the animation is digital, and every frame of it exists on paper.
+
+<DetailGrid>
+    <Detail label="The loop" caption="30 frames: from bare paper to poppies and back." span="half">
+        <CaseVideo src={flipbook} poster={flipbookPoster} label="A stop-motion loop of plotted, hand-coloured poppies growing into bloom and shrinking back to bare paper." />
+    </Detail>
+    <Detail label="The sheets" caption="Frames 1 to 15 and 16 to 30, each A3 sheet put back together after cutting." span="half">
+        <div style={{ display: "grid", gap: "0.75rem" }}>
+            <CaseImage src={flipbookSheet1} alt="Scanned A3 sheet S01 with 15 small plotted frames: the first shoots growing into stems with nodding buds." />
+            <CaseImage src={flipbookSheet2} alt="Scanned A3 sheet S02 with frames 16 to 30: buds opening into red poppies until the frames are full." />
+        </div>
+    </Detail>
+</DetailGrid>
+
+### Is this AI art?
+
+No. No picture on robrob.art was generated by an image model. Where AI is involved, it helps me write the code. The lines are computed by that code, and a scan shows a sheet that really exists. I say so on the site.
+
+### Under the hood
+
+The sketches live in a workbench I built for the plotter, with p5.js and Vite. Every algorithm has versions I can still run, presets, and a seed, so a piece can always be drawn again exactly. A piece can have layers, each with its own pen, and a sequence turns a value into frames for stop motion: that's where the flipbook comes from. The export is an SVG at the real size of the paper.
+
+<DetailGrid>
+    <Detail label="The workbench" caption="Flow Garden, version 8, as an anemone sketch on A5: 1,590 lines for the plotter.">
+        <CaseImage src={workbench} alt="The workbench: on the left Setup, Document, Sequence and Drawing, in the middle an A5 sheet of hatched anemones, on the right algorithm 004 Flow Garden, version 8.0.0, preset Anemone Sketch, and an Export button." />
+    </Detail>
+</DetailGrid>
+
+The site is Astro, and every post is a folder: a few lines of text and its media, plots, renders, videos or photos of the process. On the left of the lab a register filters the posts by algorithm, type and medium, and the filter lives in the URL.
