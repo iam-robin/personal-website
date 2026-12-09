@@ -47,7 +47,7 @@ export const componentNotes: Record<string, { description: string; href?: string
     Eyebrow: { description: "The small mono line above a heading." },
     FilterBar: { description: "A wrapping navigation row for filter pills." },
     FilterTag: { description: "A filter link with active and count states." },
-    Footer: { description: "One robin on the rule, contact icons, the carbon badge and the small print.", href: "/work" },
+    Footer: { description: "One robin on the rule, contact icons, the carbon badge and the small print.", href: "/about" },
     Link: { description: "Underlined mono links, with optional arrows." },
     LogRow: { description: "A media title, qualifier, favourite mark and metadata." },
     LogYear: { description: "A media-log year heading, count and row slot." },
@@ -59,12 +59,12 @@ export const componentNotes: Record<string, { description: string; href?: string
     RssDropdown: { description: "Feed links and copy-URL actions.", href: "/blog" },
     PopoverPanel: { description: "A native dropdown panel, positioned beside its trigger.", href: "/", note: "Nav and RssDropdown supply the trigger and its CSS anchor." },
     Slider: { description: "Pictures in a row with captions: native scroll, mouse dragging, arrows and a count.", note: "For posts and case studies. Shown in the iamrob.in case study." },
-    SectionRail: { description: "Article contents as a disclosure or a side rail.", href: "/work" },
+    SectionRail: { description: "Article contents as a disclosure or a side rail.", href: "/about" },
     Sheet: { description: "A page that lies on another page: a post, a case study or a note, with the X in its corner.", href: "/blog", note: "Needs a page around it: use it inside SubpageLayout with the sheet prop." },
     SheetPager: { description: "Previous and next at the foot of a post or a case study.", href: "/projects" },
     SheetTransitions: { description: "The view transition that slides a sheet up over its page and drops it on close.", note: "No markup of its own. Layout renders it once, in the head." },
     Wordmark: { description: "My wordmark, linked back home.", href: "/" },
-    RoleDiagram: { description: "Design, code and product in a hand-drawn Venn diagram.", href: "/work" },
+    RoleDiagram: { description: "Design, code and product in a hand-drawn Venn diagram.", href: "/about" },
 };
 
 /** Only these components have isolated fixtures. Everything else links to its context. */
