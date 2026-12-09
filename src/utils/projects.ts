@@ -40,14 +40,8 @@ export async function getAllProjects(): Promise<
 /**
  * The projects I show big, in their `featured` order. Only ones that lead
  * somewhere: a case study, or the live thing.
- *
- * Only in `astro dev` for now: FeaturedProject's thumbnail is still a
- * placeholder. Without them, /projects and /work show the plain list and
- * the homepage its newest projects. Drop the DEV check once it's picked.
  */
 export const getFeaturedProjects = (projects: Project[]): Project[] =>
-    import.meta.env.DEV
-        ? projects
-              .filter((project) => project.data.featured && getProjectLink(project))
-              .sort((a, b) => a.data.featured! - b.data.featured!)
-        : [];
+    projects
+        .filter((project) => project.data.featured && getProjectLink(project))
+        .sort((a, b) => a.data.featured! - b.data.featured!);

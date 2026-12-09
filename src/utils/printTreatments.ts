@@ -4,8 +4,9 @@
  * decides the ink: the mask goes into CSS `mask-image` over a fill of
  * --color-ink, and the paper shows through.
  *
- * Lab only for now (src/pages/_lab/featured-projects.astro). Results are kept
- * in memory, so `astro dev` renders each print once per server start.
+ * Used by the featured projects' thumbnails (utils/projectMarks.ts) and by
+ * src/pages/_lab/featured-projects.astro. Results are kept in memory, so
+ * `astro dev` renders each print once per server start.
  */
 import sharp from "sharp";
 import { createSeededRandom } from "./seededRandom";
@@ -62,20 +63,25 @@ const withFloor = (tones: Tones, floor: number): Tones => {
 const toneCache = new Map<string, Promise<Tones>>();
 const printCache = new Map<string, Promise<Print>>();
 
-async function frame({ path, fit = "cover", position = "centre", scale }: PrintSource): Promise<Buffer> {
+/** The source on a W × H sheet; for an isolated object, also where it lies. */
+async function frame({ path, fit = "cover", position = "centre", scale }: PrintSource): Promise<{ data: Buffer; object?: { x: number; y: number; w: number; h: number } }> {
     if (!scale) {
-        return sharp(path).resize(W, H, { fit, position, background: "#ffffff" }).flatten({ background: "#ffffff" }).removeAlpha().raw().toBuffer();
+        const data = await sharp(path).resize(W, H, { fit, position, background: "#ffffff" }).flatten({ background: "#ffffff" }).removeAlpha().raw().toBuffer();
+        return { data };
     }
-    const object = await sharp(path)
+    const { data: object, info } = await sharp(path)
         .resize(Math.round(W * scale), Math.round(H * scale), { fit: "inside" })
         .flatten({ background: "#ffffff" })
         .png()
-        .toBuffer();
-    return sharp({ create: { width: W, height: H, channels: 3, background: "#ffffff" } })
+        .toBuffer({ resolveWithObject: true });
+    const data = await sharp({ create: { width: W, height: H, channels: 3, background: "#ffffff" } })
         .composite([{ input: object, gravity: "centre" }])
         .removeAlpha()
         .raw()
         .toBuffer();
+    const x = Math.floor((W - info.width) / 2);
+    const y = Math.floor((H - info.height) / 2);
+    return { data, object: { x, y, w: info.width, h: info.height } };
 }
 
 function loadTones(source: PrintSource): Promise<Tones> {
@@ -84,7 +90,7 @@ function loadTones(source: PrintSource): Promise<Tones> {
         toneCache.set(
             key,
             (async () => {
-                const data = await frame(source);
+                const { data, object } = await frame(source);
                 const dark = new Float32Array(W * H);
                 for (let i = 0; i < W * H; i++) {
                     const r = data[i * 3] / 255;
@@ -98,7 +104,17 @@ function loadTones(source: PrintSource): Promise<Tones> {
                     dark[i] = luminanceDark * (1 - 0.35 * sat);
                 }
                 // Stretch the 2nd to 98th percentile, so pale screenshots still print.
-                const sorted = Float32Array.from(dark).sort();
+                // For an isolated object, measured on the object alone: on a sheet
+                // that is mostly blank paper, the 98th percentile would be paper,
+                // and every tone of a small mark would stretch to full ink.
+                const measured = object ? new Float32Array(object.w * object.h) : dark;
+                if (object) {
+                    for (let row = 0; row < object.h; row++) {
+                        const from = (object.y + row) * W + object.x;
+                        measured.set(dark.subarray(from, from + object.w), row * object.w);
+                    }
+                }
+                const sorted = Float32Array.from(measured).sort();
                 const low = sorted[Math.floor(sorted.length * 0.02)];
                 const high = sorted[Math.floor(sorted.length * 0.98)];
                 const span = Math.max(0.05, high - low);
