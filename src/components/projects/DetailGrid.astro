@@ -1,0 +1,72 @@
+---
+/* Hallmark · component: detail grid · genre: editorial · theme: site tokens
+ * The small things of a case study, shown rather than told: each <Detail>
+ * is a live figure with one line under it, in a grid of two columns held
+ * by dotted hairlines, the same rules as the facts at the top of the sheet.
+ * A rule above every row and one between a pair; nothing filled, so the
+ * details lie on the sheet itself. Below 36rem every detail takes the full
+ * width.
+ *
+ *   <DetailGrid>
+ *     <Detail label="Paper" caption="…"><PaperStocksFigure /></Detail>
+ *     <Detail label="Book spines" caption="…" span="half"><ShelfFigure /></Detail>
+ *     <Detail label="Postcards" caption="…" span="half"><PostcardsFigure /></Detail>
+ *   </DetailGrid>
+ */
+---
+
+<div class="detail-grid not-prose">
+    <slot />
+</div>
+
+<style>
+    .detail-grid {
+        container-type: inline-size;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        margin-block: 2.5rem;
+        border-block-end: 1px dotted var(--color-rule);
+    }
+
+    .detail-grid > :global(.detail) {
+        grid-column: 1 / -1;
+        padding-block: 2rem;
+        border-block-start: 1px dotted var(--color-rule);
+    }
+    .detail-grid > :global(.detail-half) {
+        grid-column: auto;
+    }
+    /* Halves pair up in order: the first of a pair on the left, the second
+       on the right with the rule between. Counted among the halves, so
+       four in a row make two rows, not a chain. */
+    .detail-grid > :global(.detail-half:nth-child(odd of .detail-half)) {
+        padding-inline-end: 2rem;
+    }
+    .detail-grid > :global(.detail-half:nth-child(even of .detail-half)) {
+        padding-inline-start: 2rem;
+        border-inline-start: 1px dotted var(--color-rule);
+    }
+
+    /* The shelf is wider than half the column at its full height. */
+    .detail-grid > :global(.detail-half .shelf-figure) {
+        --shelf-h: 11rem;
+    }
+
+    @container (max-width: 36rem) {
+        .detail-grid > :global(.detail-half) {
+            grid-column: 1 / -1;
+        }
+        .detail-grid > :global(.detail-half:nth-child(odd of .detail-half)) {
+            padding-inline-end: 0;
+        }
+        .detail-grid > :global(.detail-half:nth-child(even of .detail-half)) {
+            padding-inline-start: 0;
+            border-inline-start: 0;
+        }
+    }
+    @container (max-width: 30rem) {
+        .detail-grid > :global(.detail-half .shelf-figure) {
+            --shelf-h: 10.5rem;
+        }
+    }
+</style>

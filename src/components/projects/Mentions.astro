@@ -1,0 +1,50 @@
+---
+/* Hallmark · component: mentions · genre: editorial · theme: site tokens
+ * Where a project was featured: a short line, then the names in mono, one
+ * after another, between the same dotted rules as the facts at the top of
+ * the sheet. A side note, not a section, so it wraps as a run of text
+ * instead of a row per name.
+ */
+interface Props {
+    /** Shown before the names: "Featured on". */
+    label?: string;
+    names: string[];
+}
+const { label = "Featured on", names } = Astro.props;
+---
+
+<aside class="mentions not-prose" aria-label={label}>
+    <p class="mentions-label">{label}</p>
+    <ul class="mentions-list">
+        {names.map((name) => <li>{name}</li>)}
+    </ul>
+</aside>
+
+<style>
+    .mentions {
+        display: grid;
+        gap: 0.5rem;
+        margin-block: 2.5rem;
+        padding-block: 1rem;
+        border-block: 1px dotted var(--color-rule);
+        font: var(--text-xs) / 1.6 var(--font-mono);
+    }
+    .mentions-label {
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--color-ink);
+    }
+    .mentions-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 0.5rem;
+        color: var(--color-ink-muted);
+    }
+    /* A dot between names, never at the start of a line's last one. */
+    .mentions-list li:not(:last-child)::after {
+        content: "·";
+        margin-inline-start: 0.5rem;
+        color: var(--color-rule);
+    }
+</style>

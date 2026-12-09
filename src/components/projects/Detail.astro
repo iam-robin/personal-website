@@ -1,0 +1,52 @@
+---
+/* Hallmark · component: detail · genre: editorial · theme: site tokens
+ * One detail in a <DetailGrid>: the live figure, and under it a label in
+ * mono capitals and one line, the way the versions slider captions its
+ * pictures. The figure brings its own margin for a page of prose; here the
+ * grid spaces it.
+ */
+interface Props {
+    /** Short, in mono capitals: "Paper". */
+    label: string;
+    caption: string;
+    /** "half" pairs it with the next half detail; "wide" takes the row. */
+    span?: "wide" | "half";
+}
+const { label, caption, span = "wide" } = Astro.props;
+---
+
+<div class:list={["detail", span === "half" && "detail-half"]}>
+    <div class="detail-figure"><slot /></div>
+    <p class="detail-caption"><span class="detail-label">{label}</span>{caption}</p>
+</div>
+
+<style>
+    /* Captions start on one line across a pair, however long each one
+       runs: the figure takes its own height, the caption the rest. */
+    .detail {
+        display: grid;
+        grid-template-rows: auto 1fr;
+    }
+    .detail-figure {
+        display: grid;
+        align-content: center;
+    }
+    .detail-figure :global(.case-figure) {
+        margin-block: 0;
+    }
+    .detail-caption {
+        display: grid;
+        align-content: start;
+        gap: 0.25rem;
+        margin-block-start: 0.75rem;
+        font: var(--text-xs) / 1.5 var(--font-mono);
+        color: var(--color-ink-muted);
+        text-wrap: pretty;
+    }
+    .detail-label {
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--color-ink);
+    }
+</style>

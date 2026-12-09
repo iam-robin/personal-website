@@ -1,0 +1,33 @@
+---
+/* Hallmark · component: case video · genre: editorial · theme: site tokens
+ * A short silent loop in a case study's <Detail>: for what a still can't
+ * show, like a transition. Same rounding and hairline as <CaseImage>; how it
+ * plays and pauses is <LoopVideo>'s.
+ */
+import type { ImageMetadata } from "astro";
+import CaseFigure from "./CaseFigure.astro";
+import LoopVideo from "../../ui/LoopVideo.astro";
+
+interface Props {
+    /** An imported .mp4 (H.264). */
+    src: string;
+    /** The frame shown before it plays and with reduced motion. */
+    poster: ImageMetadata;
+    /** What happens in the loop, for screen readers. */
+    label: string;
+}
+const { src, poster, label } = Astro.props;
+---
+
+<CaseFigure label={label}>
+    <LoopVideo src={src} poster={poster} label={label} class="case-video" />
+</CaseFigure>
+
+<style>
+    :global(.case-video .loop-video-media) {
+        border-radius: 0.5rem;
+        outline: 1px solid color-mix(in oklch, var(--color-ink) 10%, transparent);
+        outline-offset: -1px;
+        background: var(--color-inset, transparent);
+    }
+</style>
