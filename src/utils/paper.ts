@@ -130,7 +130,10 @@ function folderShades(hex: string): Pick<ResolvedPaper, "folderFront" | "folderB
 const stocks = {
     /** Neutral stock for home, 404, and pages whose content is colourful already. */
     home: { hex: "#eae8e3", oklch: "oklch(93.12% 0.007 88.6)", name: "Blank" },
+    /** No section of its own since /work became /about; the books folder on
+        home still uses it. */
     work: { hex: "#f2e0c8", oklch: "oklch(91.5% 0.038 75)", name: "Sand" },
+    about: { hex: "#e8e4c8", oklch: "oklch(91.5% 0.038 100)", name: "Butter" },
     projects: { hex: "#fbdbd2", oklch: "oklch(91.5% 0.038 35)", name: "Clay" },
     blog: {
         hex: "#d7e3fd",
@@ -145,21 +148,23 @@ const stocks = {
 
 export type PaperKey = keyof typeof stocks;
 
+/** A stock with the surface, inset and folder shades derived from it. */
+export function resolvePaper(stock: Paper): ResolvedPaper {
+    return {
+        ...stock,
+        surface: mixOklab(stock.hex, WHITE, SURFACE_WHITE),
+        inset: mixOklab(stock.hex, INK, INSET_INK),
+        ...folderShades(stock.hex),
+    };
+}
+
 /** Adding a section means adding one hex; surface and inset follow. */
 export const papers = Object.fromEntries(
-    Object.entries(stocks).map(([key, stock]) => [
-        key,
-        {
-            ...stock,
-            surface: mixOklab(stock.hex, WHITE, SURFACE_WHITE),
-            inset: mixOklab(stock.hex, INK, INSET_INK),
-            ...folderShades(stock.hex),
-        },
-    ]),
+    Object.entries(stocks).map(([key, stock]) => [key, resolvePaper(stock)]),
 ) as Record<PaperKey, ResolvedPaper>;
 
 const SECTIONS: Record<string, PaperKey> = {
-    work: "work",
+    about: "about",
     projects: "projects",
     blog: "blog",
 
