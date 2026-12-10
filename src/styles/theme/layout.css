@@ -14,7 +14,7 @@
     --container-rail: 13rem;
     --spacing-rail: 6rem;
 
-    /* 30 + 2 (gap) + 10 (portrait) fills the reading column. */
+    /* Short lead paragraphs, like the intro on /about. */
     --container-lead: 30rem;
 
     /* Derived. Don't hand-write 64rem here. */
