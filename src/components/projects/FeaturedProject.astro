@@ -2,7 +2,7 @@
 /* Hallmark · component: featured project · genre: editorial · theme: site tokens
  * states: default · hover · focus · active
  * One of my main projects, shown big: a thumbnail, then title, one line and
- * year · role. It opens the case study if there is one, otherwise the live
+ * year. It opens the case study if there is one, otherwise the live
  * thing (getFeaturedProjects only passes projects that lead somewhere).
  *
  * The thumbnail is the project's mark, printed in ink on the page's paper
@@ -22,10 +22,9 @@ interface Props {
     project: CollectionEntry<"projects">;
 }
 const { project } = Astro.props;
-const { title, description, year, role } = project.data;
+const { title, description, year } = project.data;
 const link = getProjectLink(project);
 const external = Boolean(link?.external);
-const meta = [year, role].filter(Boolean).join(" · ");
 const print = await getProjectPrint(project);
 ---
 
@@ -53,7 +52,7 @@ const print = await getProjectPrint(project);
             <span class="marker-hover-flow">{title}</span><span class="arrow font-normal text-ink-muted" aria-hidden="true">&nbsp;{external ? "↗" : "→"}</span>
         </span>
         <span class="font-mono text-sm leading-snug text-ink-muted">{description}</span>
-        {meta && <span class="font-mono text-xs leading-normal text-ink-muted">{meta}</span>}
+        {year && <span class="font-mono text-xs leading-normal text-ink-muted">{year}</span>}
     </span>
     {external && <span class="sr-only">Opens on an external site in a new tab</span>}
 </a>
