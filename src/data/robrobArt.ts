@@ -71,6 +71,14 @@ const isWork = (value: unknown): value is Work => {
     );
 };
 
+/** With ROBROB_ART_FEED set, the pictures come from the same place as the feed: works.json names them on
+    robrob.art, where a local build's pictures don't exist yet. */
+function picture(src: string) {
+    if (!process.env.ROBROB_ART_FEED) return src;
+    const url = new URL(src);
+    return new URL(url.pathname, FEED).href;
+}
+
 /** The picture answers: checked up front, because a remote image that fails later breaks the build. */
 async function reachable(url: string) {
     try {
@@ -87,11 +95,11 @@ async function load(): Promise<Slide[]> {
         if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
         const { works } = (await response.json()) as { works: unknown[] };
         const picked = pickVaried(works.filter(isWork));
-        const checked = await Promise.all(picked.map((work) => reachable(work.image.src)));
+        const checked = await Promise.all(picked.map((work) => reachable(picture(work.image.src))));
         const slides: Slide[] = picked
             .filter((_, index) => checked[index])
             .map((work) => ({
-                src: work.image.src,
+                src: picture(work.image.src),
                 width: work.image.width,
                 height: work.image.height,
                 alt: work.image.alt || work.title,
