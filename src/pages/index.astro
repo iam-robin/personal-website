@@ -15,12 +15,12 @@ import Wordmark from "../components/ui/Wordmark.astro";
 import { graphSchema, personSchema, websiteSchema } from "../utils/schema";
 import { getAllProjects, getFeaturedProjects } from "../utils/projects";
 import { photos } from "../data/homeCarousels";
-import { ROBROB_ART, getArtSlides } from "../data/robrobArt";
+import { ROBROB_ART, getArtSlides } from "../utils/robrobArt";
 
 const structuredData = graphSchema([personSchema, websiteSchema]);
 
 // Photos have their own image strip, so they skip the list. robrob.art has
-// one too, but stays in the list as a featured project with its case study.
+// one too (robin + robot), but stays in the list as a featured project.
 // My featured projects lead, in their order; the newest others fill up.
 const stripProjects = new Set(["robins-photos"]);
 const art = await getArtSlides();
@@ -70,7 +70,7 @@ const projects = [
                     />
                 </TeaserSection>
                 <TeaserSection
-                    title="Generative art"
+                    title="robin + robot"
                     link={{
                         href: ROBROB_ART,
                         text: "robrob.art",
@@ -78,8 +78,9 @@ const projects = [
                     }}
                 >
                     <ImageStack
-                        label="A selection of my generative art"
+                        label="A selection of my work from robrob.art: code, plotter and hand"
                         images={art}
+                        aspect="4 / 5"
                     />
                 </TeaserSection>
                 <TeaserSection

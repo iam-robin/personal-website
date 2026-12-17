@@ -8,8 +8,11 @@
  *
  * Native horizontal scroll first. Blossom only adds mouse dragging and
  * momentum on fine pointers; touch and trackpads scroll natively.
- * Every image keeps its own aspect ratio: one height, width follows.
- * An image with `href` links there (the art strip links each work).
+ * Every image keeps its own aspect ratio: one height, width follows. With
+ * `aspect`, all are cut to that one, centred, so they stack evenly.
+ *
+ * A slide with a `video` plays it over its picture while the pointer is on
+ * it; on touch screens and with reduced motion the picture stays.
  */
 import { Picture } from "astro:assets";
 import "@blossom-carousel/core/style.css";
@@ -18,11 +21,13 @@ import type { Slide } from "../../data/homeCarousels";
 interface Props {
     label: string;
     images: Slide[];
+    /** One shape for every picture, e.g. "4 / 5". */
+    aspect?: string;
 }
-const { label, images } = Astro.props;
+const { label, images, aspect } = Astro.props;
 ---
 
-<div class="image-stack">
+<div class="image-stack" style={aspect && { "--slide-aspect": aspect }}>
     <ul
         class="strip"
         blossom-carousel
@@ -32,35 +37,26 @@ const { label, images } = Astro.props;
         tabindex="0"
     >
         {
-            images.map(({ href, title, ...picture }, index) => (
+            images.map((image, index) => (
                 <li class="slide" style={{ "--z": images.length - index }}>
-                    {href ? (
-                        <a
-                            href={href}
-                            class="slide-link"
-                            aria-label={title}
-                            draggable="false"
-                        >
-                            <Picture
-                                {...picture}
-                                formats={["avif", "webp"]}
-                                fallbackFormat="webp"
-                                widths={[320, 480, 720]}
-                                sizes="(min-width: 48rem) 15rem, 11rem"
-                                loading="lazy"
-                                draggable="false"
-                                class="slide-image"
-                            />
-                        </a>
-                    ) : (
-                        <Picture
-                            {...picture}
-                            formats={["avif", "webp"]}
-                            fallbackFormat="webp"
-                            widths={[320, 480, 720]}
-                            sizes="(min-width: 48rem) 15rem, 11rem"
-                            loading="lazy"
-                            class="slide-image"
+                    <Picture formats={["avif", "webp"]} fallbackFormat="webp"
+                        src={image.src}
+                        alt={image.alt}
+                        widths={[320, 480, 720]}
+                        sizes="(min-width: 48rem) 15rem, 11rem"
+                        loading="lazy"
+                        class="slide-image"
+                    />
+                    {image.video && (
+                        <video
+                            class="slide-video"
+                            src={image.video}
+                            muted
+                            loop
+                            playsinline
+                            preload="none"
+                            aria-hidden="true"
+                            data-hover-video
                         />
                     )}
                 </li>
@@ -104,19 +100,28 @@ const { label, images } = Astro.props;
         z-index: var(--z);
     }
 
-    .slide-link {
-        display: block;
-    }
-
-    .slide-link:focus-visible {
-        outline-offset: -2px;
-    }
-
-    .slide-image {
+    .slide-image,
+    .slide-video {
         display: block;
         block-size: clamp(15rem, 34vw, 22.5rem);
         inline-size: auto;
         max-inline-size: none;
+        aspect-ratio: var(--slide-aspect, auto);
+        object-fit: cover;
+    }
+
+    /* Over the picture, shown once it plays. */
+    .slide-video {
+        position: absolute;
+        inset: 0;
+        inline-size: 100%;
+        block-size: 100%;
+        opacity: 0;
+        transition: opacity 0.2s;
+    }
+
+    .slide-video.is-playing {
+        opacity: 1;
     }
 </style>
 
@@ -129,22 +134,32 @@ const { label, images } = Astro.props;
                 "[data-image-stack]",
             )) {
                 Blossom(element, {}).init();
-
-                // A drag that ends on a linked picture isn't a click on it.
-                let startX = 0;
-                element.addEventListener("pointerdown", (event) => {
-                    startX = event.clientX;
-                });
-                element.addEventListener(
-                    "click",
-                    (event) => {
-                        if (Math.abs(event.clientX - startX) > 5)
-                            event.preventDefault();
-                    },
-                    true,
-                );
             }
         });
+    }
+
+    // Loops play while the pointer is on their slide, from where they stopped.
+    // Only with a mouse, and not with reduced motion: there the picture stays.
+    if (
+        matchMedia("(hover: hover) and (pointer: fine)").matches &&
+        !matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+        for (const video of document.querySelectorAll<HTMLVideoElement>(
+            "[data-hover-video]",
+        )) {
+            const slide = video.closest(".slide");
+            if (!slide) continue;
+            video.addEventListener("playing", () =>
+                video.classList.add("is-playing"),
+            );
+            slide.addEventListener("pointerenter", () => {
+                video.play().catch(() => {});
+            });
+            slide.addEventListener("pointerleave", () => {
+                video.pause();
+                video.classList.remove("is-playing");
+            });
+        }
     }
 
     // The stack slot is where the first image that doesn't fully fit would

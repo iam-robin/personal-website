@@ -2,6 +2,7 @@ import { defineCollection } from "astro:content";
 import { file, glob } from "astro/loaders";
 import { z } from "astro/zod";
 import { linkdingLoader } from "./loaders/linkding";
+import { robrobArtLoader } from "./loaders/robrobArt";
 
 /**
  * Exported dates mix ISO dates, plain years, empty strings and negative years,
@@ -105,6 +106,18 @@ const bookmarks = defineCollection({
     }),
 });
 
+/** The robin + robot strip on the homepage, picked from robrob.art (loaders/robrobArt.ts). */
+const robrobArt = defineCollection({
+    loader: robrobArtLoader(),
+    schema: z.object({
+        title: z.string(),
+        alt: z.string(),
+        order: z.number(),
+        image: z.string(),
+        video: z.string().nullable(),
+    }),
+});
+
 const garden = defineCollection({
     loader: file("data/digital-garden.json", {
         parser: (text) => {
@@ -189,6 +202,7 @@ export const collections = {
     books,
     series,
     bookmarks,
+    robrobArt,
     garden,
     projects,
     blog,

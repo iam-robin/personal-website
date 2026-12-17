@@ -2,7 +2,8 @@
 dist/
 # generated types
 .astro/
-# bookmark covers, downloaded from linkding by src/loaders/linkding.ts
+# bookmark covers, downloaded from linkding by src/loaders/linkding.ts, and
+# robrob.art works for the homepage, by src/loaders/robrobArt.ts
 src/generated/
 # blog drafts, exported from the vault for `astro dev` only
 data/blog-drafts/
