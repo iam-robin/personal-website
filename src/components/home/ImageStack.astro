@@ -8,8 +8,9 @@
  *
  * Native horizontal scroll first. Blossom only adds mouse dragging and
  * momentum on fine pointers; touch and trackpads scroll natively.
- * Every image keeps its own aspect ratio: one height, width follows. With
- * `aspect`, all are cut to that one, centred, so they stack evenly.
+ * Every image keeps its own aspect ratio, uncut: one height, width follows.
+ * With `sameWidth` it's the other way round: one width, so they stack
+ * evenly, and the heights follow, bottoms aligned.
  *
  * A slide with a `video` plays it over its picture while the pointer is on
  * it; on touch screens and with reduced motion the picture stays.
@@ -21,13 +22,13 @@ import type { Slide } from "../../data/homeCarousels";
 interface Props {
     label: string;
     images: Slide[];
-    /** One shape for every picture, e.g. "4 / 5". */
-    aspect?: string;
+    /** One width for every picture, heights follow (pictures of mixed shapes). */
+    sameWidth?: boolean;
 }
-const { label, images, aspect } = Astro.props;
+const { label, images, sameWidth = false } = Astro.props;
 ---
 
-<div class="image-stack" style={aspect && { "--slide-aspect": aspect }}>
+<div class:list={["image-stack", sameWidth && "is-same-width"]}>
     <ul
         class="strip"
         blossom-carousel
@@ -106,8 +107,16 @@ const { label, images, aspect } = Astro.props;
         block-size: clamp(15rem, 34vw, 22.5rem);
         inline-size: auto;
         max-inline-size: none;
-        aspect-ratio: var(--slide-aspect, auto);
-        object-fit: cover;
+    }
+
+    /* About as tall as the photos for the tallest sheets (1:1.41). */
+    .is-same-width .strip {
+        align-items: flex-end;
+    }
+
+    .is-same-width .slide-image {
+        inline-size: clamp(10.5rem, 24vw, 16rem);
+        block-size: auto;
     }
 
     /* Over the picture, shown once it plays. */
