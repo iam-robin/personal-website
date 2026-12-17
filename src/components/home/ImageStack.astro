@@ -9,6 +9,7 @@
  * Native horizontal scroll first. Blossom only adds mouse dragging and
  * momentum on fine pointers; touch and trackpads scroll natively.
  * Every image keeps its own aspect ratio: one height, width follows.
+ * An image with `href` links there (the art strip links each work).
  */
 import { Image } from "astro:assets";
 import "@blossom-carousel/core/style.css";
@@ -31,16 +32,33 @@ const { label, images } = Astro.props;
         tabindex="0"
     >
         {
-            images.map((image, index) => (
+            images.map(({ href, title, ...picture }, index) => (
                 <li class="slide" style={{ "--z": images.length - index }}>
-                    <Image
-                        src={image.src}
-                        alt={image.alt}
-                        widths={[320, 480, 720]}
-                        sizes="(min-width: 48rem) 15rem, 11rem"
-                        loading="lazy"
-                        class="slide-image"
-                    />
+                    {href ? (
+                        <a
+                            href={href}
+                            class="slide-link"
+                            aria-label={title}
+                            draggable="false"
+                        >
+                            <Image
+                                {...picture}
+                                widths={[320, 480, 720]}
+                                sizes="(min-width: 48rem) 15rem, 11rem"
+                                loading="lazy"
+                                draggable="false"
+                                class="slide-image"
+                            />
+                        </a>
+                    ) : (
+                        <Image
+                            {...picture}
+                            widths={[320, 480, 720]}
+                            sizes="(min-width: 48rem) 15rem, 11rem"
+                            loading="lazy"
+                            class="slide-image"
+                        />
+                    )}
                 </li>
             ))
         }
@@ -82,6 +100,14 @@ const { label, images } = Astro.props;
         z-index: var(--z);
     }
 
+    .slide-link {
+        display: block;
+    }
+
+    .slide-link:focus-visible {
+        outline-offset: -2px;
+    }
+
     .slide-image {
         display: block;
         block-size: clamp(15rem, 34vw, 22.5rem);
@@ -99,6 +125,20 @@ const { label, images } = Astro.props;
                 "[data-image-stack]",
             )) {
                 Blossom(element, {}).init();
+
+                // A drag that ends on a linked picture isn't a click on it.
+                let startX = 0;
+                element.addEventListener("pointerdown", (event) => {
+                    startX = event.clientX;
+                });
+                element.addEventListener(
+                    "click",
+                    (event) => {
+                        if (Math.abs(event.clientX - startX) > 5)
+                            event.preventDefault();
+                    },
+                    true,
+                );
             }
         });
     }

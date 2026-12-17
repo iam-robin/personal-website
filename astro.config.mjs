@@ -103,6 +103,17 @@ export default defineConfig({
             },
         }),
     ],
+    image: {
+        // The art strip on the homepage downloads its pictures from
+        // robrob.art at build time (src/data/robrobArt.ts), or from wherever
+        // ROBROB_ART_FEED points.
+        domains: [
+            "robrob.art",
+            ...(process.env.ROBROB_ART_FEED
+                ? [new URL(process.env.ROBROB_ART_FEED).hostname]
+                : []),
+        ],
+    },
     vite: {
         plugins: [tailwindcss()],
     },

@@ -15,13 +15,15 @@ import Wordmark from "../components/ui/Wordmark.astro";
 import { graphSchema, personSchema, websiteSchema } from "../utils/schema";
 import { getAllProjects, getFeaturedProjects } from "../utils/projects";
 import { photos } from "../data/homeCarousels";
+import { ROBROB_ART, getArtSlides } from "../data/robrobArt";
 
 const structuredData = graphSchema([personSchema, websiteSchema]);
 
-// Photos have their own image strip, so they skip the list.
-// Add "geeenerated" back here when the robrob.art strip returns.
+// Photos have their own image strip, so they skip the list. robrob.art has
+// one too, but stays in the list as a featured project with its case study.
 // My featured projects lead, in their order; the newest others fill up.
 const stripProjects = new Set(["robins-photos"]);
+const art = await getArtSlides();
 const listed = (await getAllProjects()).filter(
     (project) => !project.data.draft && !stripProjects.has(project.id),
 );
@@ -67,14 +69,19 @@ const projects = [
                         images={photos}
                     />
                 </TeaserSection>
-                {
-                    /* Hidden for now: ImageStack breaks with images of
-                    different widths, and there isn't enough new work yet.
-                <TeaserSection title="Generative art" link={{ href: "https://robrob.art", text: "robrob.art", external: true }}>
-                    <ImageStack label="A selection of my generative art" images={art} />
+                <TeaserSection
+                    title="Generative art"
+                    link={{
+                        href: ROBROB_ART,
+                        text: "robrob.art",
+                        external: true,
+                    }}
+                >
+                    <ImageStack
+                        label="A selection of my generative art"
+                        images={art}
+                    />
                 </TeaserSection>
-                */
-                }
                 <TeaserSection
                     title="Side Projects"
                     link={{ href: "/projects", text: "All Projects" }}
