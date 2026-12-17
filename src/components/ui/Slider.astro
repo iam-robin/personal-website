@@ -70,10 +70,12 @@ const pad = (n: number) => String(n).padStart(2, "0");
     style={`--slide-width: ${slideWidth}; --slide-aspect: ${aspect}`}
     data-slider
 >
-    <ul class="track" blossom-carousel role="list" tabindex="0" aria-label="Slides" data-slider-track>
+    {/* Divs, not a list: a slide is a group (the carousel pattern), and a list
+        may only hold list items. */}
+    <div class="track" blossom-carousel role="group" tabindex="0" aria-label="Slides" data-slider-track>
         {
             items.map((item, index) => (
-                <li class="slide" role="group" aria-roledescription="slide" aria-label={`${index + 1} of ${total}`}>
+                <div class="slide" role="group" aria-roledescription="slide" aria-label={`${index + 1} of ${total}`}>
                     {item.video && typeof item.image !== "string" ? (
                         <LoopVideo src={item.video} poster={item.image} label={item.alt} class="slide-video" />
                     ) : typeof item.image === "string" ? (
@@ -95,10 +97,10 @@ const pad = (n: number) => String(n).padStart(2, "0");
                             {item.caption}
                         </p>
                     )}
-                </li>
+                </div>
             ))
         }
-    </ul>
+    </div>
 
     {
         total > 1 && (
