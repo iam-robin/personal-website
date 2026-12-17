@@ -65,7 +65,7 @@ In its first three months, people finished ten canvases, with almost 3,000 strok
     ]}
 />
 
-### One stroke a day
+## One stroke a day
 
 There's no account and nothing to install. You pick an empty spot, choose a colour, and place your stroke. Then it's done until tomorrow. Once placed, a stroke can't be moved.
 
@@ -78,7 +78,7 @@ There's no account and nothing to install. You pick an empty spot, choose a colo
     </Detail>
 </DetailGrid>
 
-### How much to help
+## How much to help
 
 This was the part I found most interesting. The more freedom people get, the more it's their painting, and the less it looks like anything. The more I guide them, the better the result, and the less it belongs to them.
 
@@ -86,7 +86,7 @@ The first six canvases had no help at all. You got a theme and a colour picker. 
 
 The strokes themselves help too, without anyone noticing. Each canvas has a flow field that bends every stroke in one direction: in rings, swirls, or horizontal bands for the sunset. So a finished canvas has a composition of its own, without me telling anyone where to paint. And the paint is wet: a new stroke picks up a little of its neighbours' colour, so the pieces grow into each other instead of sitting side by side.
 
-### A frame for every canvas
+## A frame for every canvas
 
 A finished canvas doesn't just go into an archive. It gets hung. Each one gets a frame of its own, picked to suit it: wide antique gold for the Mona Lisa, a thin black frame on a big white mat for the chessboard, dark olive for the water lilies.
 
@@ -98,6 +98,6 @@ I make the frames in a small tool I built for it, Frame CSS. Wood, gilt, mats an
     </Detail>
 </DetailGrid>
 
-### Under the hood
+## Under the hood
 
 The site is React on the front and Fastify on a small server, with every stroke stored as a single row in SQLite: where it is, which colour, and when. Its shape is drawn fresh from the canvas's settings each time, by a bristle brush I wrote for it. Strokes arrive live over a WebSocket, so you see other people paint while you watch. A Mastodon bot posts the canvas once a day.

@@ -11,7 +11,7 @@
  * Every image keeps its own aspect ratio: one height, width follows.
  * An image with `href` links there (the art strip links each work).
  */
-import { Image } from "astro:assets";
+import { Picture } from "astro:assets";
 import "@blossom-carousel/core/style.css";
 import type { Slide } from "../../data/homeCarousels";
 
@@ -41,8 +41,10 @@ const { label, images } = Astro.props;
                             aria-label={title}
                             draggable="false"
                         >
-                            <Image
+                            <Picture
                                 {...picture}
+                                formats={["avif", "webp"]}
+                                fallbackFormat="webp"
                                 widths={[320, 480, 720]}
                                 sizes="(min-width: 48rem) 15rem, 11rem"
                                 loading="lazy"
@@ -51,8 +53,10 @@ const { label, images } = Astro.props;
                             />
                         </a>
                     ) : (
-                        <Image
+                        <Picture
                             {...picture}
+                            formats={["avif", "webp"]}
+                            fallbackFormat="webp"
                             widths={[320, 480, 720]}
                             sizes="(min-width: 48rem) 15rem, 11rem"
                             loading="lazy"

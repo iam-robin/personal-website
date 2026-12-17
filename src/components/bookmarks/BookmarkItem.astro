@@ -1,4 +1,5 @@
 ---
+import { Image } from "astro:assets";
 import { Icon } from "astro-icon/components";
 import BookmarkTag from "./BookmarkTag.astro";
 import { getCover, type Bookmark } from "../../utils/bookmarks";
@@ -33,10 +34,16 @@ const cover = getCover(bookmark.cover);
     >
         {
             cover && (
-                <img
+                /* At most 256px wide in the preview: 512px covers a 2x
+                   screen. Lazy, so the hidden previews load on first hover,
+                   not all with the page. */
+                <Image
                     class="cover-image pointer-events-none absolute z-10 hidden max-h-40 max-w-64 rounded-sm shadow-[var(--shadow-floating)] outline outline-1 -outline-offset-1 outline-black/10 md:group-hover:block"
-                    src={cover.src}
+                    src={cover}
                     alt=""
+                    width={Math.min(cover.width, 512)}
+                    loading="lazy"
+                    decoding="async"
                     onerror="this.style.display='none'"
                 />
             )

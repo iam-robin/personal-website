@@ -4,7 +4,7 @@
  * <details name="shelf"> gives one-open-at-a-time, a tab stop per book and
  * expanded/collapsed state, without JS.
  */
-import { Image } from "astro:assets";
+import { Picture } from "astro:assets";
 import SpineFace from "./SpineFace.astro";
 import type { ShelfBook } from "../../utils/books";
 
@@ -39,9 +39,12 @@ const described = [
     style={`--ts: ${book.thicknessRatio.toFixed(4)}; --hs: ${book.heightRatio.toFixed(4)}; --cr: ${book.coverRatio.toFixed(4)}; --spine: ${book.spineColor}; --text: ${book.textColor}`}
 >
     <details name="shelf" open={open}>
-        <summary
-            aria-label={`${book.title}${book.authors ? ` — ${book.authors}` : ""}`}
-        >
+        {/* Named by hidden text, not aria-label: an aria-label would override
+            the spine's visible words, which read surname first and vary by
+            recipe. The name holds all of them, so a spoken "Station Eleven"
+            or "Mandel" still finds the book. */}
+        <summary>
+            <span class="sr-only">{book.title}{book.authors && ` — ${book.authors}`}</span>
             <span class="book-inner" aria-hidden="true">
                 <span class="face-back"></span>
                 <span class="face-fore"></span>
@@ -51,7 +54,7 @@ const described = [
                 <span class="face-cover">
                     {
                         book.cover ? (
-                            <Image
+                            <Picture formats={["avif", "webp"]} fallbackFormat="webp"
                                 src={book.cover}
                                 alt=""
                                 widths={[200, 400]}

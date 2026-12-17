@@ -8,6 +8,18 @@
 @import "./utilities/utilities.css";
 
 @layer base {
+    /* Astro's <Picture> wraps the <img> in a <picture> for the AVIF source.
+       Out of the layout, so the img sizes and places itself as it did when
+       it stood alone (h-full, grid and flex children, object-fit). */
+    picture {
+        display: contents;
+    }
+    /* Not hidden by default: once the picture is out of the layout, its
+       sources would take a grid cell or flex slot of their own. */
+    picture > source {
+        display: none;
+    }
+
     /* scrollbar-gutter: the page is as wide with a classic scrollbar as
        without one. During a sheet's view transition the new page is drawn
        without its scrollbar for a moment; without the gutter it was 15px

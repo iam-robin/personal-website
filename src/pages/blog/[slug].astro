@@ -1,6 +1,6 @@
 ---
 import { render } from "astro:content";
-import { Image } from "astro:assets";
+import { Picture } from "astro:assets";
 import SubpageLayout from "../../layouts/SubpageLayout.astro";
 import Sheet from "../../components/ui/Sheet.astro";
 import SheetPager from "../../components/ui/SheetPager.astro";
@@ -136,7 +136,7 @@ const structuredData = graphSchema([
 
                     {
                         post.data.image && (
-                            <Image
+                            <Picture formats={["avif", "webp"]} fallbackFormat="webp"
                                 src={post.data.image}
                                 alt=""
                                 widths={[672, 1344]}

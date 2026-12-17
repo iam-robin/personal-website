@@ -1,5 +1,5 @@
 ---
-import { Image } from "astro:assets";
+import { Picture } from "astro:assets";
 import ProjectFacts from "../../components/projects/ProjectFacts.astro";
 import Sheet from "../../components/ui/Sheet.astro";
 import SheetPager from "../../components/ui/SheetPager.astro";
@@ -38,7 +38,9 @@ const projectDocumentTitles: Record<string, string> = {
     "oh-my": "oh my — Browser extension for web habits",
 };
 
-const documentTitle = projectDocumentTitles[project.id] ?? `${title} — Project`;
+// Like every other page: the project, then whose it is.
+const documentTitle = projectDocumentTitles[project.id] ?? `${title} — Robin Spielmann`;
+const ogImage = `/og/projects/${project.id}.png`;
 
 const structuredData = graphSchema([
     personSchema,
@@ -60,6 +62,8 @@ const structuredData = graphSchema([
     title={title}
     documentTitle={documentTitle}
     description={description}
+    ogImage={ogImage}
+    ogImageAlt={`${title} — a project on iamrob.in`}
     structuredData={structuredData}
     sheet
 >
@@ -76,7 +80,7 @@ const structuredData = graphSchema([
 
             {
                 cover && (
-                    <Image
+                    <Picture formats={["avif", "webp"]} fallbackFormat="webp"
                         src={cover}
                         alt={coverAlt ?? ""}
                         widths={[480, 768, 1344]}
@@ -99,8 +103,10 @@ const structuredData = graphSchema([
 <style>
     /* A case study is a few sections, each with its own figures: more air
        above a heading than in a post, so one section ends before the next
-       begins. */
-    .case-prose :global(h3) {
+       begins. Sections are h2, the outline under the h1, but set at the
+       size of a post's h3: a case study's headings are labels, not chapters. */
+    .case-prose :global(h2) {
+        font-size: var(--text-lg);
         margin-top: 3.5em;
     }
 </style>

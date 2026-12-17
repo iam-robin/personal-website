@@ -7,7 +7,7 @@
  * subpage heroes: heading left, content right, so prose keeps a reading
  * measure and the extra width goes to the portrait, diagram and projects.
  */
-import { Image } from "astro:assets";
+import { Picture } from "astro:assets";
 import { Icon } from "astro-icon/components";
 import Button from "../ui/Button.astro";
 import Link from "../ui/Link.astro";
@@ -35,7 +35,7 @@ const row = "grid grid-cols-1 gap-1 py-3 sm:grid-cols-[9rem_1fr] sm:gap-4";
 
 <div class="flex flex-col gap-24">
     <section class="grid gap-10 md:grid-cols-3 md:gap-x-12">
-        <Image
+        <Picture formats={["avif", "webp"]} fallbackFormat="webp"
             src={portrait}
             alt="Black-and-white portrait of Robin Spielmann in profile"
             widths={[160, 220, 440]}

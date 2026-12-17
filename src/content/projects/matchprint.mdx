@@ -54,7 +54,7 @@ I love data visualisation, design and football, and most of all the big tourname
     ]}
 />
 
-### Reading a poster
+## Reading a poster
 
 I took the idea of a flag, stripes and all, which felt right for a World Cup in the United States. The hard part was the balance between design, art and data. Every poster should look good on a wall, but you should still be able to read the game from it. None of the shapes are decoration: each one stands for a real number from the match.
 
@@ -83,7 +83,7 @@ Not everyone wants to decode a poster on their own, so each one can explain itse
     </Detail>
 </DetailGrid>
 
-### The knockouts get louder
+## The knockouts get louder
 
 The further the tournament went, the more each game mattered, so the posters change too. From the round of 16 the background takes the winner's colour. From the semi-finals the posters get a holographic shine and tilt toward your pointer, like a card you'd want to keep.
 
@@ -99,6 +99,6 @@ The further the tournament went, the more each game mattered, so the posters cha
     ]}
 />
 
-### Under the hood
+## Under the hood
 
 The match data came from API-Football. During the tournament a job fetched the finished games every six hours and committed them, and every commit started a new deploy. There's no randomness: the same numbers always give the same poster. The site is static Astro, and every poster is a plain SVG you can download, or as a PNG.
