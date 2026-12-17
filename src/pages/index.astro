@@ -70,6 +70,12 @@ const projects = [
                     />
                 </TeaserSection>
                 <TeaserSection
+                    title="Side Projects"
+                    link={{ href: "/projects", text: "All Projects" }}
+                >
+                    <ProjectList projects={projects} alignDescriptions={false} />
+                </TeaserSection>
+                <TeaserSection
                     title="robin + robot"
                     link={{
                         href: ROBROB_ART,
@@ -80,14 +86,8 @@ const projects = [
                     <ImageStack
                         label="A selection of my generative art"
                         images={art}
-                        sameWidth
+                        tileRatio={4 / 3}
                     />
-                </TeaserSection>
-                <TeaserSection
-                    title="Side Projects"
-                    link={{ href: "/projects", text: "All Projects" }}
-                >
-                    <ProjectList projects={projects} alignDescriptions={false} />
                 </TeaserSection>
                 <BlogTeaser />
                 <FolderShortcuts />
