@@ -38,7 +38,9 @@ const projectDocumentTitles: Record<string, string> = {
     "oh-my": "oh my — Browser extension for web habits",
 };
 
-const documentTitle = projectDocumentTitles[project.id] ?? `${title} — Project`;
+// Like every other page: the project, then whose it is.
+const documentTitle = projectDocumentTitles[project.id] ?? `${title} — Robin Spielmann`;
+const ogImage = `/og/projects/${project.id}.png`;
 
 const structuredData = graphSchema([
     personSchema,
@@ -60,6 +62,8 @@ const structuredData = graphSchema([
     title={title}
     documentTitle={documentTitle}
     description={description}
+    ogImage={ogImage}
+    ogImageAlt={`${title} — a project on iamrob.in`}
     structuredData={structuredData}
     sheet
 >
