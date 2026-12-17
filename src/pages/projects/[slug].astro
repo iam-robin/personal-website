@@ -1,5 +1,5 @@
 ---
-import { Image } from "astro:assets";
+import { Picture } from "astro:assets";
 import ProjectFacts from "../../components/projects/ProjectFacts.astro";
 import Sheet from "../../components/ui/Sheet.astro";
 import SheetPager from "../../components/ui/SheetPager.astro";
@@ -76,7 +76,7 @@ const structuredData = graphSchema([
 
             {
                 cover && (
-                    <Image
+                    <Picture formats={["avif", "webp"]} fallbackFormat="webp"
                         src={cover}
                         alt={coverAlt ?? ""}
                         widths={[480, 768, 1344]}

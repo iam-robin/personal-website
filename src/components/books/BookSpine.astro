@@ -4,7 +4,7 @@
  * <details name="shelf"> gives one-open-at-a-time, a tab stop per book and
  * expanded/collapsed state, without JS.
  */
-import { Image } from "astro:assets";
+import { Picture } from "astro:assets";
 import SpineFace from "./SpineFace.astro";
 import type { ShelfBook } from "../../utils/books";
 
@@ -54,7 +54,7 @@ const described = [
                 <span class="face-cover">
                     {
                         book.cover ? (
-                            <Image
+                            <Picture formats={["avif", "webp"]} fallbackFormat="webp"
                                 src={book.cover}
                                 alt=""
                                 widths={[200, 400]}

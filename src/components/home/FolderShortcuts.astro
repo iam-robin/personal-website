@@ -1,5 +1,5 @@
 ---
-import { Image } from "astro:assets";
+import { Picture } from "astro:assets";
 import { getHomeFolders } from "../../utils/homeFolders";
 import { papers } from "../../utils/paper";
 
@@ -41,7 +41,7 @@ const folderPapers = {
                                     }}
                                 >
                                     {item.image && (
-                                        <Image src={item.image} alt="" width={160} widths={[80, 160]} sizes="64px" loading="lazy" class="block h-full w-full object-cover" />
+                                        <Picture formats={["avif", "webp"]} fallbackFormat="webp" src={item.image} alt="" width={160} widths={[80, 160]} sizes="64px" loading="lazy" class="block h-full w-full object-cover" />
                                     )}
                                     {folder.kind === "notes" ? (
                                         <span class="flex min-h-full flex-col items-start gap-[0.3rem] border border-black/60 p-1 font-mono">

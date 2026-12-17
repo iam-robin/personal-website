@@ -10,7 +10,7 @@
  * momentum on fine pointers; touch and trackpads scroll natively.
  * Every image keeps its own aspect ratio: one height, width follows.
  */
-import { Image } from "astro:assets";
+import { Picture } from "astro:assets";
 import "@blossom-carousel/core/style.css";
 import type { Slide } from "../../data/homeCarousels";
 
@@ -33,7 +33,7 @@ const { label, images } = Astro.props;
         {
             images.map((image, index) => (
                 <li class="slide" style={{ "--z": images.length - index }}>
-                    <Image
+                    <Picture formats={["avif", "webp"]} fallbackFormat="webp"
                         src={image.src}
                         alt={image.alt}
                         widths={[320, 480, 720]}
