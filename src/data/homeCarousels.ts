@@ -22,7 +22,9 @@ import art05 from "../assets/projects/handcoded/05.webp";
 import art06 from "../assets/projects/handcoded/06.webp";
 import art07 from "../assets/projects/handcoded/07.webp";
 
-export type Slide = { src: ImageMetadata; alt: string };
+/** A picture in an image strip. With `video`, the URL of a silent loop that
+    plays over it on hover. */
+export type Slide = { src: ImageMetadata; alt: string; video?: string };
 
 /** A selection, ordered so neighbours contrast: city, nature, colour, dark. */
 export const photos: Slide[] = [
@@ -39,6 +41,7 @@ export const photos: Slide[] = [
     { src: photo07, alt: "Small white flowers in the dark." },
 ];
 
+/** The robin + robot strip's fallback, when nothing could be picked from robrob.art (utils/robrobArt.ts). */
 export const art: Slide[] = [
     { src: flowGarden, alt: "Blue flowers with yellow centres on tall green stems." },
     { src: art01, alt: "Geometric shapes in blue, pink, red and yellow on a grid." },

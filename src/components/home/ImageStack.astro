@@ -8,7 +8,13 @@
  *
  * Native horizontal scroll first. Blossom only adds mouse dragging and
  * momentum on fine pointers; touch and trackpads scroll natively.
- * Every image keeps its own aspect ratio: one height, width follows.
+ * Nothing is cut. Pictures of one shape (the photos) share one height and
+ * their widths follow. Pictures of mixed shapes get `tileRatio`: each sits
+ * whole and centred on a tile as wide as a photo, `tileRatio` times as tall,
+ * so the strip lines up and stacks like the photos.
+ *
+ * A slide with a `video` plays it over its picture while the pointer is on
+ * it; on touch screens and with reduced motion the picture stays.
  */
 import { Picture } from "astro:assets";
 import "@blossom-carousel/core/style.css";
@@ -17,11 +23,17 @@ import type { Slide } from "../../data/homeCarousels";
 interface Props {
     label: string;
     images: Slide[];
+    /** Tiles for pictures of mixed shapes: their height over their width
+        (4 / 3 for 3:4; the photos are 2:3, 1.5). */
+    tileRatio?: number;
 }
-const { label, images } = Astro.props;
+const { label, images, tileRatio } = Astro.props;
 ---
 
-<div class="image-stack">
+<div
+    class:list={["image-stack", tileRatio && "is-tiled"]}
+    style={tileRatio ? { "--tile-ratio": tileRatio } : undefined}
+>
     <ul
         class="strip"
         blossom-carousel
@@ -33,14 +45,28 @@ const { label, images } = Astro.props;
         {
             images.map((image, index) => (
                 <li class="slide" style={{ "--z": images.length - index }}>
-                    <Picture formats={["avif", "webp"]} fallbackFormat="webp"
-                        src={image.src}
-                        alt={image.alt}
-                        widths={[320, 480, 720]}
-                        sizes="(min-width: 48rem) 15rem, 11rem"
-                        loading="lazy"
-                        class="slide-image"
-                    />
+                    <div class="slide-art">
+                        <Picture formats={["avif", "webp"]} fallbackFormat="webp"
+                            src={image.src}
+                            alt={image.alt}
+                            widths={[320, 480, 720]}
+                            sizes="(min-width: 48rem) 15rem, 11rem"
+                            loading="lazy"
+                            class="slide-image"
+                        />
+                        {image.video && (
+                            <video
+                                class="slide-video"
+                                src={image.video}
+                                muted
+                                loop
+                                playsinline
+                                preload="none"
+                                aria-hidden="true"
+                                data-hover-video
+                            />
+                        )}
+                    </div>
                 </li>
             ))
         }
@@ -82,11 +108,58 @@ const { label, images } = Astro.props;
         z-index: var(--z);
     }
 
-    .slide-image {
+    .slide-image,
+    .slide-video {
         display: block;
         block-size: clamp(15rem, 34vw, 22.5rem);
         inline-size: auto;
         max-inline-size: none;
+    }
+
+    .slide-art {
+        position: relative;
+    }
+
+    /* A tile as wide as a photo, so both strips line up and stack alike;
+       --tile-ratio sets its height. The picture fits inside its padding. */
+    .is-tiled .slide {
+        --tile-w: clamp(10rem, 22.667vw, 15rem);
+        --tile-pad: calc(var(--tile-w) * 0.1);
+        display: grid;
+        place-items: center;
+        inline-size: var(--tile-w);
+        aspect-ratio: 1 / var(--tile-ratio);
+        background: var(--color-inset);
+    }
+
+    /* Tiles share one ground, so where a tile slides over the next its edge
+       would vanish: a soft shadow to the right shows it. --overlap runs
+       0 → 1 as it covers the next tile (set by the script), so the shadow
+       fades in with the stack and is gone in the plain row. */
+    .is-tiled .slide {
+        box-shadow: 0.5rem 0 1rem -0.5rem
+            color-mix(in srgb, var(--color-ink) calc(var(--overlap, 0) * 18%), transparent);
+    }
+
+    .is-tiled .slide-image {
+        inline-size: auto;
+        block-size: auto;
+        max-inline-size: calc(var(--tile-w) - 2 * var(--tile-pad));
+        max-block-size: calc(var(--tile-w) * var(--tile-ratio) - 2 * var(--tile-pad));
+    }
+
+    /* Over the picture, shown once it plays. */
+    .slide-video {
+        position: absolute;
+        inset: 0;
+        inline-size: 100%;
+        block-size: 100%;
+        opacity: 0;
+        transition: opacity 0.2s;
+    }
+
+    .slide-video.is-playing {
+        opacity: 1;
     }
 </style>
 
@@ -101,6 +174,30 @@ const { label, images } = Astro.props;
                 Blossom(element, {}).init();
             }
         });
+    }
+
+    // Loops play while the pointer is on their slide, from where they stopped.
+    // Only with a mouse, and not with reduced motion: there the picture stays.
+    if (
+        matchMedia("(hover: hover) and (pointer: fine)").matches &&
+        !matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+        for (const video of document.querySelectorAll<HTMLVideoElement>(
+            "[data-hover-video]",
+        )) {
+            const slide = video.closest(".slide");
+            if (!slide) continue;
+            video.addEventListener("playing", () =>
+                video.classList.add("is-playing"),
+            );
+            slide.addEventListener("pointerenter", () => {
+                video.play().catch(() => {});
+            });
+            slide.addEventListener("pointerleave", () => {
+                video.pause();
+                video.classList.remove("is-playing");
+            });
+        }
     }
 
     // The stack slot is where the first image that doesn't fully fit would
@@ -139,5 +236,31 @@ const { label, images } = Astro.props;
         });
         observer.observe(strip);
         for (const slide of slides) observer.observe(slide);
+
+        // How far each slide lies over the next: 0 in the plain row (a gap
+        // apart), 1 once it covers 2.5rem of it. Edges and shadows fade with it.
+        let ticking = false;
+        const overlap = () => {
+            ticking = false;
+            const rects = slides.map((slide) => slide.getBoundingClientRect());
+            slides.forEach((slide, i) => {
+                const next = rects[i + 1];
+                const covered = next ? rects[i].right - next.left : 0;
+                const gap = 8;
+                slide.style.setProperty(
+                    "--overlap",
+                    String(Math.min(Math.max((covered + gap) / 40, 0), 1)),
+                );
+            });
+        };
+        strip.addEventListener(
+            "scroll",
+            () => {
+                if (!ticking) requestAnimationFrame(overlap);
+                ticking = true;
+            },
+            { passive: true },
+        );
+        overlap();
     }
 </script>
