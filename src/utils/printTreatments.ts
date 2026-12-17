@@ -5,8 +5,7 @@
  * --color-ink, and the paper shows through.
  *
  * Used by the featured projects' thumbnails (utils/projectMarks.ts), which
- * also take the dither's boil frames (makeBoil), and by
- * src/pages/_lab/featured-projects.astro. Results are kept in memory, so
+ * also take the dither's boil frames (makeBoil). Results are kept in memory, so
  * `astro dev` renders each print once per server start.
  */
 import sharp from "sharp";

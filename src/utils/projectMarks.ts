@@ -4,9 +4,8 @@
  * robin, robrob's computer with its eyes. Matchprint has none, so one of its
  * flags; one canvas has none yet, so its favicon's brush stroke for now.
  *
- * The process is dither for now, picked in /lab/featured-projects, where the
- * other four and the collage are still being tried. On hover the mark boils:
- * two more takes of it, redrawn in turn (makeBoil, FeaturedProject).
+ * The process is dither, picked from five in the lab. On hover the mark
+ * boils: two more takes of it, redrawn in turn (makeBoil, FeaturedProject).
  */
 import type { CollectionEntry } from "astro:content";
 import { makeBoil, makePrint, type Print, type PrintSource, type Treatment } from "./printTreatments";
