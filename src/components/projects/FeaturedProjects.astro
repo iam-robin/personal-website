@@ -15,7 +15,7 @@ const { projects, class: className } = Astro.props;
 ---
 
 <div class:list={["@container", className]}>
-    <ul class="grid grid-cols-1 gap-12 @min-[40rem]:grid-cols-3">
+    <ul class="grid grid-cols-1 gap-x-8 gap-y-10 @min-[40rem]:grid-cols-3">
         {projects.map((project) => (
             <li class="min-w-0">
                 <FeaturedProject project={project} />
