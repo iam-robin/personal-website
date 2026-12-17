@@ -7,6 +7,8 @@ import icon from "astro-icon";
 import node from "@astrojs/node";
 import sitemap from "@astrojs/sitemap";
 import mdx from "@astrojs/mdx";
+import { satteri } from "@astrojs/markdown-satteri";
+import { responsiveBlogImages } from "./src/plugins/responsiveBlogImages.mjs";
 
 /* Not in the sitemap: postcard utility pages, the RSS feeds, placeholder logs. */
 const NOT_INDEXED = [
@@ -103,6 +105,9 @@ export default defineConfig({
             },
         }),
     ],
+    markdown: {
+        processor: satteri({ hastPlugins: [responsiveBlogImages] }),
+    },
     vite: {
         plugins: [tailwindcss()],
     },
