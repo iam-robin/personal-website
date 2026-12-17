@@ -1,4 +1,5 @@
 ---
+import { Image } from "astro:assets";
 import { Icon } from "astro-icon/components";
 import Rating from "./Rating.astro";
 
@@ -12,7 +13,8 @@ interface Props {
     rating?: number | null;
     date?: string;
     meta?: string;
-    cover?: string | null;
+    /** A bundled image is resized for the preview; a URL is shown as it is. */
+    cover?: ImageMetadata | string | null;
     /** Garden note URL. Marks the row and makes it a link. */
     note?: string | null;
 }
@@ -28,6 +30,9 @@ const {
     cover,
     note,
 } = Astro.props;
+
+const coverClass =
+    "cover-image pointer-events-none absolute z-10 hidden w-36 rounded-sm shadow-[var(--shadow-floating)] outline outline-1 -outline-offset-1 outline-black/10 md:group-hover:block";
 ---
 
 <li
@@ -35,9 +40,20 @@ const {
 >
     <div class="flex items-center justify-between gap-4">
         {
-            cover && (
+            /* The preview is w-36 (144px): 288px covers a 2x screen. The
+               originals are up to 1000px wide. */
+            typeof cover === "object" && cover ? (
+                <Image
+                    class={coverClass}
+                    src={cover}
+                    alt=""
+                    width={Math.min(cover.width, 288)}
+                    loading="lazy"
+                    decoding="async"
+                />
+            ) : cover && (
                 <img
-                    class="cover-image pointer-events-none absolute z-10 hidden w-36 rounded-sm shadow-[var(--shadow-floating)] outline outline-1 -outline-offset-1 outline-black/10 md:group-hover:block"
+                    class={coverClass}
                     src={cover}
                     alt=""
                     width="400"

@@ -81,27 +81,30 @@ const hasDescription = Boolean(description) || Astro.slots.has("description");
             </div>
         </header>
 
-        {
-            !hideHero && (
-                <div class="mt-24 grid grid-cols-1 gap-x-12 gap-y-6 md:grid-cols-3">
-                    <h1 class="text-3xl font-bold">{title}</h1>
-                    {/* The CTA sits with the text, not under the title, so the
-                        weight isn't all on the left. Beside it from lg. */}
-                    {(hasDescription || Astro.slots.has("cta")) && (
-                        <div class="flex flex-col items-start gap-8 md:col-span-2 md:pt-2 lg:flex-row lg:gap-10">
-                            {hasDescription && (
-                                <p class="font-mono text-base">
-                                    <slot name="description">{description}</slot>
-                                </p>
-                            )}
-                            <slot name="cta" />
-                        </div>
-                    )}
-                </div>
-            )
-        }
-
-        <main class:list={["flex-1", sheet ? "md:mt-10" : hideHero ? "mt-10 md:mt-16" : "mt-16"]}>
+        {/* The hero sits in <main> so the page's title is part of the main
+            landmark: skipping to the content doesn't skip the h1. Padding, not
+            margin, keeps the gap to the content: a margin would collapse with
+            the first block's own. */}
+        <main class:list={["flex-1", sheet ? "md:mt-10" : hideHero && "mt-10 md:mt-16"]}>
+            {
+                !hideHero && (
+                    <div class="mt-24 grid grid-cols-1 gap-x-12 gap-y-6 pb-16 md:grid-cols-3">
+                        <h1 class="text-3xl font-bold">{title}</h1>
+                        {/* The CTA sits with the text, not under the title, so the
+                            weight isn't all on the left. Beside it from lg. */}
+                        {(hasDescription || Astro.slots.has("cta")) && (
+                            <div class="flex flex-col items-start gap-8 md:col-span-2 md:pt-2 lg:flex-row lg:gap-10">
+                                {hasDescription && (
+                                    <p class="font-mono text-base">
+                                        <slot name="description">{description}</slot>
+                                    </p>
+                                )}
+                                <slot name="cta" />
+                            </div>
+                        )}
+                    </div>
+                )
+            }
             <slot />
         </main>
         {/* Twice the pages' `gap-24` rhythm, or the footer reads as another section.

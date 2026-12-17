@@ -34,21 +34,23 @@ const markup = contents.replace(/<path\b[^>]*>\s*<\/path>/g, (element) => {
     const classes = [active && "active", canonical === selectedCountry && "selected"].filter(Boolean).join(" ");
     const path = tag.replace(/\sclass="[^"]*"/, "").replace(/>$/, ` class="${classes}" data-country="${escapeAttribute(name)}" data-flag="${escapeAttribute(country?.flag ?? "")}"></path>`);
     if (!active) return path;
-    // A shortcut for pointers. Out of the tab order: the chips above already
-    // link every country, and a country drawn in 30 parts would be 30 stops.
+    // A shortcut for pointers. Out of the tab order and hidden from assistive
+    // tech: the chips above already link every country, the map's label
+    // names them, and a country drawn in 30 parts would be 30 stops.
     const href = escapeAttribute(postcardsHref({ country: canonical }));
-    return `<a href="${href}" tabindex="-1">${path}</a>`;
+    return `<a href="${href}" tabindex="-1" aria-hidden="true">${path}</a>`;
 });
 const label = visitedCountries.length
     ? `Postcards received from ${visitedCountries.join(", ")}.`
     : "World map. No postcard countries yet.";
 ---
 
+{/* A group, not an img: an img's children are presentational, so the
+    country links inside one would be nested interactive content. */}
 <svg
     class="world-map"
-    role="img"
+    role="group"
     aria-label={label}
-    height="auto"
     stroke-linecap="round"
     stroke-linejoin="round"
     stroke-width="1"
@@ -61,6 +63,8 @@ const label = visitedCountries.length
 
 <style>
     .world-map {
+        /* Not the height attribute: SVG wants a length there, not "auto". */
+        height: auto;
         fill: var(--color-inset);
         stroke: var(--color-paper);
         stroke-width: 1;

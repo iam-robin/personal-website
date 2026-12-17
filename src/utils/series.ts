@@ -6,14 +6,15 @@ const coverModules = import.meta.glob<{ default: ImageMetadata }>(
     "../../data/series-covers/*.{jpg,jpeg,png,webp}",
     { eager: true },
 );
-const coversByFile: Record<string, string> = {};
+const coversByFile: Record<string, ImageMetadata> = {};
 for (const [path, mod] of Object.entries(coverModules)) {
     const file = path.split("/").pop();
-    if (file) coversByFile[file] = mod.default.src;
+    if (file) coversByFile[file] = mod.default;
 }
 
-/** Local covers resolve to the bundled file; remote URLs pass through. */
-function getSeasonCover(cover: string | null | undefined): string | null {
+/** Local covers resolve to the bundled image, for LogRow to resize; remote
+    URLs pass through. */
+function getSeasonCover(cover: string | null | undefined): ImageMetadata | string | null {
     if (!cover) return null;
     if (/^https?:\/\//.test(cover)) return cover;
     return coversByFile[cover.split("/").pop() ?? ""] ?? null;
@@ -26,7 +27,7 @@ export interface Season {
     title: string;
     season: number | null;
     /** Bundled local cover, or a remote URL while the export hasn't localised it. */
-    cover: string | null;
+    cover: ImageMetadata | string | null;
     /** ISO, or "" when undated. */
     finished: string;
     rating: number | null;

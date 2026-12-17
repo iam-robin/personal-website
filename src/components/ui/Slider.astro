@@ -21,7 +21,7 @@
  * It brings its own type and spacing (`.not-prose`), so it looks the same
  * inside a write-up and outside one.
  */
-import { Image } from "astro:assets";
+import { Picture } from "astro:assets";
 import type { ImageMetadata } from "astro";
 import { Icon } from "astro-icon/components";
 import LoopVideo from "./LoopVideo.astro";
@@ -70,16 +70,18 @@ const pad = (n: number) => String(n).padStart(2, "0");
     style={`--slide-width: ${slideWidth}; --slide-aspect: ${aspect}`}
     data-slider
 >
-    <ul class="track" blossom-carousel role="list" tabindex="0" aria-label="Slides" data-slider-track>
+    {/* Divs, not a list: a slide is a group (the carousel pattern), and a list
+        may only hold list items. */}
+    <div class="track" blossom-carousel role="group" tabindex="0" aria-label="Slides" data-slider-track>
         {
             items.map((item, index) => (
-                <li class="slide" role="group" aria-roledescription="slide" aria-label={`${index + 1} of ${total}`}>
+                <div class="slide" role="group" aria-roledescription="slide" aria-label={`${index + 1} of ${total}`}>
                     {item.video && typeof item.image !== "string" ? (
                         <LoopVideo src={item.video} poster={item.image} label={item.alt} class="slide-video" />
                     ) : typeof item.image === "string" ? (
                         <img class="slide-image" src={item.image} alt={item.alt} loading={eager(index) ? "eager" : "lazy"} decoding="async" />
                     ) : (
-                        <Image
+                        <Picture formats={["avif", "webp"]} fallbackFormat="webp"
                             class="slide-image"
                             src={item.image}
                             alt={item.alt}
@@ -95,10 +97,10 @@ const pad = (n: number) => String(n).padStart(2, "0");
                             {item.caption}
                         </p>
                     )}
-                </li>
+                </div>
             ))
         }
-    </ul>
+    </div>
 
     {
         total > 1 && (
