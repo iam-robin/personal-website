@@ -1,11 +1,13 @@
 import { readFile } from "fs/promises";
 import { glob } from "glob";
 import matter from "gray-matter";
+import { homedir } from "os";
 import { dirname, join } from "path";
 import { fileURLToPath } from "url";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-export const VAULT_PATH = "/Users/robin/Documents/Obsidian/Notes";
+export const VAULT_PATH =
+    process.env.VAULT_PATH ?? join(homedir(), "Documents/Obsidian/Notes");
 // Written into the website repo's data/ folder, which content.config.ts reads
 export const OUTPUT_PATH = join(__dirname, "../../../data");
 

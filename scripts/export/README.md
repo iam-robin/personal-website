@@ -1,7 +1,7 @@
 # Obsidian Export
 
 Exports books, series, the digital garden and the blog from the Obsidian vault
-(`/Users/robin/Documents/Obsidian/Notes`) into the website's `data/` folder,
+(`~/Documents/Obsidian/Notes`, or `VAULT_PATH` if set) into the website's `data/` folder,
 which `src/content.config.ts` reads. The vault is the source; `data/` is
 generated, but committed so the build server doesn't need the vault.
 
