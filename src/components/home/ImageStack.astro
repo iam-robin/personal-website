@@ -94,8 +94,9 @@ const { label, images, tileRatio } = Astro.props;
         --snap-type: none;
     }
 
+    /* Outside the strip: inside, the slides lie on top of the ring. */
     .strip:focus-visible {
-        outline-offset: -2px;
+        outline-offset: 4px;
     }
 
     /* The script sets --stack-end so each slide's left edge lands on the
