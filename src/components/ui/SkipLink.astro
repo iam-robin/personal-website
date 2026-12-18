@@ -1,0 +1,28 @@
+---
+/**
+ * The first stop for the Tab key: jumps past the header and nav to <main id="main">.
+ * Off screen until it has focus.
+ */
+---
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<style>
+    .skip-link {
+        position: fixed;
+        inset-block-start: 1rem;
+        inset-inline-start: 1rem;
+        z-index: 100;
+        padding: 0.75rem 1rem;
+        border-radius: 0.75rem;
+        background: var(--color-ink);
+        color: var(--color-paper);
+        font-family: var(--font-mono);
+        font-size: 0.875rem;
+        translate: 0 calc(-100% - 2rem);
+    }
+
+    .skip-link:focus {
+        translate: none;
+    }
+</style>

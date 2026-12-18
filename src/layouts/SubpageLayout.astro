@@ -7,6 +7,7 @@ import Layout from "./Layout.astro";
 import Nav from "../components/ui/Nav.astro";
 import Footer from "../components/ui/Footer.astro";
 import RssDropdown from "../components/ui/RssDropdown.astro";
+import SkipLink from "../components/ui/SkipLink.astro";
 import MobileMenu from "../components/ui/MobileMenu.astro";
 import BirdRig from "../components/BirdRig.astro";
 
@@ -60,6 +61,7 @@ const hasDescription = Boolean(description) || Astro.slots.has("description");
             sheet && "max-md:pt-0",
         ]}
     >
+        <SkipLink />
         <!-- Auto-width middle column so the nav never wraps. -->
         <header
             class:list={[
@@ -85,7 +87,7 @@ const hasDescription = Boolean(description) || Astro.slots.has("description");
             landmark: skipping to the content doesn't skip the h1. Padding, not
             margin, keeps the gap to the content: a margin would collapse with
             the first block's own. */}
-        <main class:list={["flex-1", sheet ? "md:mt-10" : hideHero && "mt-10 md:mt-16"]}>
+        <main id="main" class:list={["flex-1", sheet ? "md:mt-10" : hideHero && "mt-10 md:mt-16"]}>
             {
                 !hideHero && (
                     <div class="mt-24 grid grid-cols-1 gap-x-12 gap-y-6 pb-16 md:grid-cols-3">

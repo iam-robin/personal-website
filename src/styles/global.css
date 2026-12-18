@@ -31,6 +31,14 @@
         scrollbar-gutter: stable;
     }
 
+    /* Below md the menu floats over the bottom of the page. A link that gets
+       focus there is scrolled clear of it, not under it. */
+    @media (width < 48rem) {
+        html {
+            scroll-padding-block-end: 6rem;
+        }
+    }
+
     html,
     body {
         overflow-x: clip;

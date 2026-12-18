@@ -10,6 +10,7 @@ import Nav from "../components/ui/Nav.astro";
 import ContactSection from "../components/ui/ContactSection.astro";
 import Footer from "../components/ui/Footer.astro";
 import RssDropdown from "../components/ui/RssDropdown.astro";
+import SkipLink from "../components/ui/SkipLink.astro";
 import MobileMenu from "../components/ui/MobileMenu.astro";
 import Wordmark from "../components/ui/Wordmark.astro";
 import { graphSchema, personSchema, websiteSchema } from "../utils/schema";
@@ -42,6 +43,7 @@ const projects = [
     <div
         class="home @container mx-auto flex min-h-dvh max-w-shell flex-col px-gutter py-8"
     >
+        <SkipLink />
         <header class="grid grid-cols-[1fr_auto_1fr] items-center gap-4">
             <div class="justify-self-start">
                 <Wordmark />
@@ -52,7 +54,7 @@ const projects = [
             </div>
         </header>
 
-        <main class="flex-1">
+        <main id="main" class="flex-1">
             <HomeHero />
 
             <div class="mt-32 flex w-full flex-col gap-24">
