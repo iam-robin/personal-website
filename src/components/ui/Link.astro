@@ -20,5 +20,6 @@ const { href, external = false, arrow = false, class: className = "text-xs" } = 
     class={`marker-hover-flow font-mono underline underline-offset-4 hover:no-underline focus-visible:no-underline ${className}`}
     {...external && { target: "_blank", rel: "noopener noreferrer" }}
 >
-    <slot />{external && " ↗"}{arrow && " →"}
+    {/* No-break space: the arrow never wraps onto a line of its own. */}
+    <slot />{external && "\u00a0↗"}{arrow && "\u00a0→"}
 </a>
