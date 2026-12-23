@@ -3,7 +3,7 @@ import SubpageLayout from "../layouts/SubpageLayout.astro";
 import MovieYear from "../components/movies/MovieYear.astro";
 import Link from "../components/ui/Link.astro";
 import Placeholder from "../components/ui/Placeholder.astro";
-import { getFilmYears, FEED_LIMIT, PROFILE_URL } from "../utils/movies";
+import { getFilmYears, PROFILE_URL } from "../utils/movies";
 
 /* One sentence, rendered linked in the hero and flat in the meta description. */
 const intro = {
@@ -13,6 +13,8 @@ const intro = {
 };
 
 const years = await getFilmYears();
+/* Letterboxd decides how many: its feed had shrunk from 50 entries to 10 by December 2026. */
+const filmCount = years.reduce((sum, year) => sum + year.films.length, 0);
 ---
 
 <SubpageLayout
@@ -35,8 +37,8 @@ const years = await getFilmYears();
                 </div>
 
                 <p class="mt-16 max-w-xl font-mono text-xs text-ink-muted">
-                    Only my last {FEED_LIMIT} films show up here. The older
-                    ones are on{" "}
+                    Only my last {filmCount} films show up here.<br />
+                    The older ones are on{" "}
                     <Link href={PROFILE_URL} external>my Letterboxd profile</Link>.
                 </p>
             </>

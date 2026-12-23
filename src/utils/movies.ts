@@ -3,9 +3,6 @@ export const PROFILE_URL = `https://letterboxd.com/${USERNAME}/`;
 const FEED_URL = `${PROFILE_URL}rss/`;
 const TIMEOUT_MS = 10_000;
 
-/** Entries per feed. Quoted on /movies. */
-export const FEED_LIMIT = 50;
-
 export interface Film {
     id: string;
     title: string;
