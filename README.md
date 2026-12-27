@@ -9,7 +9,7 @@ npm install
 npm run dev
 ```
 
-Needs Node 22 (see `.nvmrc`).
+Needs Node 22.23.4 or newer (see `.nvmrc`).
 
 ## Scripts
 
