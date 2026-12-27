@@ -7,6 +7,7 @@
  */
 import type { Postcard } from "astro:db";
 import PostcardItem from "./PostcardItem.astro";
+import StickerFilter from "../stickers/StickerFilter.astro";
 import { toPostcardProps } from "../../utils/postcards";
 
 interface Props {
@@ -16,6 +17,7 @@ interface Props {
 const { postcards } = Astro.props;
 ---
 
+<StickerFilter />
 <ol class="pc-cards">
     {
         postcards.map((postcard, index) => (

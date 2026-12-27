@@ -10,6 +10,7 @@
  */
 import CaseFigure from "./CaseFigure.astro";
 import PostcardItem from "../../postcards/PostcardItem.astro";
+import StickerFilter from "../../stickers/StickerFilter.astro";
 import { getPublishedPostcards, toPostcardProps } from "../../../utils/postcards";
 
 /* Oldest first, so the newest lands on top of the pile. */
@@ -28,6 +29,7 @@ const drops = [0, 2];
 {
     cards.length > 0 && (
         <CaseFigure label={`The ${cards.length} newest postcards visitors sent me, spread out on a table`}>
+            <StickerFilter />
             <div class="spread" style={`--card-w: ${width}%`}>
                 {cards.map((card, index) => (
                     <div class="slot" style={`--x: ${(index * step).toFixed(2)}%; --drop: ${drops[index]}rem`}>

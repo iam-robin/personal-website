@@ -1,4 +1,5 @@
 import { db, Postcard, desc, eq } from "astro:db";
+import type { PostcardSticker } from "./postcardStickers";
 
 export async function getNewestPostcards(limit = 3) {
     return db
@@ -64,4 +65,5 @@ export const toPostcardProps = (postcard: typeof Postcard.$inferSelect) => ({
     wavyStampTop: postcard.wavyStampTop ?? undefined,
     wavyStampRight: postcard.wavyStampRight ?? undefined,
     wavyStampRotation: postcard.wavyStampRotation ?? undefined,
+    stickers: (postcard.stickers as PostcardSticker[] | null) ?? undefined,
 });

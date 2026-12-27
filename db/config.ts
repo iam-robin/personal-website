@@ -32,6 +32,7 @@ const Postcard = defineTable({
         wavyStampTop: column.number({ optional: true }), // Percentage
         wavyStampRight: column.number({ optional: true }), // Percentage
         wavyStampRotation: column.number({ optional: true }), // Degrees
+        stickers: column.json({ optional: true }), // PostcardSticker[], none if null
     },
 });
 

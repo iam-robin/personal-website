@@ -1,6 +1,9 @@
 ---
 import DOMPurify from "isomorphic-dompurify";
+import { BODY_HEIGHT, fitMessage } from "../../utils/postcardFit";
+import type { PostcardSticker } from "../../utils/postcardStickers";
 import { createSeededRandom } from "../../utils/seededRandom";
+import StickerArea from "./StickerArea.astro";
 
 interface Props {
     author: string;
@@ -33,6 +36,9 @@ interface Props {
     wavyStampTop?: number;
     wavyStampRight?: number;
     wavyStampRotation?: number;
+    /** Stuck on by the sender. The message then starts at the top and leaves
+        the rest of its half to them. The form passes an empty list. */
+    stickers?: PostcardSticker[];
 }
 
 const {
@@ -46,6 +52,7 @@ const {
     stampSvg = "",
     country = null,
     websiteUrl = null,
+    stickers,
     // Submitted postcards store their styling; missing values are seeded below.
     marginBottom: marginBottomProp,
     marginRight: marginRightProp,
@@ -69,8 +76,8 @@ const {
     wavyStampRotation: wavyStampRotationProp,
 } = Astro.props;
 
-// Seeded from stable identity, with the same ranges as new.astro, so seeded and
-// stored postcards look alike.
+// Seeded from stable identity, with the same ranges as postcardLook.ts, so seeded
+// and stored postcards look alike.
 const rand = createSeededRandom(`${author}|${date.getTime()}`);
 
 const marginBottom = marginBottomProp ?? Math.floor(rand() * 8);
@@ -105,89 +112,15 @@ const em = (px: number) => `${(px / 16).toFixed(3)}em`;
 const fontSize = `${(fontSizeFactor * 1.2).toFixed(3)}em`; // 20% larger
 const lineHeightValue = lineHeight.toFixed(2);
 
-const bodyCharCount = body.length;
-const bodyLineBreaks = body.split("\n").length - 1;
-
-let bodyFontSizeFactor = fontSizeFactor;
-
-if (bodyCharCount > 180) {
-    bodyFontSizeFactor *= 0.95;
-}
-
-if (bodyLineBreaks > 2) {
-    bodyFontSizeFactor *= 0.8;
-}
-
-if (bodyCharCount > 180 && bodyLineBreaks > 2) {
-    bodyFontSizeFactor *= 0.9;
-}
-
-const bodyFontSize = `${(bodyFontSizeFactor * 1.2).toFixed(3)}em`; // 20% larger
-
-/* From sm the card is a fixed 3:2 and ~32em wide, so the message half has
-   about 13em × 18em to write in: 2em in from the left, 1em short of the
-   divider (set in %, since the text's own em grows with it). Short messages
-   would use a fifth of it, so they're written larger, the way you'd fill a
-   real card: the largest scale whose estimated wrap still fits the target
-   height. The wrap is a rough greedy estimate with LiebeHeide's average
-   glyph width (~0.34em, rounded up); CJK and emoji count as a full em. */
-const BODY_WIDTH = 13;
-const BODY_HEIGHT = 18;
-const BODY_TARGET_HEIGHT = 18 * 0.7;
-const MAX_BODY_FIT = 1.45;
-
-const wideChar = /[\u2E80-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF\uFF00-\uFFEF\p{Extended_Pictographic}]/u;
-const textWidth = (text: string) =>
-    [...text].reduce((sum, ch) => sum + (wideChar.test(ch) ? 1 : 0.37), 0);
-// Words, with CJK split per character since it wraps anywhere.
-const bodyWords = body
-    .split("\n")
-    .map((paragraph) =>
-        paragraph
-            .split(/\s+/)
-            .filter(Boolean)
-            .flatMap((word) => (wideChar.test(word) ? [...word] : [word]))
-            .map(textWidth),
-    );
-
-// Estimated height of the wrapped message in card em; Infinity if a word
-// alone is wider than the line.
-const bodyHeight = (sizeEm: number) => {
-    let lines = 0;
-    for (const words of bodyWords) {
-        let line = 0;
-        lines += 1;
-        for (const width of words) {
-            const w = width * sizeEm;
-            if (w > BODY_WIDTH) return Infinity; // words don't break
-            const next = line === 0 ? w : line + 0.2 * sizeEm + w;
-            if (next > BODY_WIDTH) {
-                lines += 1;
-                line = w;
-            } else {
-                line = next;
-            }
-        }
-    }
-    return lines * sizeEm * lineHeight;
-};
-
-let bodyFit = MAX_BODY_FIT;
-while (
-    bodyFit > 1 &&
-    bodyHeight(bodyFontSizeFactor * 1.2 * bodyFit) > BODY_TARGET_HEIGHT
-) {
-    bodyFit -= 0.05;
-}
-bodyFit = Math.max(1, bodyFit);
+const message = fitMessage(body, fontSizeFactor, lineHeight);
+const bodyFontSize = `${message.size.toFixed(3)}em`;
 
 /* Not everyone starts writing at the top edge. Where the message leaves room,
    it starts lower by a seeded share of that room: squared, so most cards
    still start near the top and only a few halfway down. The room keeps 15%
    in reserve because the wrap is only estimated. Own seed, so the stored
    styling above stays as it was. */
-const estimatedBodyHeight = bodyHeight(bodyFontSizeFactor * 1.2 * bodyFit);
-const bodyRoom = Math.max(0, BODY_HEIGHT * 0.85 - estimatedBodyHeight);
+const bodyRoom = Math.max(0, BODY_HEIGHT * 0.85 - message.height);
 const dropRand = createSeededRandom(`${author}|${date.getTime()}|drop`)();
 const bodyDrop = Math.min(bodyRoom * 0.6, 6) * dropRand ** 2;
 // As a share of the half's height (21.3em), since top % is set by it.
@@ -207,7 +140,7 @@ const shadowClass = rotation >= 0 ? "hide-after" : "hide-before";
 
 const authorStyles = `transform: translateX(${em(authorLeftOffset)}) translateY(${em(authorTopOffset)}) rotate(${authorRotation}deg); font-size: ${fontSize}; color: ${penColor};`;
 const dateStyles = `transform: translateX(${em(dateLeftOffset)}) translateY(${em(dateTopOffset)}) rotate(${dateRotation}deg); font-size: ${fontSize}; color: ${penColor};`;
-const bodyStyles = `transform: translateX(${em(bodyLeftOffset)}) translateY(${em(bodyTopOffset)}) rotate(${bodyRotation}deg); --pc-body-size: ${bodyFontSize}; --pc-body-fit: ${bodyFit.toFixed(2)}; --pc-body-drop: ${bodyDropPercent}%; line-height: ${lineHeightValue}; color: ${penColor}; white-space: pre-wrap;`;
+const bodyStyles = `transform: translateX(${em(bodyLeftOffset)}) translateY(${em(bodyTopOffset)}) rotate(${bodyRotation}deg); --pc-body-size: ${bodyFontSize}; --pc-body-fit: ${message.fit.toFixed(2)}; --pc-body-drop: ${bodyDropPercent}%; line-height: ${lineHeightValue}; color: ${penColor}; white-space: pre-wrap;`;
 
 const stampCountryText = (country ? country : "WORLD WIDE WEB").toUpperCase();
 const stampDateDay = date.toLocaleDateString("en-GB", { day: "2-digit" });
@@ -233,7 +166,7 @@ const postOfficeStampContainerStyles = `
 
 /* The cancellation lines are drawn over the stamp, as a real one would be.
    The stored offsets were absolute positions in this half (ranges as in
-   new.astro); read as a 0–1 spread they still vary per card, now around
+   postcardLook.ts); read as a 0–1 spread they still vary per card, now around
    the stamp. The database values stay as they are. */
 const spread = (value: number, min: number, max: number) =>
     Math.min(1, Math.max(0, (value - min) / (max - min)));
@@ -259,14 +192,20 @@ const wavyLinesStampContainerStyles = `
         {/* .analog on each half rather than .pc-inner, so the card's own edge
             stays straight and only what's printed or written on it frays. */}
         <div
-            class="analog-soft relative w-full sm:w-1/2 max-h-[330px] sm:max-h-none p-[1.5em] px-[1em] sm:px-[2em] font-decorative overflow-hidden"
+            class:list={[
+                "analog-soft relative w-full sm:w-1/2 p-[1.5em] px-[1em] sm:px-[2em] font-decorative overflow-hidden",
+                stickers ? "pc-split" : "max-h-[330px] sm:max-h-none",
+            ]}
         >
-            <span class="pc-body block sm:absolute sm:left-[12.5%] sm:right-[6.25%]" style={bodyStyles}>{body}</span>
+            {stickers && <StickerArea area="top" stickers={stickers} />}
+            <span class:list={["pc-body block", !stickers && "sm:absolute sm:left-[12.5%] sm:right-[6.25%]"]} style={bodyStyles}>{body}</span>
+            {stickers && <StickerArea area="bottom" stickers={stickers} />}
         </div>
         <div class="analog hidden sm:block w-px h-3/4 self-center bg-black/20"></div>
         <div
             class="analog relative flex flex-col justify-between w-full sm:w-1/2 overflow-hidden p-[1.5em] px-[2em]"
         >
+            {stickers && <StickerArea area="right" stickers={stickers} />}
             <div class="h-1/2 flex justify-end">
                 <div class="relative self-start">
                     <div
@@ -277,11 +216,11 @@ const wavyLinesStampContainerStyles = `
                             {
                                 stampSvg ? (
                                     <div
-                                        class="h-full w-full flex items-center justify-center"
+                                        class="pc-stamp-art h-full w-full flex items-center justify-center"
                                         set:html={sanitizedStampSvg}
                                     />
                                 ) : (
-                                    <div class="h-full w-full" />
+                                    <div class="pc-stamp-art h-full w-full" />
                                 )
                             }
                         </div>
@@ -412,7 +351,7 @@ const wavyLinesStampContainerStyles = `
                                         <span class="marker-hover">{author} ↗</span>
                                     </a>
                                 ) : (
-                                    <span class="absolute" style={authorStyles}>
+                                    <span class="pc-author absolute" style={authorStyles}>
                                         {author}
                                     </span>
                                 )
@@ -468,6 +407,20 @@ const wavyLinesStampContainerStyles = `
         .pc-body {
             font-size: calc(var(--pc-body-size) * var(--pc-body-fit));
             top: calc(7.03% + var(--pc-body-drop));
+        }
+    }
+    /* With stickers the message is in the flow, so the free areas above and
+       below it are whatever it leaves over. */
+    .pc-split {
+        display: flex;
+        flex-direction: column;
+    }
+    .pc-split .pc-body {
+        flex: none;
+    }
+    @media (min-width: 640px) {
+        .pc-split .pc-body {
+            margin-inline-end: -8%;
         }
     }
     /* Hover: the corner that's already up (the one with the corner shadow)

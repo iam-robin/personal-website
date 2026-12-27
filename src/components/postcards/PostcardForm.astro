@@ -1,0 +1,376 @@
+---
+/**
+ * The form behind "Send a postcard": three steps lead, the card follows along
+ * beside them. Below the two-column width the card waits in step 3, where it's
+ * needed. The page (postcards/new.astro) checks and stores what it sends.
+ */
+import Button from "../ui/Button.astro";
+import PostcardItem from "./PostcardItem.astro";
+import Sticker from "../stickers/Sticker.astro";
+import StickerFilter from "../stickers/StickerFilter.astro";
+import { families } from "../stickers/motifs";
+import { drawLook } from "../../utils/postcardLook";
+import { HONEYPOT_FIELD, MAX_AUTHOR, MAX_BODY, MAX_COUNTRY, createFormToken } from "../../utils/postcardSpam";
+
+const motifs = families.flatMap((f) => f.motifs);
+const token = createFormToken();
+const look = drawLook(token);
+---
+
+<StickerFilter />
+
+<form method="POST" class="postcard-form" data-size={look.fontSizeFactor} data-line={look.lineHeight}>
+    <input type="hidden" name="form-token" value={token} />
+    <input type="hidden" id="stamp-svg" name="stamp-svg" />
+    <input type="hidden" id="stickers" name="stickers" />
+    <!-- Honeypot: invisible to people, irresistible to bots. -->
+    <div class="honeypot" aria-hidden="true">
+        <label for={HONEYPOT_FIELD}>Leave this empty</label>
+        <input id={HONEYPOT_FIELD} name={HONEYPOT_FIELD} type="text" tabindex="-1" autocomplete="off" />
+    </div>
+
+    <section class="step" aria-labelledby="step-write">
+        <h2 id="step-write"><span class="number">1</span> Write your message</h2>
+        <div class="body">
+            <div class="field">
+                <label for="body">Message</label>
+                <textarea id="body" name="body" rows="5" maxlength={MAX_BODY} required aria-describedby="body-left"></textarea>
+                <p class="note" id="body-left" data-left>{MAX_BODY} characters left</p>
+            </div>
+            <div class="pair">
+                <div class="field">
+                    <label for="author">Your name</label>
+                    <input id="author" name="author" maxlength={MAX_AUTHOR} required autocomplete="name" />
+                </div>
+                <div class="field">
+                    <label for="websiteUrl">Website <span class="note">optional</span></label>
+                    <input id="websiteUrl" name="websiteUrl" type="url" placeholder="https://" aria-describedby="website-note" />
+                    <p class="note" id="website-note">Turns your name into a link.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="step" aria-labelledby="step-stamp">
+        <h2 id="step-stamp"><span class="number">2</span> Pick a stamp</h2>
+        <div class="body">
+            <fieldset class="stamps">
+                <legend class="sr-only">Stamp</legend>
+                <label class="stamp-choice"><input type="radio" name="stamp-kind" value="shapes" checked class="sr-only" /><span class="stamp"><span data-stamp="shapes"></span></span>Shapes</label>
+                <label class="stamp-choice"><input type="radio" name="stamp-kind" value="bird" class="sr-only" /><span class="stamp"><span data-stamp="bird"></span></span>Robin</label>
+                <Button size="sm" variant="outline" data-reroll>Draw a new one</Button>
+            </fieldset>
+            <div class="field narrow">
+                <label for="country">Country <span class="note">optional</span></label>
+                <input id="country" name="country" maxlength={MAX_COUNTRY} autocomplete="country-name" aria-describedby="country-note" />
+                <p class="note" id="country-note">Goes on the postmark.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="stick" aria-labelledby="step-stick">
+        <div class="step">
+            <h2 id="step-stick"><span class="number">3</span> Add stickers <span class="note">optional</span></h2>
+            <p class="body intro">Up to three. Tap one, or drag it onto your card.</p>
+        </div>
+        <div class="preview">
+            <p class="caption">Your card so far</p>
+            <div class="stage">
+                <PostcardItem author="Your name" body="" date={new Date()} hoverEffect={false} distorted={false} stickers={[]} {...look} />
+            </div>
+        </div>
+        <div class="body strip" data-strip>
+            <ul class="pick">
+                {motifs.map((motif) => (
+                    <li><button type="button" data-motif={motif.id} aria-label={`Stick on: ${motif.name}`}><Sticker art={motif.art} /></button></li>
+                ))}
+            </ul>
+            <p class="note" data-news aria-live="polite"></p>
+        </div>
+    </section>
+
+    <div class="send">
+        <Button type="submit" variant="primary" size="lg" shape="box" class="w-full" data-send>Send postcard</Button>
+        <p class="note" data-missing aria-live="polite"></p>
+        <p class="note">I read every card before it goes up. Only what you enter here is stored, no IP address or anything else about you.</p>
+    </div>
+</form>
+
+<script>
+    import { stickerEditor } from "./stickerEditor";
+    import { fitMessage } from "../../utils/postcardFit";
+    import { MAX_STICKERS, type PostcardSticker } from "../../utils/postcardStickers";
+    import { generateBirdStamp } from "../../utils/stamps/birdStamp";
+
+    const form = document.querySelector<HTMLFormElement>(".postcard-form")!;
+    const stage = form.querySelector<HTMLElement>(".stage")!;
+    const strip = form.querySelector<HTMLElement>("[data-strip]")!;
+    const field = <T extends HTMLElement = HTMLInputElement>(id: string) => form.querySelector<T>(`#${id}`)!;
+    const message = field<HTMLTextAreaElement>("body");
+    const author = field("author");
+    const website = field("websiteUrl");
+    const country = field("country");
+
+    /* ── Stickers, and when the card shows where they can go ── */
+
+    const sticking = (now: boolean) => {
+        if (form.classList.contains("sticking") === now) return;
+        form.classList.toggle("sticking", now);
+        editor.settle();
+    };
+    const news = form.querySelector("[data-news]")!;
+    const editor = stickerEditor(stage, strip, {
+        use: () => sticking(true),
+        change: (total, what) => {
+            news.textContent =
+                what === "moved"
+                    ? "Your message needed the room, so I moved a sticker next to the stamp."
+                    : what === "back"
+                      ? "There's room again, so your sticker is back where you put it."
+                      : total >= MAX_STICKERS
+                        ? "That's all three. Peel one off to swap it."
+                        : total
+                          ? "Drag it into any dashed area. The handle turns and resizes it."
+                          : "";
+        },
+    });
+
+    // The outlines belong to step 3. While you write, the card is just a card.
+    for (const el of [message, author, website, country]) {
+        el.addEventListener("focus", () => sticking(false));
+        el.addEventListener("input", () => sticking(false));
+    }
+    strip.addEventListener("pointerenter", () => sticking(true));
+    strip.addEventListener("focusin", () => sticking(true));
+    new IntersectionObserver(([entry]) => entry.isIntersecting && message.value.trim() && sticking(true), { threshold: 0.5 }).observe(strip);
+
+    /* ── What you write, on the card ── */
+
+    const body = stage.querySelector<HTMLElement>(".pc-body")!;
+    const name = stage.querySelector<HTMLElement>(".pc-author")!;
+    const postmark = stage.querySelector("textPath")!;
+    const left = form.querySelector("[data-left]")!;
+    const missing = form.querySelector("[data-missing]")!;
+
+    function update() {
+        const text = message.value;
+        body.textContent = text || "Your message";
+        body.classList.toggle("empty", !text);
+        const { size, fit } = fitMessage(body.textContent, Number(form.dataset.size), Number(form.dataset.line));
+        body.style.setProperty("--pc-body-size", `${size.toFixed(3)}em`);
+        body.style.setProperty("--pc-body-fit", fit.toFixed(2));
+
+        name.textContent = author.value ? author.value + (website.value ? " ↗" : "") : "Your name";
+        name.classList.toggle("empty", !author.value);
+        postmark.textContent = (country.value || "World Wide Web").toUpperCase();
+
+        const n = message.maxLength - text.length;
+        left.textContent = `${n} ${n === 1 ? "character" : "characters"} left`;
+        const lacks = [!text.trim() && "a message", !author.value.trim() && "your name"].filter(Boolean);
+        missing.textContent = lacks.length ? `Still needs ${lacks.join(" and ")}.` : "";
+        editor.settle();
+    }
+    const typed = [message, author, website, country];
+    for (const el of typed) el.addEventListener("input", update);
+
+    // The text on the card leads to the field it comes from. Only a shortcut
+    // for a pointer: with a keyboard you're at the fields anyway.
+    body.addEventListener("click", () => message.focus());
+    name.closest("li")!.addEventListener("click", () => author.focus());
+
+    /* ── Stamp ── */
+
+    type Kind = "shapes" | "bird";
+    const drawn: Record<Kind, string> = { shapes: "", bird: "" };
+    const onCard = stage.querySelector<HTMLElement>(".pc-stamp-art")!;
+    const tile = (kind: Kind) => form.querySelector<HTMLElement>(`[data-stamp="${kind}"]`)!;
+    const chosen = () => form.querySelector<HTMLInputElement>('input[name="stamp-kind"]:checked')!.value as Kind;
+    const frank = () => (onCard.innerHTML = drawn[chosen()]);
+    const show = (kind: Kind, svg: string) => {
+        tile(kind).innerHTML = drawn[kind] = svg;
+        frank();
+    };
+    const drawBird = () => show("bird", generateBirdStamp());
+    const choose = (kind: Kind) => {
+        form.querySelector<HTMLInputElement>(`[value="${kind}"]`)!.checked = true;
+        frank();
+    };
+    let drawShapes = () => {};
+    // p5 is large, so writing doesn't wait for it.
+    const loadShapes = () =>
+        import("../../utils/stamps/shapesStamp")
+            .then(({ shapesStamp }) => {
+                // It draws one as it starts. A stamp from an earlier try stays.
+                let kept = drawn.shapes;
+                drawShapes = shapesStamp((svg) => {
+                    show("shapes", kept || svg);
+                    kept = "";
+                });
+            })
+            .catch(() => choose("bird"));
+    for (const input of form.querySelectorAll('input[name="stamp-kind"]')) input.addEventListener("change", frank);
+    form.querySelector("[data-reroll]")!.addEventListener("click", () => (chosen() === "bird" ? drawBird() : drawShapes()));
+
+    /* ── Send ── */
+
+    const send = form.querySelector<HTMLButtonElement>("[data-send]")!;
+    const ready = (now: boolean) => {
+        send.disabled = !now;
+        send.textContent = now ? "Send postcard" : "Sending…";
+    };
+    /* A copy of the card stays in this tab: the next page shows it (SentCard),
+       and if sending failed, the form picks up from it. */
+    const KEY = "postcard-sent";
+    type Sent = { card: string; typed: string[]; kind: Kind; drawn: typeof drawn; stickers: PostcardSticker[] };
+
+    const keepCopy = () => {
+        const card = stage.querySelector(".pc-card")!.cloneNode(true) as HTMLElement;
+        for (const el of card.querySelectorAll(".peel, .handle")) el.remove();
+        for (const el of card.querySelectorAll(".pc-sticker")) {
+            for (const attribute of ["role", "tabindex", "aria-label"]) el.removeAttribute(attribute);
+        }
+        const sent: Sent = { card: card.outerHTML, typed: typed.map((el) => el.value), kind: chosen(), drawn, stickers: editor.stickers() };
+        try {
+            sessionStorage.setItem(KEY, JSON.stringify(sent));
+        } catch {
+            // Private mode or full storage: the next page comes without the card.
+        }
+    };
+    const pickUp = (): Sent | null => {
+        try {
+            const sent = sessionStorage.getItem(KEY);
+            sessionStorage.removeItem(KEY);
+            return sent && JSON.parse(sent);
+        } catch {
+            return null;
+        }
+    };
+
+    form.addEventListener("submit", () => {
+        // A card without a stamp counts as spam. Before p5 arrives, a robin goes on.
+        const stamp = drawn[chosen()] || drawn.bird;
+        onCard.innerHTML = field("stamp-svg").value = stamp;
+        field("stickers").value = JSON.stringify(editor.stickers());
+        keepCopy();
+        ready(false);
+    });
+    // Coming back with the back button finds the form as it was left.
+    addEventListener("pageshow", () => ready(true));
+
+    /* ── Start ── */
+
+    const last = pickUp();
+    last?.typed.forEach((value, i) => (typed[i].value = value));
+    update(); // a reload can bring typed text back
+    show("bird", last?.drawn.bird || generateBirdStamp());
+    if (last) {
+        if (last.drawn.shapes) show("shapes", last.drawn.shapes);
+        choose(last.kind);
+        editor.restore(last.stickers);
+    }
+    loadShapes();
+</script>
+
+<style>
+    .honeypot { position: absolute; left: -10000px; inline-size: 1px; block-size: 1px; overflow: hidden; }
+
+    .postcard-form { --number: 2.25rem; max-inline-size: 40rem; }
+
+    /* The headings lead: one glance down them is the whole job. */
+    h2 { display: flex; align-items: baseline; font-size: var(--text-lg); font-weight: 700; line-height: 1.25; }
+    .number { flex: none; inline-size: var(--number); font-family: var(--font-mono); font-weight: 400; color: var(--color-ink-muted); }
+    h2 .note { margin-inline-start: .75rem; font-weight: 400; }
+    .step { margin-block-end: 1.5rem; }
+    .step ~ .step, .stick > .step, .send { border-block-start: 1px dotted var(--color-rule); padding-block-start: 2rem; }
+    section.step { margin-block-end: 2.5rem; }
+    .body { margin-block-start: 1.25rem; }
+    .body.intro { margin-block-start: .5rem; font-family: var(--font-mono); font-size: var(--text-sm); }
+
+    .field { display: flex; flex-direction: column; gap: .375rem; font-family: var(--font-mono); font-size: .875rem; }
+    .field :is(input, textarea) { inline-size: 100%; border: 1px solid color-mix(in oklch, var(--color-ink) 45%, transparent); border-radius: .375rem; background: var(--color-surface); padding: .75rem; font-size: 1rem; }
+    .field :is(input, textarea):focus { border-color: var(--color-ink); }
+    .field textarea { min-block-size: 9rem; resize: vertical; }
+    /* Jumping up to a field keeps its label clear of the sticky header. */
+    .field :is(input, textarea) { scroll-margin-block-start: 8rem; }
+    .field ::placeholder { color: var(--color-ink-muted); }
+    .note { font-family: var(--font-mono); font-size: .75rem; line-height: 1.5; color: var(--color-ink-muted); }
+    .pair { display: grid; gap: 1.25rem; margin-block-start: 1.25rem; }
+    @media (width >= 34rem) { .pair { grid-template-columns: 1fr 1fr; gap: 1rem; } .field.narrow { max-inline-size: 16rem; } }
+
+    .stamps { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem; margin-block-end: 1.5rem; }
+    .stamp-choice { display: grid; justify-items: center; gap: .625rem; font-family: var(--font-mono); font-size: .8125rem; color: var(--color-ink-muted); cursor: pointer; }
+    /* The perforated edge of the stamp on a card, larger. */
+    .stamp { display: block; inline-size: 6rem; block-size: 6rem; padding: 4px; background: radial-gradient(transparent 0, transparent 3px, white 3px, white) -13.5px -13.5px / 9px 9px; filter: drop-shadow(var(--shadow-hairline)); opacity: .55; transition: opacity 150ms ease-out; }
+    .stamp > span { display: block; block-size: 100%; padding: 4px; background: white; }
+    .stamp :global(svg) { display: block; inline-size: 100%; block-size: 100%; }
+    .stamp-choice:hover .stamp { opacity: .85; }
+    .stamp-choice:has(:checked) { color: var(--color-ink); text-decoration: underline; text-underline-offset: .25rem; }
+    .stamp-choice:has(:checked) .stamp { opacity: 1; }
+    .stamp-choice:has(:focus-visible) { outline: 2px solid var(--color-ink); outline-offset: 4px; border-radius: .25rem; }
+
+    .caption { display: none; }
+    .preview { margin-block-end: 1.75rem; }
+
+    /* Phones: two rows to swipe, with half a sticker peeking in. */
+    .strip.body { margin-block: 0 2.5rem; min-inline-size: 0; }
+    .strip .note { min-block-size: 1.5em; margin-block-start: .75rem; }
+    .pick { display: grid; grid-auto-flow: column; grid-template-rows: repeat(2, 4.25rem); grid-auto-columns: calc(100% / 5.5); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+    .pick button { display: block; inline-size: 100%; block-size: 100%; padding: 0; border: 0; border-radius: .375rem; background: none; cursor: grab; touch-action: pan-x; user-select: none; -webkit-user-select: none; }
+    .pick button:disabled { opacity: .3; cursor: default; }
+    .pick :global(svg) { display: block; inline-size: 100%; block-size: 100%; pointer-events: none; }
+    @media (width >= 40rem) {
+        .pick { grid-auto-flow: row; grid-template: none / repeat(8, 1fr); grid-auto-columns: auto; overflow: visible; }
+        .pick button { block-size: auto; aspect-ratio: 1; }
+    }
+
+    .send { display: grid; gap: .75rem; }
+
+    /* Everything hangs under its heading, the numbers stand clear. */
+    @media (width >= 40rem) {
+        .step .body, .strip.body, .preview, .send { padding-inline-start: var(--number); }
+    }
+
+    /* Side by side: the steps lead, the card stays in view, smaller. */
+    @media (width >= 64rem) {
+        .postcard-form { display: grid; grid-template-columns: minmax(0, 32rem) minmax(0, 1fr); column-gap: 4rem; max-inline-size: none; }
+        .postcard-form > *, .stick > * { grid-column: 1; min-inline-size: 0; }
+        .stick { display: contents; }
+        .stick > .preview { grid-column: 2; grid-row: 1 / span 5; align-self: start; position: sticky; inset-block-start: 7rem; margin: 0; padding: 0; }
+        .caption { display: block; margin-block-end: .75rem; font-family: var(--font-mono); font-size: .75rem; color: var(--color-ink-muted); }
+    }
+</style>
+
+{/* Global: the card is PostcardItem's, and a script adds the stickers. */}
+<style is:global>
+    /* The wide card at every width. The sender sticks on the one layout that
+       can run out of room; the stacked card on phones grows with its text. */
+    .postcard-form .stage .pc-card { aspect-ratio: 3 / 2; }
+    .postcard-form .stage .pc-inner { flex-direction: row; font-size: min(3.13cqw, 1.31rem); }
+    .postcard-form .stage .pc-inner > div:is(:first-child, :last-child) { inline-size: 50%; padding-inline: 2em; }
+    .postcard-form .stage .pc-inner > div:nth-child(2) { display: block; }
+    .postcard-form .stage .pc-body { margin-inline-end: -8%; font-size: calc(var(--pc-body-size) * var(--pc-body-fit)); }
+    .postcard-form .stage .pc-area-bottom { flex: 1; block-size: auto; }
+
+    /* Clicking the message or the name jumps to its field. An empty message is
+       one short line, so it can be hit a little above and below too. */
+    .postcard-form .stage :is(.pc-body, li:has(.pc-author)) { cursor: pointer; }
+    .postcard-form .stage .pc-body.empty::before { content: ""; position: absolute; inset-block: -.75rem; inset-inline: 0; }
+    .postcard-form .stage .empty { opacity: .4; transition: opacity 150ms ease-out; }
+    @media (hover: hover) {
+        .postcard-form .stage :is(.empty:hover, li:hover .empty) { opacity: .75; }
+    }
+
+    /* Where a sticker can go. The one above the message makes its room. */
+    .postcard-form.sticking .stage .pc-area.open { outline: 1px dashed color-mix(in oklch, var(--color-ink) 40%, transparent); outline-offset: -1px; }
+    .postcard-form.sticking .stage .pc-area-top.open { block-size: 5em; }
+
+    .postcard-form .pc-sticker { pointer-events: auto; cursor: grab; touch-action: none; border-radius: .5rem; }
+    .postcard-form .pc-sticker :is(.peel, .handle) { position: absolute; top: -.875rem; display: none; place-items: center; inline-size: 1.5rem; block-size: 1.5rem; border: 0; border-radius: 999px; background: var(--color-ink); color: var(--color-paper); font: .875rem/1 var(--font-mono); cursor: pointer; touch-action: none; }
+    .postcard-form .pc-sticker .peel { right: -.875rem; }
+    .postcard-form .pc-sticker .handle { right: .75rem; }
+    .postcard-form.sticking .pc-sticker.selected :is(.peel, .handle) { display: grid; }
+    .postcard-form .pc-sticker.editing :is(.peel, .handle) { visibility: hidden; }
+
+    .postcard-ghost { position: fixed; inset: 0 auto auto 0; z-index: 60; pointer-events: none; cursor: grabbing; }
+    .postcard-ghost svg { inline-size: 100%; block-size: 100%; overflow: visible; }
+</style>

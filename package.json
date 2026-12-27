@@ -11,6 +11,7 @@
         "preview": "astro preview",
         "astro": "astro",
         "export": "node scripts/export/export-all.mjs",
+        "db:push": "node scripts/db-push.mjs",
         "shots": "node scripts/shots.mjs"
     },
     "dependencies": {

@@ -1,0 +1,55 @@
+---
+/**
+ * The die-cut sticker, built from the drawing alone. Render once per page.
+ * All lengths are viewBox units of Sticker.astro (124 across).
+ */
+---
+
+<svg width="0" height="0" style="position: absolute" aria-hidden="true" focusable="false">
+    <filter id="sticker" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
+        <!-- Contour: swell far, shrink less. That leaves a 4.5 border and closes
+             the gaps, so separate strokes or lines of text share one sheet. -->
+        <feMorphology in="SourceAlpha" operator="dilate" radius="17"></feMorphology>
+        <feMorphology operator="erode" radius="12.5"></feMorphology>
+        <feGaussianBlur stdDeviation="2.6"></feGaussianBlur>
+        <feComponentTransfer result="smooth"><feFuncA type="linear" slope="9" intercept="-3.6"></feFuncA></feComponentTransfer>
+        <!-- Cut by hand: a slow wobble along the edge. -->
+        <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="11" result="wobble"></feTurbulence>
+        <feDisplacementMap in="smooth" in2="wobble" scale="1.6" xChannelSelector="R" yChannelSelector="G" result="shape"></feDisplacementMap>
+
+        <feFlood flood-color="#fbf9f3"></feFlood>
+        <feComposite in2="shape" operator="in" result="paper"></feComposite>
+
+        <!-- Ink: frayed edges, and a few spots where it didn't take. -->
+        <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="4" result="tooth"></feTurbulence>
+        <feDisplacementMap in="SourceGraphic" in2="tooth" scale="0.7" xChannelSelector="R" yChannelSelector="G" result="ink"></feDisplacementMap>
+        <feColorMatrix in="tooth" type="matrix" values="0 0 0 0 0.98  0 0 0 0 0.97  0 0 0 0 0.94  1.8 0 0 0 -1.15"></feColorMatrix>
+        <feComposite in2="ink" operator="in" result="specks"></feComposite>
+        <feMerge result="face">
+            <feMergeNode in="paper"></feMergeNode>
+            <feMergeNode in="ink"></feMergeNode>
+            <feMergeNode in="specks"></feMergeNode>
+        </feMerge>
+
+        <!-- Paper grain over paper and ink alike. -->
+        <feTurbulence type="fractalNoise" baseFrequency="0.6" numOctaves="3" seed="8"></feTurbulence>
+        <feColorMatrix type="matrix" values=".33 .33 .33 0 0  .33 .33 .33 0 0  .33 .33 .33 0 0  0 0 0 0 1" result="grey"></feColorMatrix>
+        <feComponentTransfer result="grain">
+            <feFuncR type="linear" slope="0.17" intercept="0.905"></feFuncR>
+            <feFuncG type="linear" slope="0.17" intercept="0.905"></feFuncG>
+            <feFuncB type="linear" slope="0.17" intercept="0.905"></feFuncB>
+        </feComponentTransfer>
+        <feBlend in="face" in2="grain" mode="multiply"></feBlend>
+        <feComposite in2="face" operator="in" result="printed"></feComposite>
+
+        <!-- Stuck flat: paper this thin only leaves a hairline of shadow. -->
+        <feGaussianBlur in="shape" stdDeviation="0.5"></feGaussianBlur>
+        <feOffset dy="0.45"></feOffset>
+        <feComponentTransfer result="shadow"><feFuncA type="linear" slope="0.2"></feFuncA></feComponentTransfer>
+
+        <feMerge>
+            <feMergeNode in="shadow"></feMergeNode>
+            <feMergeNode in="printed"></feMergeNode>
+        </feMerge>
+    </filter>
+</svg>

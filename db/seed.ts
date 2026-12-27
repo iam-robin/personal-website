@@ -1,5 +1,6 @@
 import { db, Postcard } from "astro:db";
 import { generateBirdStamp } from "../src/utils/stamps/birdStamp";
+import type { PostcardSticker } from "../src/utils/postcardStickers";
 
 // Stamps as produced by the /postcards/new sketch, reused across the mocks.
 const STAMP_PURPLE =
@@ -41,6 +42,7 @@ type Mock = {
     isPublished?: boolean;
     country?: string;
     websiteUrl?: string;
+    stickers?: PostcardSticker[];
 };
 
 const mocks: Mock[] = [
@@ -68,6 +70,11 @@ const mocks: Mock[] = [
         date: "2025-03-19",
         country: "America",
         websiteUrl: "https://priya.dev",
+        stickers: [
+            { motif: "daisy", area: "top", x: 0.7, y: 0.5, size: 1, turn: 5 },
+            { motif: "robin-party", area: "bottom", x: 0.2, y: 0.6, size: 1.1, turn: -6 },
+            { motif: "poppy", area: "right", x: 0.1, y: 0.2, size: 1, turn: 8 },
+        ],
     },
     // ── More aliases (UK, Holland) ──
     {
@@ -84,6 +91,9 @@ const mocks: Mock[] = [
         body: "Hallo from Amsterdam! Cycling past the canals and thinking the web needs more places like this one.",
         date: "2025-01-30",
         country: "Holland",
+        stickers: [
+            { motif: "hi", area: "right", x: 0.2, y: 0.5, size: 1.2, turn: -10 },
+        ],
     },
     // ── Non-latin characters ──
     {
@@ -358,6 +368,7 @@ export default async function () {
             isPublished: m.isPublished ?? true,
             country: m.country,
             websiteUrl: m.websiteUrl,
+            stickers: m.stickers,
             penColor: PEN[i % PEN.length],
             paperColor: PAPER[i % PAPER.length],
             stampSvg: STAMPS[i % STAMPS.length],

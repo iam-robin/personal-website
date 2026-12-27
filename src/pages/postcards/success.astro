@@ -1,15 +1,18 @@
 ---
 import SubpageLayout from "../../layouts/SubpageLayout.astro";
+import SentCard from "../../components/postcards/SentCard.astro";
 import Button from "../../components/ui/Button.astro";
 ---
 
 <SubpageLayout
-    title="Thanks for your postcard!"
+    title="Thank you!"
     documentTitle="Postcard sent — Robin Spielmann"
-    description="Your postcard is on its way. It will show up after a quick moderation check."
+    description="Your card is on its way to me. I read every one before it goes up, so give it a little while to join the others."
+    stacked
     noindex
 >
-    <Button href="/postcards" variant="primary" size="lg" shape="box">
-        ← Back to postcards
+    <Button slot="cta" href="/postcards" variant="primary" class="shrink-0">
+        Read the others
     </Button>
+    <SentCard />
 </SubpageLayout>

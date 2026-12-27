@@ -1,0 +1,17 @@
+---
+/** Needs one StickerFilter on the page. */
+interface Props {
+    art: string;
+    /** Degrees. Turns the sticker inside the filter, so the shadow stays put. */
+    turn?: number;
+    class?: string;
+    style?: string;
+}
+const { art, turn = 0, class: className, style } = Astro.props;
+---
+
+<svg class:list={["sticker", className]} style={style} viewBox="-12 -12 124 124" overflow="visible" aria-hidden="true">
+    <g filter="url(#sticker)">
+        <g transform={`rotate(${turn} 50 50)`}><Fragment set:html={art} /></g>
+    </g>
+</svg>

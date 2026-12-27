@@ -1,0 +1,82 @@
+---
+/**
+ * One free area of a postcard and the stickers in it. Sizes are in the card's
+ * own em, so everything scales with it. Needs one StickerFilter on the page:
+ * whatever shows cards brings it.
+ */
+import Sticker from "../stickers/Sticker.astro";
+import { motifArt } from "../stickers/motifs";
+import type { PostcardSticker, StickerArea } from "../../utils/postcardStickers";
+
+interface Props {
+    area: StickerArea;
+    stickers: PostcardSticker[];
+}
+
+const { area, stickers } = Astro.props;
+const here = stickers.flatMap((s) => {
+    const art = motifArt(s.motif);
+    return art && s.area === area ? [{ ...s, art }] : [];
+});
+---
+
+<div class={`pc-area pc-area-${area}`}>
+    {here.map((s) => (
+        <div class="pc-sticker" style={`--x: ${s.x}; --y: ${s.y}; --s: ${s.size};`}>
+            <Sticker art={s.art} turn={s.turn} />
+        </div>
+    ))}
+</div>
+
+{/* Global: in the form a script adds the stickers. */}
+<style is:global>
+    .pc-area {
+        position: relative;
+        z-index: 11;
+        pointer-events: none;
+    }
+    /* Beside the stamp, above "From:". */
+    .pc-area-right {
+        position: absolute;
+        inset: 1em auto auto 1em;
+        inline-size: 9em;
+        block-size: 9em;
+    }
+    .pc-area-top {
+        flex: none;
+        block-size: 0;
+    }
+    .pc-area-top:has(.pc-sticker) {
+        block-size: 5em;
+    }
+    .pc-area-bottom {
+        flex: 1;
+        min-block-size: 0;
+    }
+    /* On phones the card grows with its content, so nothing is left over. */
+    @media (width < 40rem) {
+        .pc-area-right:has(.pc-sticker) + div {
+            min-block-size: 9em;
+        }
+        .pc-area-bottom:has(.pc-sticker) {
+            flex: none;
+            block-size: 6em;
+        }
+    }
+
+    /* Never taller than its area, so it can't reach the message. */
+    .pc-sticker {
+        --d: calc(4.5em * var(--s));
+        position: absolute;
+        block-size: min(var(--d), 100%);
+        aspect-ratio: 1;
+        left: calc((100% - var(--d)) * var(--x));
+        top: calc((100% - min(var(--d), 100%)) * var(--y));
+    }
+    .pc-sticker > svg {
+        display: block;
+        inline-size: 100%;
+        block-size: 100%;
+        overflow: visible;
+    }
+</style>

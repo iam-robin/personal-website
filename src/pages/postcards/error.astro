@@ -1,23 +1,24 @@
 ---
 import SubpageLayout from "../../layouts/SubpageLayout.astro";
+import SentCard from "../../components/postcards/SentCard.astro";
 import Button from "../../components/ui/Button.astro";
+import Link from "../../components/ui/Link.astro";
+import { contactLinks } from "../../data/links";
 ---
 
 <SubpageLayout
-    title="Something went wrong"
-    documentTitle="Postcard error — Robin Spielmann"
-    description="Unable to send your postcard. Please try again, or get in touch if the problem persists."
+    title="Oh no!"
+    documentTitle="Postcard not sent — Robin Spielmann"
+    description="Something broke on my end, and your card didn't reach me."
+    stacked
     noindex
 >
-    <div class="flex flex-col items-start gap-4">
-        <Button href="/postcards/new" variant="primary" size="lg" shape="box">
-            Try again
-        </Button>
-        <a
-            href="/postcards"
-            class="marker-hover font-mono text-sm underline underline-offset-4 text-ink-muted hover:text-ink hover:no-underline"
-        >
-            Back to postcards
-        </a>
-    </div>
+    <Fragment slot="description">
+        Something broke on my end, and your card didn't reach me. <span data-with-card hidden>It's still here though, just as you wrote it.</span>
+        If it keeps happening, <Link href={contactLinks.email.href} class="text-base">write me an email</Link>.
+    </Fragment>
+    <Button slot="cta" href="/postcards/new" variant="primary" class="shrink-0">
+        Try again
+    </Button>
+    <SentCard keep />
 </SubpageLayout>

@@ -1,0 +1,37 @@
+---
+/**
+ * The card that was just sent, once more, on the pages after the form. It's a
+ * copy the form left in this tab (PostcardForm), never one from the server:
+ * nobody else gets to see a card I haven't read. Without a copy, this is
+ * empty. Whatever is marked `data-with-card` only shows along with the card.
+ */
+// Only for its styles.
+import "./PostcardItem.astro";
+import StickerFilter from "../stickers/StickerFilter.astro";
+
+interface Props {
+    /** Leave the copy in the tab, for another try. */
+    keep?: boolean;
+}
+
+const { keep = false } = Astro.props;
+---
+
+<StickerFilter />
+<figure id="sent-card" aria-label="The card you wrote" data-keep={keep || undefined} hidden></figure>
+
+{/* Inline, so the card is there before the first paint. */}
+<script is:inline>
+    try {
+        const sent = JSON.parse(sessionStorage.getItem("postcard-sent"));
+        if (sent) {
+            const figure = document.getElementById("sent-card");
+            figure.innerHTML = sent.card;
+            figure.hidden = false;
+            for (const el of document.querySelectorAll("[data-with-card]")) el.hidden = false;
+            if (!("keep" in figure.dataset)) sessionStorage.removeItem("postcard-sent");
+        }
+    } catch {
+        // No storage, no card. The words stand on their own.
+    }
+</script>
