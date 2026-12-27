@@ -5,7 +5,7 @@ import SubpageLayout from "../layouts/SubpageLayout.astro";
 const sections: { title: string; body: string }[] = [
     {
         title: "Liability for content",
-        body: "As a service provider, I am responsible for my own content on these pages in accordance with general legislation pursuant to Section 7 (1) of the German Telemedia Act (TMG). According to §§ 8 to 10 TMG, however, I am not obligated as a service provider to monitor transmitted or stored third-party information or to investigate circumstances that indicate illegal activity. Obligations to remove or block the use of information under the general laws remain unaffected. However, liability in this regard is only possible from the point in time at which a concrete infringement of the law becomes known. If I become aware of any such infringements, I will remove this content immediately.",
+        body: "As a service provider, I am responsible for my own content on these pages under general law. For third-party information, Section 7 of the German Digital Services Act (Digitale-Dienste-Gesetz, DDG) and Articles 4 to 8 of the EU Digital Services Act (Regulation (EU) 2022/2065) apply. I am not obligated to monitor transmitted or stored third-party information or to actively look for illegal activity. Obligations to remove or block the use of information under the general laws remain unaffected. However, liability in this regard is only possible from the point in time at which a concrete infringement of the law becomes known. If I become aware of any such infringements, I will remove this content immediately.",
     },
     {
         title: "Liability for links",
@@ -24,7 +24,7 @@ const sections: { title: string; body: string }[] = [
 
 <SubpageLayout
     title="Legal notice"
-    description="The bits the law requires — who runs this site, and a plain note on the little the postcard feature stores."
+    description="The bits the law requires — who runs this site, and a plain note on the little this site counts and stores."
 >
     <div class="flex flex-col gap-16">
         <section class="grid grid-cols-1 gap-x-12 gap-y-10 sm:grid-cols-2">
@@ -67,6 +67,20 @@ const sections: { title: string; body: string }[] = [
                     </section>
                 ))
             }
+
+            <section class="py-10">
+                <h2 class="mb-4 font-mono text-xs tracking-widest text-ink-muted uppercase">
+                    Analytics
+                </h2>
+                <p class="max-w-2xl font-mono text-base">
+                    I count visits with Umami, which I host myself. It uses no
+                    cookies and doesn't store your IP address. It records the
+                    page you visit, where you came from, your browser, operating
+                    system, device type, screen size, language and rough
+                    location. Your IP address is processed briefly to work out
+                    that location and to tell visits apart.
+                </p>
+            </section>
 
             <section class="py-10 last:pb-0">
                 <h2
