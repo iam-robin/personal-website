@@ -16,6 +16,8 @@ export const componentNotes: Record<string, { description: string; href?: string
     BookmarkFilter: { description: "Bookmark tags with their counts.", href: "/bookmarks" },
     BookmarkItem: { description: "A saved link with tags and a cover preview.", href: "/bookmarks", note: "The cursor-following cover also needs the page's hover-preview controller." },
     BookmarkTag: { description: "A small tag link beside a bookmark.", href: "/bookmarks" },
+    BookFilter: { description: "Books, comics and audiobooks with their counts.", href: "/books" },
+    BooksView: { description: "The format filter and every year's shelf.", href: "/books", note: "Shared by /books and its format pages. Open the page to inspect the complete composition." },
     BookSpine: { description: "A book that turns from spine to cover.", href: "/books", note: "Needs shelf geometry and selection rules supplied by ShelfRow and the books page." },
     SpineFace: { description: "A book's spine, designed like a real one.", href: "/books", note: "Fills a BookSpine or a ReadingStack book, which size it. The recipes are explained in the Book spines reference." },
     ReadingStack: { description: "The books I'm reading, stacked on their sides.", href: "/books", note: "Sized by the containing shelf. View it in the current year's row." },

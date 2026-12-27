@@ -1,0 +1,26 @@
+---
+import type { BookFormat, getShelfFormats } from "../../utils/books";
+import FilterBar from "../ui/FilterBar.astro";
+import FilterTag from "../ui/FilterTag.astro";
+
+interface Props {
+    formats: ReturnType<typeof getShelfFormats>;
+    total: number;
+    active?: BookFormat | null;
+}
+
+const { formats, total, active = null } = Astro.props;
+---
+
+<FilterBar items={formats} isActive={({ format }) => format === active}>
+    <FilterTag slot="lead" href="/books" active={active === null} count={total}>
+        All
+    </FilterTag>
+    {
+        ({ format, slug, label, count }: Props["formats"][number]) => (
+            <FilterTag href={`/books/${slug}`} active={format === active} count={count}>
+                {label}
+            </FilterTag>
+        )
+    }
+</FilterBar>

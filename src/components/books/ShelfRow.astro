@@ -7,19 +7,22 @@
 import BookSpine from "./BookSpine.astro";
 import ReadingStack from "./ReadingStack.astro";
 import Rating from "../ui/Rating.astro";
-import type { ShelfYear } from "../../utils/books";
+import { FORMAT_DETAIL, type ShelfYear } from "../../utils/books";
 import { formatShortDate } from "../../utils/dates";
 
 interface Props {
     year: ShelfYear;
+    /** What the year's count calls them, on a page with only one format. */
+    noun?: { singular: string; plural: string };
 }
 
-const { year } = Astro.props;
+const { year, noun = { singular: "book", plural: "books" } } = Astro.props;
 
 const pages = year.books.reduce((sum, book) => sum + (book.pages ?? 0), 0);
 
 const detailsFor = (book: ShelfYear["books"][number]) =>
     [
+        FORMAT_DETAIL[book.format],
         book.authors,
         book.pages && `${book.pages} pages`,
         book.rating,
@@ -45,7 +48,7 @@ const rowWidth = `calc(var(--shelf-h) * ${rowUnits.toFixed(4)} + ${
     >
         <h2 class="text-sm font-bold">{year.year}</h2>
         <p class="font-mono text-xs text-ink-muted">
-            {year.books.length} books{pages > 0 && ` · ${pages.toLocaleString("en-GB")} pages`}
+            {year.books.length} {year.books.length === 1 ? noun.singular : noun.plural}{pages > 0 && ` · ${pages.toLocaleString("en-GB")} pages`}
         </p>
     </div>
 

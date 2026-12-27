@@ -1,0 +1,32 @@
+---
+import SubpageLayout from "../../layouts/SubpageLayout.astro";
+import BooksView from "../../components/books/BooksView.astro";
+import {
+    getShelfFormats,
+    getShelfYears,
+    type BookFormat,
+} from "../../utils/books";
+
+export async function getStaticPaths() {
+    return getShelfFormats(await getShelfYears()).map(({ slug, format, label }) => ({
+        params: { format: slug },
+        props: { format, label },
+    }));
+}
+
+const { format, label } = Astro.props;
+
+const DESCRIPTIONS: Record<BookFormat, string> = {
+    book: "Every regular book I finish, without the comics and audiobooks. Click a book to turn it around.",
+    comic: "The comics, graphic novels and manga I finish. Click one to turn it around.",
+    audiobook: "The books I listened to instead of reading them. Click one to turn it around.",
+};
+---
+
+<SubpageLayout
+    title="Books"
+    description={DESCRIPTIONS[format]}
+    documentTitle={format === "book" ? undefined : `${label} — Books — Robin Spielmann`}
+>
+    <BooksView format={format} />
+</SubpageLayout>

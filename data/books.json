@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-08T04:36:24.765Z",
+  "lastUpdated": "2026-12-27T13:01:27.572Z",
   "count": 107,
   "aktiv": [
     {
@@ -79,6 +79,7 @@
       "status": [
         "Merkliste"
       ],
+      "format": "Comic",
       "spineColor": "#d8d8d8"
     },
     {
@@ -292,6 +293,7 @@
       "status": [
         "Merkliste"
       ],
+      "format": "Comic",
       "spineColor": "#f8f818"
     }
   ],
@@ -801,7 +803,8 @@
         "textColor": "#426B3C",
         "status": [
           "Abgeschlossen"
-        ]
+        ],
+        "format": "Comic"
       },
       {
         "title": "Death Note  Vol. 1",
@@ -817,7 +820,8 @@
         "textColor": "#FEFEFE",
         "status": [
           "Abgeschlossen"
-        ]
+        ],
+        "format": "Comic"
       },
       {
         "title": "The Memory Police",
@@ -1156,7 +1160,8 @@
         "textColor": "#FEFEFE",
         "status": [
           "Abgeschlossen"
-        ]
+        ],
+        "format": "Comic"
       },
       {
         "title": "Little Fires Everywhere",
@@ -1414,7 +1419,8 @@
         "textColor": "#1B3204",
         "status": [
           "Abgeschlossen"
-        ]
+        ],
+        "format": "Comic"
       }
     ],
     "2025": [
@@ -1465,7 +1471,8 @@
         "textColor": "#612448",
         "status": [
           "Abgeschlossen"
-        ]
+        ],
+        "format": "Comic"
       },
       {
         "title": "Hello World: Being Human in the Age of Algorithms",
@@ -1544,7 +1551,8 @@
         "textColor": "#F36467",
         "status": [
           "Abgeschlossen"
-        ]
+        ],
+        "format": "Comic"
       },
       {
         "title": "The List of Suspicious Things",
@@ -1593,6 +1601,7 @@
         "status": [
           "Abgeschlossen"
         ],
+        "format": "Comic",
         "spineColor": "#383838"
       },
       {
@@ -1640,6 +1649,7 @@
         "status": [
           "Abgeschlossen"
         ],
+        "format": "Comic",
         "spineColor": "#080808"
       },
       {
@@ -1671,6 +1681,7 @@
         "status": [
           "Abgeschlossen"
         ],
+        "format": "Comic",
         "spineColor": "#281818"
       },
       {
@@ -1687,7 +1698,8 @@
         "textColor": "#FEFEFE",
         "status": [
           "Abgeschlossen"
-        ]
+        ],
+        "format": "Comic"
       },
       {
         "title": "Junge Frau, am Fenster stehend, Abendlicht, blaues Kleid",

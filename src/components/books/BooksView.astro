@@ -1,0 +1,49 @@
+---
+/** The filter and the shelves, shared by /books and /books/<format>. */
+import BookFilter from "./BookFilter.astro";
+import ShelfRow from "./ShelfRow.astro";
+import {
+    countBooks,
+    filterShelfYears,
+    getShelfDetailCss,
+    getShelfFormats,
+    getShelfYears,
+    type BookFormat,
+} from "../../utils/books";
+
+interface Props {
+    /** Only this format. Everything if left out. */
+    format?: BookFormat | null;
+}
+
+const { format = null } = Astro.props;
+
+const allYears = await getShelfYears();
+const formats = getShelfFormats(allYears);
+const years = filterShelfYears(allYears, format);
+
+const total = countBooks(years);
+const noun = formats.find((info) => info.format === format) ?? {
+    singular: "book",
+    plural: "books",
+};
+
+const detailCss = getShelfDetailCss(years);
+---
+
+{/* With one format there is nothing to choose. */}
+{formats.length > 1 && (
+    <div class="mb-12">
+        <BookFilter formats={formats} total={countBooks(allYears)} active={format} />
+    </div>
+)}
+
+<div class="flex flex-col gap-16">
+    {years.map((year) => <ShelfRow year={year} noun={noun} />)}
+</div>
+
+<p class="mt-16 font-mono text-xs text-ink-muted">
+    {total} {total === 1 ? noun.singular : noun.plural} on the shelf.
+</p>
+
+<style is:inline set:html={detailCss}></style>

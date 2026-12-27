@@ -1,28 +1,14 @@
 ---
 import SubpageLayout from "../layouts/SubpageLayout.astro";
-import ShelfRow from "../components/books/ShelfRow.astro";
-import { getShelfDetailCss, getShelfYears } from "../utils/books";
+import BooksView from "../components/books/BooksView.astro";
 
 /* "On the pile" is held back for now. getPile() in utils/books.ts still
    works; add an <Eyebrow> and a list to restore it. */
-const years = await getShelfYears();
-
-const total = years.reduce((sum, year) => sum + year.books.length, 0);
-
-const detailCss = getShelfDetailCss(years);
 ---
 
 <SubpageLayout
     title="Books"
     description="Every book I finish, logged from Obsidian with covers, page counts and spine colours. Click a book to turn it around."
 >
-    <div class="flex flex-col gap-16">
-        {years.map((year) => <ShelfRow year={year} />)}
-    </div>
-
-    <p class="mt-16 font-mono text-xs text-ink-muted">
-        {total} books on the shelf.
-    </p>
+    <BooksView />
 </SubpageLayout>
-
-<style is:inline set:html={detailCss}></style>

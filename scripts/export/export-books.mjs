@@ -40,6 +40,10 @@ async function exportBooks() {
             // Handle status separately (normalize to array)
             book.status = normalizeStatus(data.status);
 
+            // Only set for comics and audiobooks; a regular book has none
+            const [format] = normalizeStatus(data.format);
+            if (format) book.format = format;
+
             // Ensure author is always an array
             if (book.author && !Array.isArray(book.author)) {
                 book.author = [book.author];

@@ -36,6 +36,10 @@ To change a cover, either overwrite the image file in the vault (same name) or p
 
 **Series** work the same way: poster URLs in `cover` are downloaded to `attachments/series-cover/`, the note is rewritten to the local path, and the file is published to `data/series-covers/` (`series.json` then holds `"cover": "series-covers/<file>.jpg"`). If a download fails, the remote URL stays in `series.json` until the next try. No spine colours for series.
 
+## Book formats
+
+`format` in a book note is `Comic` (comics, graphic novels, manga) or `Hörbuch`; a regular book leaves it empty and gets no `format` in `books.json`. The website shows it in a book's details and as a filter (`/books/comics`), which only lists formats with at least one finished book. The mapping is in `src/utils/books.ts`.
+
 ## Garden notes from books and series
 
 A book or series note with a `## Garden` heading also becomes a garden note: everything from that heading to the end of the note is the content, everything above it (TMDB synopses, private notes) is left out. Books get topic `Books` and the title `<title without subtitle> – <authors>`, series get `Series` and `<show> <season>`; `created` is `finished`, falling back to `added`, and `description` comes from the note's frontmatter. If a note in `garden/` already has the same slug, the book or series note is skipped with a warning. The book shelf and series log link to these notes by title (`getMediaNoteLookup` in `src/utils/garden.ts`; series per season, falling back to a note about the whole show).

@@ -6,7 +6,7 @@
  */
 import { Picture } from "astro:assets";
 import SpineFace from "./SpineFace.astro";
-import type { ShelfBook } from "../../utils/books";
+import { FORMAT_DETAIL, type ShelfBook } from "../../utils/books";
 
 interface Props {
     book: ShelfBook;
@@ -25,6 +25,7 @@ const finishedLong = book.finished
     : "";
 
 const described = [
+    FORMAT_DETAIL[book.format],
     book.pages && `${book.pages} pages`,
     book.rating && `rated ${book.rating} out of 5`,
     finishedLong && `finished ${finishedLong}`,

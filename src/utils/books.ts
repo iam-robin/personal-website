@@ -26,6 +26,43 @@ export function getBookCover(
     return (file && coversByFile[file]) || null;
 }
 
+export type BookFormat = "book" | "comic" | "audiobook";
+
+interface FormatInfo {
+    format: BookFormat;
+    /** Names the filter page, /books/<slug>. */
+    slug: string;
+    label: string;
+    singular: string;
+    plural: string;
+}
+
+/** In the order the filter shows them. */
+export const BOOK_FORMATS: FormatInfo[] = [
+    { format: "book", slug: "books", label: "Books", singular: "book", plural: "books" },
+    { format: "comic", slug: "comics", label: "Comics", singular: "comic", plural: "comics" },
+    {
+        format: "audiobook",
+        slug: "audiobooks",
+        label: "Audiobooks",
+        singular: "audiobook",
+        plural: "audiobooks",
+    },
+];
+
+/** `format` in the vault. Anything else is a regular book. */
+const VAULT_FORMATS: Record<string, BookFormat> = {
+    Comic: "comic",
+    Hörbuch: "audiobook",
+};
+
+/** What a book's details say about its format. Nothing for a regular book. */
+export const FORMAT_DETAIL: Record<BookFormat, string | null> = {
+    book: null,
+    comic: "Comic",
+    audiobook: "Audiobook",
+};
+
 export interface ShelfBook {
     id: string;
     title: string;
@@ -47,6 +84,7 @@ export interface ShelfBook {
     textColor: string;
     favourite: boolean;
     note: string | null;
+    format: BookFormat;
     /** How its spine is designed (see bookSpines.ts). */
     spine: SpineDesign;
 }
@@ -136,6 +174,7 @@ function resolve(book: Book, noteFor: MediaNoteLookup): Unbound {
         textColor,
         favourite,
         note: noteFor(book.data.title),
+        format: VAULT_FORMATS[(book.data.format ?? "").normalize("NFC")] ?? "book",
         coverFile: book.data.cover ? resolvePath("data", book.data.cover) : null,
         recipe: book.data.spineRecipe ?? null,
     };
@@ -192,6 +231,40 @@ export async function getShelfYears(): Promise<ShelfYear[]> {
         books: year.books.map(bind),
         reading: year.reading.map(bind),
     }));
+}
+
+/**
+ * One format's books, without the years that have none. Filters finished
+ * shelves on purpose: a spine depends on its neighbours, so designing the
+ * filtered ones would make a book look different on every page.
+ */
+export function filterShelfYears(
+    years: ShelfYear[],
+    format: BookFormat | null,
+): ShelfYear[] {
+    if (!format) return years;
+    const matches = (book: ShelfBook) => book.format === format;
+    return years
+        .map((year) => ({
+            ...year,
+            books: year.books.filter(matches),
+            reading: year.reading.filter(matches),
+        }))
+        .filter((year) => year.books.length > 0 || year.reading.length > 0);
+}
+
+export function countBooks(years: ShelfYear[]): number {
+    return years.reduce((sum, year) => sum + year.books.length, 0);
+}
+
+/** The formats with at least one finished book, and how many. */
+export function getShelfFormats(
+    years: ShelfYear[],
+): (FormatInfo & { count: number })[] {
+    return BOOK_FORMATS.map((info) => ({
+        ...info,
+        count: countBooks(filterShelfYears(years, info.format)),
+    })).filter(({ count }) => count > 0);
 }
 
 /* Links an open book to its line under the row. Not a scoped style: the

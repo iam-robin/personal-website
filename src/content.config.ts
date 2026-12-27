@@ -71,6 +71,8 @@ const books = defineCollection({
         textColor: z.string().optional(),
         /* Checked in bookSpines.ts, which warns rather than failing the daily build. */
         spineRecipe: z.string().nullable().optional(),
+        /* As in the vault: "Comic" or "Hörbuch", missing for a regular book. */
+        format: z.string().optional(),
         status: z.array(z.string()).default([]),
         group: groupSchema,
         finishedYear: z.string().optional(),
