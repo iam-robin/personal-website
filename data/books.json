@@ -1,7 +1,23 @@
 {
-  "lastUpdated": "2026-12-27T13:01:27.572Z",
-  "count": 107,
+  "lastUpdated": "2026-12-27T21:55:47.714Z",
+  "count": 109,
   "aktiv": [
+    {
+      "title": "Color of the End, Vol. 5",
+      "author": [
+        "Haruo Iwamune"
+      ],
+      "pages": 208,
+      "cover": "book-covers/color-of-the-end-vol-5-haruo-iwamune.jpg",
+      "finished": null,
+      "rating": null,
+      "added": "2026-12-27 22:55",
+      "status": [
+        "Aktiv"
+      ],
+      "format": "Comic",
+      "spineColor": "#58b868"
+    },
     {
       "title": "Der Name des Windes",
       "author": [
@@ -1619,6 +1635,22 @@
         "status": [
           "Abgeschlossen"
         ]
+      },
+      {
+        "title": "Color of the End, Vol. 4",
+        "author": [
+          "Haruo Iwamune"
+        ],
+        "pages": 192,
+        "cover": "book-covers/color-of-the-end-vol-4-haruo-iwamune.jpg",
+        "finished": "2026-12-20T00:00:00.000Z",
+        "rating": 4,
+        "added": "2026-12-27 22:55",
+        "status": [
+          "Abgeschlossen"
+        ],
+        "format": "Comic",
+        "spineColor": "#281818"
       },
       {
         "title": "Station Eleven",
