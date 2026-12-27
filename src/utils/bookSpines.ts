@@ -5,8 +5,9 @@
  *
  * Every book gets one of a few spine recipes, seeded from its id so it never
  * changes between builds. Type is sized to fit the spine; volumes of a series
- * share a recipe and a size. Sizes are fractions of --shelf-h, like the
- * shelf's other ratios (see books.ts). The look itself is SpineFace.astro.
+ * share a recipe, a size and the room at the foot (and in books.ts a height
+ * and a spine colour). Sizes are fractions of --shelf-h, like the shelf's
+ * other ratios (see books.ts). The look itself is SpineFace.astro.
  */
 import sharp from "sharp";
 import { hexToOklab, normaliseHex } from "./paper";
@@ -37,6 +38,8 @@ export interface SpineDesign {
     authorSize: number;
     titleLines: 1 | 2;
     headSize: number;
+    /** How many marks the foot has room for. A series leaves the same room on every volume. */
+    footMarks: number;
     stackWords: string[];
     stackSize: number;
     hardcover: boolean;
@@ -77,7 +80,9 @@ const GERMAN =
 
 const VOLUME = /[,:]?\s*(?:vol\.?|volume|part|band|bd\.)\s*(\d+)\s*$/i;
 
-function splitVolume(source: SpineSource): { lineTitle: string; volume: string | null } {
+type Titled = Pick<SpineSource, "title" | "spineTitle">;
+
+function splitVolume(source: Titled): { lineTitle: string; volume: string | null } {
     const full = source.title.match(/(?:vol\.?|volume|part|band|bd\.)\s*(\d+)/i);
     const lineTitle = source.spineTitle.replace(VOLUME, "").trim();
     return { lineTitle: lineTitle || source.spineTitle, volume: full?.[1] ?? null };
@@ -285,15 +290,17 @@ interface Measured {
     volume: string | null;
     authorShort: string;
     headSize: number;
+    footMarks: number;
     /** What's left along the spine for author and title. */
     length: number;
     stack: { words: string[]; size: number } | null;
 }
 
-function measure(source: SpineSource, colours: Colours): Measured {
+const countMarks = (source: SpineSource) => Number(source.favourite) + Number(Boolean(source.note));
+
+function measure(source: SpineSource, colours: Colours, marks: number): Measured {
     const t = source.thicknessRatio;
     const { lineTitle, volume } = splitVolume(source);
-    const marks = Number(source.favourite) + Number(Boolean(source.note));
     const markSize = Math.min(14, Math.max(10, t * 352 * 0.3)) / 352;
     const headSize = volume ? Math.min(t * 0.4, 0.045) : 0;
     const length =
@@ -308,6 +315,7 @@ function measure(source: SpineSource, colours: Colours): Measured {
         volume,
         authorShort: surnames(source.authors),
         headSize,
+        footMarks: marks,
         length,
         stack: volume ? null : fitStack(lineTitle, t),
     };
@@ -374,7 +382,7 @@ const normalise = (name: string) =>
  * "Color of the End, Vol. 2": the title is the series. "The Two Towers: Lord
  * of the Rings Part 2": the subtitle is. Only numbered volumes count.
  */
-function seriesName(source: SpineSource): string | null {
+function seriesName(source: Titled): string | null {
     const { lineTitle, volume } = splitVolume(source);
     if (!volume) return null;
     if (VOLUME.test(source.spineTitle)) return normalise(lineTitle);
@@ -383,9 +391,28 @@ function seriesName(source: SpineSource): string | null {
     return name.trim() ? normalise(name) : null;
 }
 
-/** One recipe that fits every volume, at the size the tightest one allows. */
+/** Every series with at least two volumes here, by name, lowest volume first. */
+export function groupSeries<T extends Titled>(books: T[]): Map<string, T[]> {
+    const groups = new Map<string, T[]>();
+    for (const book of books) {
+        const name = seriesName(book);
+        if (name) groups.set(name, [...(groups.get(name) ?? []), book]);
+    }
+    const volume = (book: T) => Number(splitVolume(book).volume);
+    return new Map(
+        [...groups]
+            .filter(([, volumes]) => volumes.length > 1)
+            .map(([name, volumes]) => [name, volumes.sort((a, b) => volume(a) - volume(b))]),
+    );
+}
+
+/**
+ * One recipe that fits every volume, at the size the tightest one allows.
+ * Never two-tone: its block comes from each cover, so the volumes wouldn't match.
+ */
 function chooseSeries(name: string, spines: Measured[]): Map<string, Choice> {
-    const options = LINE_RECIPES.filter((recipe) => SPECS[recipe].weight > 0).flatMap((recipe) => {
+    const recipes = LINE_RECIPES.filter((recipe) => SPECS[recipe].weight > 0 && recipe !== "twotone");
+    const options = recipes.flatMap((recipe) => {
         const fits = spines.map((spine) => fitRecipe(spine, recipe));
         if (fits.some((fit) => !fit)) return [];
         const all = fits as Fit[];
@@ -484,29 +511,35 @@ function arrangeShelf(
  * recognised across shelves.
  */
 export async function designSpines(shelves: SpineSource[][]): Promise<Map<string, SpineDesign>> {
+    const series = groupSeries(shelves.flat());
+
+    /* A volume with fewer marks keeps the room for them, or its title would
+       sit lower than its neighbour's. */
+    const seriesMarks = new Map<string, number>();
+    for (const volumes of series.values()) {
+        const most = Math.max(...volumes.map(countMarks));
+        for (const { id } of volumes) seriesMarks.set(id, most);
+    }
+
     const rows = await Promise.all(
         shelves.map((shelf) =>
             Promise.all(
                 shelf.map(async (source) => {
                     const palette = source.coverFile ? await coverPalette(source.coverFile) : null;
-                    return measure(source, pickColours(palette, source.spineColor, source.textColor));
+                    const colours = pickColours(palette, source.spineColor, source.textColor);
+                    return measure(source, colours, seriesMarks.get(source.id) ?? countMarks(source));
                 }),
             ),
         ),
     );
     const measured = rows.flat();
+    const byId = new Map(measured.map((spine) => [spine.source.id, spine]));
 
-    const bySeries = new Map<string, Measured[]>();
-    for (const spine of measured) {
-        const name = seriesName(spine.source);
-        if (name) bySeries.set(name, [...(bySeries.get(name) ?? []), spine]);
-    }
     /* Series and hand-picked recipes are fixed; the neighbours make room. */
     const seriesOf = new Map<string, string>();
     const fixed = new Map<string, Choice>();
-    for (const [name, members] of bySeries) {
-        if (members.length < 2) continue;
-        for (const [id, choice] of chooseSeries(name, members)) {
+    for (const [name, volumes] of series) {
+        for (const [id, choice] of chooseSeries(name, volumes.map(({ id }) => byId.get(id)!))) {
             fixed.set(id, choice);
             seriesOf.set(id, name);
         }
@@ -535,6 +568,7 @@ export async function designSpines(shelves: SpineSource[][]): Promise<Map<string
             authorSize: choice.fit.authorSize,
             titleLines: choice.fit.titleLines,
             headSize: spine.headSize,
+            footMarks: spine.footMarks,
             stackWords: choice.recipe === "stack" ? (spine.stack?.words ?? []) : [],
             stackSize: choice.recipe === "stack" ? (spine.stack?.size ?? 0) : 0,
             hardcover: (source.pages ?? 0) >= 380,

@@ -14,7 +14,6 @@ interface Props {
 
 const { book } = Astro.props;
 const { spine } = book;
-const hasMarks = book.favourite || Boolean(book.note);
 
 const style = [
     `--accent: ${spine.accent ?? book.textColor}`,
@@ -23,6 +22,7 @@ const style = [
     `--sp-title: ${spine.titleSize.toFixed(4)}`,
     `--sp-author: ${spine.authorSize.toFixed(4)}`,
     `--sp-head: ${spine.headSize.toFixed(4)}`,
+    `--foot-marks: ${spine.footMarks}`,
     `--sp-stack: ${spine.stackSize.toFixed(4)}`,
     `--shade: ${spine.shade.toFixed(2)}`,
 ]
@@ -61,7 +61,7 @@ const style = [
         )
     }
     {
-        hasMarks && (
+        spine.footMarks > 0 && (
             <span class="foot analog-ink">
                 {book.favourite && <Icon name="ph:heart-fill" />}
                 {book.note && <Icon name="ph:pen-nib-fill" />}
@@ -200,13 +200,16 @@ const style = [
         line-height: 1.1;
     }
 
-    /* My heart and pen, where a publisher's logo would sit. */
+    /* My heart and pen, where a publisher's logo would sit. As tall as the
+       series needs, so its titles line up; the marks stay at the bottom. */
     .foot {
         display: flex;
         flex: none;
         flex-direction: column;
         align-items: center;
+        justify-content: flex-end;
         gap: var(--mark-gap);
+        min-height: calc(var(--foot-marks) * (var(--mark) + var(--mark-gap)) - var(--mark-gap));
     }
 
     .foot :global(svg) {

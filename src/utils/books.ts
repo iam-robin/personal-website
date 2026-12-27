@@ -3,7 +3,7 @@ import { resolve as resolvePath } from "node:path";
 import { hexToOklab, normaliseHex } from "./paper";
 import { createSeededRandom } from "./seededRandom";
 import { getMediaNoteLookup, type MediaNoteLookup } from "./garden";
-import { designSpines, type SpineDesign, type SpineSource } from "./bookSpines";
+import { designSpines, groupSeries, type SpineDesign, type SpineSource } from "./bookSpines";
 
 type Book = CollectionEntry<"books">;
 
@@ -115,6 +115,14 @@ function deltaL(a: string, b: string): number {
     );
 }
 
+/** The title colour, or a plain one if it would vanish into the spine. */
+function readableOn(spineColor: string, textColor: string): string {
+    if (deltaL(textColor, spineColor) >= TEXT_DELTA_L) return textColor;
+    return hexToOklab(normaliseHex(spineColor))[0] > 0.6
+        ? "#1a1919"
+        : "#eae8e3";
+}
+
 /** The export has authors like "Alan             Moore". */
 export function formatAuthors(authors: string[]): string {
     return authors
@@ -145,14 +153,10 @@ function resolve(book: Book, noteFor: MediaNoteLookup): Unbound {
     const ratio = cover ? cover.width / cover.height : 0.66;
 
     const spineColor = book.data.spineColor ?? "#d2d1ca";
-    let textColor = book.data.textColor ?? "#1a1919";
-
-    if (deltaL(textColor, spineColor) < TEXT_DELTA_L) {
-        textColor =
-            hexToOklab(normaliseHex(spineColor))[0] > 0.6
-                ? "#1a1919"
-                : "#eae8e3";
-    }
+    const textColor = readableOn(
+        spineColor,
+        book.data.textColor ?? "#1a1919",
+    );
 
     const spineTitle = book.data.title.split(":")[0].trim();
     const rating = toNumber(book.data.rating);
@@ -178,6 +182,20 @@ function resolve(book: Book, noteFor: MediaNoteLookup): Unbound {
         coverFile: book.data.cover ? resolvePath("data", book.data.cover) : null,
         recipe: book.data.spineRecipe ?? null,
     };
+}
+
+/**
+ * A series stands on the shelf as a set: every volume takes the height and
+ * spine colour of its lowest one. Title colours stay their own.
+ */
+function matchSeries(books: Unbound[]): void {
+    for (const [first, ...rest] of groupSeries(books).values()) {
+        for (const book of rest) {
+            book.heightRatio = first.heightRatio;
+            book.spineColor = first.spineColor;
+            book.textColor = readableOn(first.spineColor, book.textColor);
+        }
+    }
 }
 
 /** Newest year first, books in reading order. Books in progress come back separately. */
@@ -216,6 +234,8 @@ export async function getShelfYears(): Promise<ShelfYear[]> {
                 .map(toShelf),
             reading: year === currentYear ? reading.map(toShelf) : [],
         }));
+
+    matchSeries(years.flatMap((year) => [...year.books, ...year.reading]));
 
     // One row per shelf, and the reading stack is a row of its own.
     const spines = await designSpines(
