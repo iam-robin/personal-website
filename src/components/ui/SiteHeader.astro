@@ -1,0 +1,72 @@
+---
+import Nav from "./Nav.astro";
+import RssDropdown from "./RssDropdown.astro";
+
+interface Props {
+    /** Stays at the top while the page scrolls. Not on a sheet: its X sticks there. */
+    stays?: boolean;
+    class?: string;
+}
+
+const { stays = true, class: className } = Astro.props;
+---
+
+{/* Auto-width middle column so the nav never wraps. The slot is the brand. */}
+<header
+    class:list={[
+        "grid grid-cols-[1fr_auto_1fr] items-center gap-4",
+        stays && "site-header",
+        className,
+    ]}
+>
+    <slot />
+    <Nav class="justify-self-center" />
+    {/* col-start-3 keeps the icons right when the nav is hidden on mobile. */}
+    <div class="col-start-3 flex items-center justify-self-end">
+        <RssDropdown />
+    </div>
+</header>
+
+<style>
+    /* The padding and the margin cancel out: at the top of the page nothing
+       moves, and once stuck there is paper above the words. */
+    .site-header {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 35;
+        margin-block: -1rem;
+        padding-block: 1rem;
+        background: var(--color-paper);
+        /* The paper runs on to both edges of the window. Not a clip-path:
+           that would cut off whatever hangs below the header. */
+        border-image: conic-gradient(var(--color-paper) 0 0) fill 0 / 0 / 0 100vmax;
+    }
+
+    .site-header::after {
+        content: "";
+        position: absolute;
+        inset: auto 0 0;
+        border-block-end: 1px dotted var(--color-rule);
+        opacity: 0;
+        transition: opacity 200ms ease-out;
+    }
+
+    .site-header[data-scrolled]::after {
+        opacity: 1;
+    }
+
+    /* Anchors and focused links are scrolled clear of the header, not under it. */
+    :global(html:has(.site-header)) {
+        scroll-padding-block-start: 5rem;
+    }
+</style>
+
+<script>
+    // The line only shows once there is something above it.
+    function markScrolled() {
+        document.querySelector(".site-header")?.toggleAttribute("data-scrolled", window.scrollY > 8);
+    }
+
+    window.addEventListener("scroll", markScrolled, { passive: true });
+    markScrolled();
+</script>

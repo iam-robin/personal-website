@@ -4,9 +4,8 @@
  * content uses a Sheet (posts, case studies, notes; see the `sheet` prop).
  */
 import Layout from "./Layout.astro";
-import Nav from "../components/ui/Nav.astro";
+import SiteHeader from "../components/ui/SiteHeader.astro";
 import Footer from "../components/ui/Footer.astro";
-import RssDropdown from "../components/ui/RssDropdown.astro";
 import SkipLink from "../components/ui/SkipLink.astro";
 import MobileMenu from "../components/ui/MobileMenu.astro";
 import BirdRig from "../components/BirdRig.astro";
@@ -62,13 +61,7 @@ const hasDescription = Boolean(description) || Astro.slots.has("description");
         ]}
     >
         <SkipLink />
-        <!-- Auto-width middle column so the nav never wraps. -->
-        <header
-            class:list={[
-                "grid grid-cols-[1fr_auto_1fr] items-center gap-4",
-                sheet && "max-md:hidden",
-            ]}
-        >
+        <SiteHeader stays={!sheet} class={sheet ? "max-md:hidden" : undefined}>
             <a
                 href="/"
                 aria-label="Back to homepage"
@@ -76,12 +69,7 @@ const hasDescription = Boolean(description) || Astro.slots.has("description");
             >
                 <BirdRig class="h-8 w-auto text-ink" blinks />
             </a>
-            <Nav class="justify-self-center" />
-            <!-- col-start-3 keeps the icons right when the nav is hidden on mobile. -->
-            <div class="col-start-3 flex items-center justify-self-end">
-                <RssDropdown />
-            </div>
-        </header>
+        </SiteHeader>
 
         {/* The hero sits in <main> so the page's title is part of the main
             landmark: skipping to the content doesn't skip the h1. Padding, not

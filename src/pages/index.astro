@@ -6,10 +6,9 @@ import TeaserSection from "../components/TeaserSection.astro";
 import ImageStack from "../components/home/ImageStack.astro";
 import ProjectList from "../components/projects/ProjectList.astro";
 import BlogTeaser from "../components/blog/BlogTeaser.astro";
-import Nav from "../components/ui/Nav.astro";
+import SiteHeader from "../components/ui/SiteHeader.astro";
 import ContactSection from "../components/ui/ContactSection.astro";
 import Footer from "../components/ui/Footer.astro";
-import RssDropdown from "../components/ui/RssDropdown.astro";
 import SkipLink from "../components/ui/SkipLink.astro";
 import MobileMenu from "../components/ui/MobileMenu.astro";
 import Wordmark from "../components/ui/Wordmark.astro";
@@ -44,15 +43,11 @@ const projects = [
         class="home @container mx-auto flex min-h-dvh max-w-shell flex-col px-gutter py-8"
     >
         <SkipLink />
-        <header class="grid grid-cols-[1fr_auto_1fr] items-center gap-4">
+        <SiteHeader>
             <div class="justify-self-start">
                 <Wordmark />
             </div>
-            <Nav class="justify-self-center" />
-            <div class="col-start-3 flex items-center justify-self-end">
-                <RssDropdown />
-            </div>
-        </header>
+        </SiteHeader>
 
         <main id="main" class="flex-1">
             <HomeHero />
