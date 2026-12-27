@@ -73,7 +73,7 @@ const mocks: Mock[] = [
         stickers: [
             { motif: "daisy", area: "top", x: 0.7, y: 0.5, size: 1, turn: 5 },
             { motif: "robin-party", area: "bottom", x: 0.2, y: 0.6, size: 1.1, turn: -6 },
-            { motif: "poppy", area: "right", x: 0.1, y: 0.2, size: 1, turn: 8 },
+            { motif: "poppy", area: "bottom", x: 0.9, y: 0.2, size: 1, turn: 8 },
         ],
     },
     // ── More aliases (UK, Holland) ──
@@ -92,7 +92,7 @@ const mocks: Mock[] = [
         date: "2025-01-30",
         country: "Holland",
         stickers: [
-            { motif: "hi", area: "right", x: 0.2, y: 0.5, size: 1.2, turn: -10 },
+            { motif: "hi", area: "bottom", x: 0.2, y: 0.5, size: 1.2, turn: -10 },
         ],
     },
     // ── Non-latin characters ──

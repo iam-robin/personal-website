@@ -1,13 +1,20 @@
-/* Sticking up to three stickers on the card in the form, wherever it has room. */
+/* Sticking up to three stickers on the card in the form, above and below the
+   message, wherever that leaves room. */
 import { MAX_SIZE, MAX_STICKERS, MIN_SIZE, clamp, type PostcardSticker, type StickerArea } from "../../utils/postcardStickers";
 
-/** `home` is where the sender put it. A message that grows can push it out;
-    once there is room again it goes back. */
+/** `home` is where the sender put it. A message that grows can push it out, to
+    the other side of the message or off the card; once there is room again it
+    goes back. */
 type Item = { el: HTMLElement; s: PostcardSticker; home: Pick<PostcardSticker, "area" | "x" | "y"> };
 
+/** `full`: the message leaves no room for any sticker. */
+export type StickerNews = "moved" | "back" | "full";
+
+const other = (area: StickerArea): StickerArea => (area === "top" ? "bottom" : "top");
+
 const DRAG_SLOP = 6;
-// In the card's em, as set in StickerArea: a sticker, the least room it needs,
-// and what is kept free above a message.
+// In the card's em, as set in StickerArea: a sticker, the least room it needs
+// under a message, and what is kept free above one.
 const STICKER = 4.5;
 const LEAST = 3.2;
 const ABOVE = 5;
@@ -15,21 +22,21 @@ const ABOVE = 5;
 export function stickerEditor(
     stage: HTMLElement,
     strip: HTMLElement,
-    on: { change: (total: number, news?: "moved" | "back") => void; use: () => void },
+    on: { change: (total: number, news?: StickerNews) => void; use: () => void },
 ) {
     const picks = [...strip.querySelectorAll<HTMLButtonElement>("[data-motif]")];
     const find = (area: StickerArea) => stage.querySelector<HTMLElement>(`.pc-area-${area}`)!;
     // Above and below the message, an area is whatever the message leaves over,
     // so a sticker can't lie on a word.
-    const areas = { top: find("top"), bottom: find("bottom"), right: find("right") };
-    const left = areas.top.parentElement!;
-    const right = areas.right.parentElement!;
-    const text = left.querySelector<HTMLElement>(".pc-body")!;
+    const areas = { top: find("top"), bottom: find("bottom") };
+    const half = areas.top.parentElement!;
+    const text = half.querySelector<HTMLElement>(".pc-body")!;
     let items: Item[] = [];
+    let full = false;
 
-    const tally = (news?: "moved" | "back") => {
-        for (const b of picks) b.disabled = items.length >= MAX_STICKERS;
-        on.change(items.length, news);
+    const tally = (news?: StickerNews) => {
+        for (const b of picks) b.disabled = full || items.length >= MAX_STICKERS;
+        on.change(items.length, full ? "full" : news);
     };
 
     function place({ el, s }: Item) {
@@ -40,20 +47,24 @@ export function stickerEditor(
         el.querySelector("svg g > g")!.setAttribute("transform", `rotate(${s.turn} 50 50)`);
     }
 
-    const em = () => parseFloat(getComputedStyle(left).fontSize);
+    const em = () => parseFloat(getComputedStyle(half).fontSize);
 
-    /** Whether an area can take a sticker. Under the message there has to be a
-        gap; above it, room to push the message down. */
-    const fits = (area: StickerArea, moving?: HTMLElement) => {
-        if (area === "right" || areas[area].childElementCount) return true;
-        const staying = areas.bottom.childElementCount - (moving?.parentElement === areas.bottom ? 1 : 0);
-        // The last one to leave the top gives that room back underneath.
-        const freed = moving?.parentElement === areas.top && areas.top.childElementCount === 1 ? areas.top.clientHeight : 0;
-        // So does the room only held open above.
-        const held = area === "top" && !areas.top.childElementCount ? areas.top.clientHeight : 0;
-        const spare = areas.bottom.clientHeight + freed + held - (staying && area === "top" ? LEAST * em() : 0);
-        return spare >= (area === "top" ? ABOVE : LEAST) * em();
+    /** What the message leaves over, above and below it together, in em. */
+    const free = () => {
+        const style = getComputedStyle(half);
+        return (half.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom) - text.offsetHeight) / em();
     };
+
+    /** Whether an area can take a sticker, next to the others on the card. The
+        one above the message pushes it down, so it needs its whole height. */
+    const fits = (area: StickerArea, others: Item[], room = free()) => {
+        const used = (a: StickerArea) => others.some((i) => i.s.area === a);
+        if (area === "top") return used("top") || room >= ABOVE + (used("bottom") ? LEAST : 0);
+        return room - (used("top") ? ABOVE : 0) >= LEAST;
+    };
+    /** The area asked for, or the other one if only that has room. */
+    const either = (first: StickerArea, others: Item[], room = free()) =>
+        [first, other(first)].find((area) => fits(area, others, room));
 
     /** The spot in an area that is furthest from what's stuck there already. */
     const spot = (area: StickerArea, except?: Item) => {
@@ -62,8 +73,9 @@ export function stickerEditor(
         const width = areas[area].clientWidth - STICKER * em();
         const height = Math.max(0, areas[area].clientHeight - STICKER * em());
         const gap = (x: number, y: number) => Math.min(...others.map((o) => Math.hypot((x - o.x) * width, (y - o.y) * height)));
-        const corners = [[0, 0], [1, 0], [0, 1], [1, 1]];
-        const [x, y] = corners.reduce((best, c) => (gap(c[0], c[1]) > gap(best[0], best[1]) ? c : best));
+        // With one in each corner of a flat area, the middle is what's left.
+        const places = [[0, 0], [1, 0], [0, 1], [1, 1], [0.5, 0.5]];
+        const [x, y] = places.reduce((best, c) => (gap(c[0], c[1]) > gap(best[0], best[1]) ? c : best));
         return { x, y };
     };
 
@@ -72,61 +84,54 @@ export function stickerEditor(
         still fit, so it never takes the room underneath away. */
     function settle() {
         if (!stage.offsetHeight) return;
-        let news: "moved" | "back" | undefined;
-        areas.top.classList.remove("open");
+        const room = free();
+        const wasFull = full;
+        full = room < LEAST;
+        let news: StickerNews | undefined;
 
-        const evict = (area: StickerArea) => {
-            for (const item of items.filter((i) => i.s.area === area)) {
-                areas.right.append(item.el);
-                Object.assign(item.s, spot("right", item), { area: "right" });
-                place(item);
-                news = "moved";
+        // Those underneath first: when only one side still has room, they stay.
+        const under = (i: Item) => i.home.area === "bottom";
+        const settled: Item[] = [];
+        for (const item of [...items.filter(under), ...items.filter((i) => !under(i))]) {
+            const area = either(item.home.area, settled, room);
+            if (!area) {
+                item.el.remove();
+                continue;
             }
-        };
-        const end = left.clientHeight - parseFloat(getComputedStyle(left).paddingBottom);
-        if (areas.top.childElementCount && text.offsetTop + text.offsetHeight > end + 2) evict("top");
-        if (areas.bottom.childElementCount && areas.bottom.clientHeight < LEAST * em()) evict("bottom");
-
-        for (const area of ["bottom", "top"] as const) {
-            for (const item of items.filter((i) => i.home.area === area && i.s.area !== area)) {
-                if (!fits(area, item.el)) continue;
-                areas[area].append(item.el);
-                Object.assign(item.s, item.home);
-                place(item);
-                news ??= "back";
-            }
+            settled.push(item);
+            if (item.el.parentElement === areas[area] && item.s.area === area) continue;
+            const back = area === item.home.area;
+            areas[area].append(item.el);
+            Object.assign(item.s, { area }, back ? item.home : spot(area, item));
+            place(item);
+            if (!back) news = "moved";
+            else news ??= "back";
         }
 
-        const room = areas.bottom.clientHeight;
-        areas.right.classList.add("open");
-        areas.bottom.classList.toggle("open", areas.bottom.childElementCount > 0 || room >= LEAST * em());
-        areas.top.classList.toggle("open", areas.top.childElementCount > 0 || room >= (LEAST + ABOVE) * em());
-        if (news) tally(news);
+        areas.bottom.classList.toggle("open", fits("bottom", settled, room));
+        areas.top.classList.toggle("open", settled.some((i) => i.s.area === "top") || room >= LEAST + ABOVE);
+        if (news || full !== wasFull) tally(news);
     }
 
-    /** The free area under a point, if it's one that has room. */
-    const areaAt = (x: number, y: number, moving?: HTMLElement): StickerArea | null => {
-        const over = (el: Element) => {
-            const box = el.getBoundingClientRect();
-            return x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
-        };
-        if (over(right)) return "right";
-        if (!over(left)) return null;
+    /** The area for a point: the side of the message it's on, if that has
+        room. Next to the card's half it still counts, the sticker then stays
+        at the edge. */
+    const areaAt = (x: number, y: number, moving?: Item): StickerArea | undefined => {
+        const card = half.parentElement!.getBoundingClientRect();
+        if (x < card.left || x > card.right || y < card.top || y > card.bottom) return;
         const line = text.getBoundingClientRect();
-        const area = y < line.top + line.height / 2 ? "top" : "bottom";
-        return fits(area, moving) ? area : null;
+        return either(y < line.top + line.height / 2 ? "top" : "bottom", items.filter((i) => i !== moving));
     };
 
     const deselect = () => stage.querySelector(".pc-sticker.selected")?.classList.remove("selected");
 
-    /** Without a point it lands under the message, or beside the stamp.
+    /** Without a point it lands under the message, or above if only that has room.
         `saved` is one from an earlier try, put back quietly. */
     function add(motif: string, point?: { x: number; y: number }, saved?: PostcardSticker) {
         const pick = picks.find((b) => b.dataset.motif === motif);
         if (!pick || items.length >= MAX_STICKERS) return;
-        const dropped = point && areaAt(point.x, point.y);
-        if (point && !dropped) return;
-        const area: StickerArea = saved?.area || dropped || (!items.length && fits("bottom") ? "bottom" : "right");
+        const area = saved ? saved.area : point ? areaAt(point.x, point.y) : either("bottom", items);
+        if (!area) return;
 
         const el = document.createElement("div");
         el.className = "pc-sticker";
@@ -189,7 +194,7 @@ export function stickerEditor(
             const start = el.getBoundingClientRect();
             const grab = { x: down.clientX - start.left, y: down.clientY - start.top };
             follow((e) => {
-                const next = areaAt(e.clientX, e.clientY, el);
+                const next = areaAt(e.clientX, e.clientY, item);
                 if (next && next !== s.area) enter(next);
                 moveTo(e.clientX - grab.x, e.clientY - grab.y);
             });
@@ -212,9 +217,9 @@ export function stickerEditor(
             if (by[e.key]) {
                 const [dx, dy] = by[e.key];
                 // Past the edge of an area: on to the next one.
-                const past = (dy < 0 && s.y === 0) || (dy > 0 && s.y === 1) || (dx < 0 && s.x === 0) || (dx > 0 && s.x === 1);
-                const next: StickerArea = dy < 0 ? "top" : dx > 0 ? "right" : "bottom";
-                if (past && next !== s.area && fits(next, el)) {
+                const past = (dy < 0 && s.y === 0) || (dy > 0 && s.y === 1);
+                const next: StickerArea = dy < 0 ? "top" : "bottom";
+                if (past && next !== s.area && fits(next, items.filter((i) => i !== item))) {
                     enter(next);
                     el.focus();
                 } else move(s.x + dx, s.y + dy);
@@ -289,7 +294,8 @@ export function stickerEditor(
 
     return {
         settle,
-        stickers: () => items.map((i) => i.s),
+        /** Those on the card. One the message pushed off isn't sent. */
+        stickers: () => items.filter((i) => i.el.isConnected).map((i) => i.s),
         restore: (saved: PostcardSticker[]) => saved.forEach((s) => add(s.motif, undefined, s)),
     };
 }

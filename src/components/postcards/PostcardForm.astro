@@ -70,7 +70,7 @@ const look = drawLook(token);
     <section class="stick" aria-labelledby="step-stick">
         <div class="step">
             <h2 id="step-stick"><span class="number">3</span> Add stickers <span class="note">optional</span></h2>
-            <p class="body intro">Up to three. Tap one, or drag it onto your card.</p>
+            <p class="body intro">Up to three, around your message. Tap one, or drag it onto your card.</p>
         </div>
         <div class="preview">
             <p class="caption">Your card so far</p>
@@ -130,15 +130,19 @@ const look = drawLook(token);
         use: () => sticking(true),
         change: (total, what) => {
             news.textContent =
-                what === "moved"
-                    ? "Your message needed the room, so I moved a sticker next to the stamp."
-                    : what === "back"
-                      ? "There's room again, so your sticker is back where you put it."
-                      : total >= MAX_STICKERS
-                        ? "That's all three. Peel one off to swap it."
-                        : total
-                          ? "Drag it into any dashed area. The handle turns and resizes it."
-                          : "";
+                what === "full"
+                    ? total
+                        ? "Your message takes up all the room, so your stickers came off. Shorten it a little and they'll be back."
+                        : "Your message takes up all the room. Shorten it a little and stickers fit too."
+                    : what === "moved"
+                      ? "Your message grew, so I moved a sticker to where there's still room."
+                      : what === "back"
+                        ? "There's room again, so your sticker is back where you put it."
+                        : total >= MAX_STICKERS
+                          ? "That's all three. Peel one off to swap it."
+                          : total
+                            ? "Drag it anywhere around your message. The handle turns and resizes it."
+                            : "";
         },
     });
 

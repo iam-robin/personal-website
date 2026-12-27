@@ -1,5 +1,6 @@
-/** Where a card has room: beside the stamp, above and below the message. */
-export type StickerArea = "right" | "top" | "bottom";
+/** Where a card has room: above and below the message, never on the address
+    side. */
+export type StickerArea = "top" | "bottom";
 
 /** As stored with the card. `x` and `y` run from 0 to 1 within the area. */
 export type PostcardSticker = {
@@ -19,7 +20,7 @@ export const MAX_SIZE = 1.4;
 export const clamp = (value: number, min: number, max: number) =>
     Math.min(max, Math.max(min, value));
 
-const AREAS: unknown[] = ["right", "top", "bottom"] satisfies StickerArea[];
+const AREAS: unknown[] = ["top", "bottom"] satisfies StickerArea[];
 
 /** Reads the form's field. Whatever isn't a sticker is left out: a card is
     never turned away over one. */

@@ -35,13 +35,6 @@ const here = stickers.flatMap((s) => {
         z-index: 11;
         pointer-events: none;
     }
-    /* Beside the stamp, above "From:". */
-    .pc-area-right {
-        position: absolute;
-        inset: 1em auto auto 1em;
-        inline-size: 9em;
-        block-size: 9em;
-    }
     .pc-area-top {
         flex: none;
         block-size: 0;
@@ -55,9 +48,6 @@ const here = stickers.flatMap((s) => {
     }
     /* On phones the card grows with its content, so nothing is left over. */
     @media (width < 40rem) {
-        .pc-area-right:has(.pc-sticker) + div {
-            min-block-size: 9em;
-        }
         .pc-area-bottom:has(.pc-sticker) {
             flex: none;
             block-size: 6em;
