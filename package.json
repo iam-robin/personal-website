@@ -46,6 +46,11 @@
     "overrides": {
         "@tailwindcss/typography": {
             "postcss-selector-parser": "^6.1.6"
+        },
+        "svgo": {
+            "css-select": "^7.0.0",
+            "css-what": "^8.1.0",
+            "domutils": "^4.1.2"
         }
     }
 }
