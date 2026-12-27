@@ -12,7 +12,6 @@ import { families } from "../stickers/motifs";
 import { drawLook } from "../../utils/postcardLook";
 import { HONEYPOT_FIELD, MAX_AUTHOR, MAX_BODY, MAX_COUNTRY, createFormToken } from "../../utils/postcardSpam";
 
-const motifs = families.flatMap((f) => f.motifs);
 const token = createFormToken();
 const look = drawLook(token);
 ---
@@ -80,11 +79,19 @@ const look = drawLook(token);
             </div>
         </div>
         <div class="body strip" data-strip>
-            <ul class="pick">
-                {motifs.map((motif) => (
-                    <li><button type="button" data-motif={motif.id} aria-label={`Stick on: ${motif.name}`}><Sticker art={motif.art} /></button></li>
+            <fieldset class="families">
+                <legend class="sr-only">Kind of sticker</legend>
+                {families.map((family, i) => (
+                    <label><input type="radio" name="sticker-family" value={family.id} checked={i === 0} class="sr-only" />{family.name}</label>
                 ))}
-            </ul>
+            </fieldset>
+            {families.map((family, i) => (
+                <ul class="pick" data-family={family.id} hidden={i > 0}>
+                    {family.motifs.map((motif) => (
+                        <li><button type="button" data-motif={motif.id} aria-label={`Stick on: ${motif.name}`}><Sticker art={motif.art} /></button></li>
+                    ))}
+                </ul>
+            ))}
             <p class="note" data-news aria-live="polite"></p>
         </div>
     </section>
@@ -134,6 +141,14 @@ const look = drawLook(token);
                           : "";
         },
     });
+
+    // One family at a time. Also at the start: a reload can bring a choice back.
+    const showFamily = () => {
+        const chosen = strip.querySelector<HTMLInputElement>('[name="sticker-family"]:checked')!.value;
+        for (const list of strip.querySelectorAll<HTMLElement>("[data-family]")) list.hidden = list.dataset.family !== chosen;
+    };
+    for (const input of strip.querySelectorAll('[name="sticker-family"]')) input.addEventListener("change", showFamily);
+    showFamily();
 
     // The outlines belong to step 3. While you write, the card is just a card.
     for (const el of [message, author, website, country]) {
@@ -311,16 +326,25 @@ const look = drawLook(token);
     .caption { display: none; }
     .preview { margin-block-end: 1.75rem; }
 
+    .families { display: flex; justify-content: space-between; margin: 0 -.375rem .5rem; font-family: var(--font-mono); font-size: .8125rem; color: var(--color-ink-muted); }
+    .families label { padding: .625rem .375rem; cursor: pointer; }
+    .families label:is(:hover, :has(:checked)) { color: var(--color-ink); }
+    .families label:has(:checked) { text-decoration: underline; text-underline-offset: .25rem; }
+    .families label:has(:focus-visible) { outline: 2px solid var(--color-ink); border-radius: .25rem; }
+    @media (width >= 40rem) { .families { justify-content: start; gap: .75rem; } }
+
     /* Phones: two rows to swipe, with half a sticker peeking in. */
     .strip.body { margin-block: 0 2.5rem; min-inline-size: 0; }
     .strip .note { min-block-size: 1.5em; margin-block-start: .75rem; }
     .pick { display: grid; grid-auto-flow: column; grid-template-rows: repeat(2, 4.25rem); grid-auto-columns: calc(100% / 5.5); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+    .pick[hidden] { display: none; }
     .pick button { display: block; inline-size: 100%; block-size: 100%; padding: 0; border: 0; border-radius: .375rem; background: none; cursor: grab; touch-action: pan-x; user-select: none; -webkit-user-select: none; }
     .pick button:disabled { opacity: .3; cursor: default; }
     .pick :global(svg) { display: block; inline-size: 100%; block-size: 100%; pointer-events: none; }
     @media (width >= 40rem) {
-        .pick { grid-auto-flow: row; grid-template: none / repeat(8, 1fr); grid-auto-columns: auto; overflow: visible; }
-        .pick button { block-size: auto; aspect-ratio: 1; }
+        /* Room for two rows in every family, so nothing below jumps. */
+        .pick { grid-auto-flow: row; grid-template: none / repeat(9, 1fr); grid-auto-columns: auto; align-content: start; aspect-ratio: 9 / 2.2; overflow: visible; }
+        .pick button { block-size: auto; aspect-ratio: 1 / 1.1; }
     }
 
     .send { display: grid; gap: .75rem; }
