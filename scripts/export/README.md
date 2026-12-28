@@ -38,7 +38,7 @@ To change a cover, either overwrite the image file in the vault (same name) or p
 
 ## Book formats
 
-`format` in a book note is `Comic` (comics, graphic novels, manga) or `Hörbuch`; a regular book leaves it empty and gets no `format` in `books.json`. The website shows it in a book's details and as a filter (`/books/comics`), which only lists formats with at least one finished book. The mapping is in `src/utils/books.ts`.
+`format` in a book note is `Comic` (comics, graphic novels, manga) or `Hörbuch`; a regular book leaves it empty and gets no `format` in `books.json`. The website shows it in a book's details and as a filter (`/books/comics`), which only lists formats with at least one finished book. Audiobooks also get headphones at the foot of their spine. The mapping is in `src/utils/books.ts`.
 
 ## Garden notes from books and series
 

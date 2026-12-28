@@ -12,6 +12,7 @@
 import sharp from "sharp";
 import { hexToOklab, normaliseHex } from "./paper";
 import { createSeededRandom } from "./seededRandom";
+import type { BookFormat } from "./books";
 
 /** Spine layouts, each after a kind of spine you find on a real shelf. */
 export type Recipe =
@@ -67,6 +68,7 @@ export interface SpineSource {
     textColor: string;
     favourite: boolean;
     note: string | null;
+    format: BookFormat;
     coverFile: string | null;
     /** A recipe I picked by hand, `spine_recipe` in the vault. */
     recipe: string | null;
@@ -296,7 +298,8 @@ interface Measured {
     stack: { words: string[]; size: number } | null;
 }
 
-const countMarks = (source: SpineSource) => Number(source.favourite) + Number(Boolean(source.note));
+const countMarks = (source: SpineSource) =>
+    Number(source.format === "audiobook") + Number(source.favourite) + Number(Boolean(source.note));
 
 function measure(source: SpineSource, colours: Colours, marks: number): Measured {
     const t = source.thicknessRatio;

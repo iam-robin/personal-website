@@ -32,7 +32,8 @@ const detailsFor = (book: ShelfYear["books"][number]) =>
 /* Resting row width, so `.shelf::after` only adds space when the row overflows. */
 const SHELF_GAP = 2;
 const stackUnits = year.reading.length
-    ? 0.15 + Math.max(...year.reading.map((book) => book.heightRatio))
+    ? (year.books.length ? 0.15 : 0) +
+      Math.max(...year.reading.map((book) => book.heightRatio))
     : 0;
 const rowUnits =
     year.books.reduce((sum, book) => sum + book.thicknessRatio, 0) + stackUnits;
@@ -47,13 +48,15 @@ const rowWidth = `calc(var(--shelf-h) * ${rowUnits.toFixed(4)} + ${
         class="flex items-baseline justify-between gap-4 border-b border-dotted border-rule pb-4"
     >
         <h2 class="text-sm font-bold">{year.year}</h2>
-        <p class="font-mono text-xs text-ink-muted">
-            {year.books.length} {year.books.length === 1 ? noun.singular : noun.plural}{pages > 0 && ` · ${pages.toLocaleString("en-GB")} pages`}
-        </p>
+        {year.books.length > 0 && (
+            <p class="font-mono text-xs text-ink-muted">
+                {year.books.length} {year.books.length === 1 ? noun.singular : noun.plural}{pages > 0 && ` · ${pages.toLocaleString("en-GB")} pages`}
+            </p>
+        )}
     </div>
 
     <div class="shelf-scroller">
-        <ul class="shelf">
+        <ul class:list={["shelf", year.books.length === 0 && "only-reading"]}>
             {year.books.map((book) => <BookSpine book={book} />)}
             {year.reading.length > 0 && <ReadingStack books={year.reading} />}
         </ul>
@@ -137,6 +140,17 @@ const rowWidth = `calc(var(--shelf-h) * ${rowUnits.toFixed(4)} + ${
         align-items: flex-end;
         gap: 2px;
         min-height: var(--shelf-h);
+    }
+
+    /* Nothing finished yet, on a filter page or in January: the stack lies at
+       the start, with room for its label instead of a shelf's height. */
+    .shelf.only-reading {
+        min-height: 0;
+        padding-top: 1rem;
+    }
+
+    .shelf.only-reading :global(.reading-stack) {
+        margin-inline-start: 0;
     }
 
     /* Only as wide as the row overflows: --row-w minus the content box, floored at
