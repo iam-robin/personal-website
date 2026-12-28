@@ -1,23 +1,7 @@
 {
-  "lastUpdated": "2026-12-27T21:55:47.714Z",
+  "lastUpdated": "2026-12-28T10:25:45.709Z",
   "count": 109,
   "aktiv": [
-    {
-      "title": "Color of the End, Vol. 5",
-      "author": [
-        "Haruo Iwamune"
-      ],
-      "pages": 208,
-      "cover": "book-covers/color-of-the-end-vol-5-haruo-iwamune.jpg",
-      "finished": null,
-      "rating": null,
-      "added": "2026-12-27 22:55",
-      "status": [
-        "Aktiv"
-      ],
-      "format": "Comic",
-      "spineColor": "#58b868"
-    },
     {
       "title": "Der Name des Windes",
       "author": [
@@ -32,7 +16,8 @@
       "textColor": "#8B1A1A",
       "status": [
         "Aktiv"
-      ]
+      ],
+      "format": "Hörbuch"
     },
     {
       "title": "Moonbound",
@@ -1128,7 +1113,8 @@
         "textColor": "#FFF",
         "status": [
           "Abgeschlossen"
-        ]
+        ],
+        "format": "Hörbuch"
       },
       {
         "title": "The Two Towers : Lord of the Rings Part 2",
@@ -1144,7 +1130,8 @@
         "textColor": "#FBFBFB",
         "status": [
           "Abgeschlossen"
-        ]
+        ],
+        "format": "Hörbuch"
       },
       {
         "title": "Animal Farm",
@@ -1275,7 +1262,8 @@
         "textColor": "#F9DD34",
         "status": [
           "Abgeschlossen"
-        ]
+        ],
+        "format": "Hörbuch"
       },
       {
         "title": "Anxiety",
@@ -1715,6 +1703,22 @@
         ],
         "format": "Comic",
         "spineColor": "#281818"
+      },
+      {
+        "title": "Color of the End, Vol. 5",
+        "author": [
+          "Haruo Iwamune"
+        ],
+        "pages": 208,
+        "cover": "book-covers/color-of-the-end-vol-5-haruo-iwamune.jpg",
+        "finished": "2026-12-28T00:00:00.000Z",
+        "rating": 4.5,
+        "added": "2026-12-27 22:55",
+        "status": [
+          "Abgeschlossen"
+        ],
+        "format": "Comic",
+        "spineColor": "#58b868"
       },
       {
         "title": "Hexenkunst",
